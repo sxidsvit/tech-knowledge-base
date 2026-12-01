@@ -1,0 +1,2669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>AI Shopping Agent — Technical Specification, Architecture &amp; Operations Dossier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Carbon style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      --primary: #0f62fe;
+      --primary-hover: #0043ce;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* 2. Shared semantic, code, and status tokens */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #8a6100;
+      --warning-container: #fcf4d6;
+      --error-container: #fff1f1;
+      --code-bg: #161616;
+      --code-ink: #f4f4f4;
+      --code-muted: #a8a8a8;
+      --focus: var(--primary);
+
+      /* 3. Narrative type scale */
+      --display-size: clamp(2.25rem, 1.4rem + 3.2vw, 3.75rem);
+      --headline-size: clamp(1.625rem, 1.15rem + 1.8vw, 2.375rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* 4. Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* 5. Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Layout shell */
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    .main-flow {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xl);
+    }
+
+    /* Left index rail */
+    .side-rail {
+      align-self: start;
+      position: sticky;
+      top: var(--space-lg);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .side-nav {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .side-nav a {
+      display: block;
+      padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md);
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      font-size: 0.875rem;
+      border-left: 2px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .side-nav a:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .side-nav a.is-active {
+      border-left: var(--indicator);
+      color: var(--on-surface);
+      font-weight: 600;
+      background: var(--background);
+    }
+
+    /* Mobile top jump bar */
+    .mobile-jump {
+      display: none;
+      background: var(--surface-container);
+      padding: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    /* Typography helpers */
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.18;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline strong { font-weight: 600; }
+    .display-title {
+      font-size: var(--display-size);
+      line-height: 1.1;
+    }
+    .section-title {
+      font-size: var(--headline-size);
+    }
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.3;
+    }
+    .lede {
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      margin: var(--space-md) 0 0 0;
+    }
+    .prose {
+      max-width: 65ch;
+      margin: 0;
+    }
+
+    /* Carbon structural layers */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+    }
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Header dossier */
+    .dossier-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-lg);
+      align-items: center;
+      padding-top: var(--space-sm);
+    }
+
+    /* Key tiles */
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .metric-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-bottom: 2px solid transparent;
+    }
+    .metric-tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 2rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .tile-note {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Tags / Epistemic badges */
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag-fact {
+      background: var(--positive-container);
+      color: var(--on-surface);
+    }
+    .tag-calc {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tag-conflict {
+      background: var(--warning-container);
+      color: var(--on-surface);
+    }
+    .tag-gap {
+      background: var(--error-container);
+      color: var(--on-surface);
+    }
+    .tag-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Carbon buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+    .btn-compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding-left: var(--space-sm);
+      padding-right: var(--space-sm);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-container);
+    }
+    .btn-danger {
+      background: var(--background);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger:hover {
+      background: var(--error-container);
+    }
+    .btn[disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Inputs and controls */
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: flex-end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 180px;
+      flex: 1 1 200px;
+    }
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .carbon-input, .carbon-select {
+      height: 40px;
+      background: var(--surface-container);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      border-radius: 0;
+      width: 100%;
+    }
+    .carbon-select {
+      padding-right: var(--space-xl);
+    }
+    .carbon-input:focus, .carbon-select:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+
+    /* Notifications */
+    .notice {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+      display: flex;
+      gap: var(--space-md);
+      align-items: flex-start;
+    }
+    .notice-positive { border-left-color: var(--positive); }
+    .notice-warning { border-left-color: var(--warning); }
+    .notice-error { border-left-color: var(--error); }
+    .notice-icon { flex-shrink: 0; margin-top: 2px; }
+
+    /* Interactive Architecture Pipeline */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .step-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-container);
+      border: 0;
+      border-left: 3px solid transparent;
+      padding: var(--space-md);
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: center;
+      font-family: var(--font-body);
+      color: var(--on-surface);
+      min-height: 56px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .step-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .step-btn.is-active {
+      background: var(--background);
+      border-left: 3px solid var(--primary);
+      outline: 1px solid var(--outline-variant);
+    }
+    .step-num {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--primary);
+      background: var(--primary-container);
+      padding: var(--space-xs) var(--space-sm);
+      text-align: center;
+    }
+    .step-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      display: block;
+    }
+    .step-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .step-detail-panel {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      border-top: var(--indicator);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .kv-list {
+      display: grid;
+      grid-template-columns: minmax(110px, auto) minmax(0, 1fr);
+      gap: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      margin: 0;
+    }
+    .kv-list dt {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .kv-list dd {
+      margin: 0;
+      font-size: 0.9375rem;
+    }
+
+    /* Flow SVG diagram */
+    .diagram-frame {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      overflow-x: auto;
+    }
+    .diagram-frame svg {
+      width: 100%;
+      min-width: 680px;
+      height: auto;
+      display: block;
+    }
+
+    /* Schema Explorer & Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: var(--space-xs);
+    }
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-bottom: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    table.carbon-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+    }
+    table.carbon-table tbody tr {
+      border-bottom: var(--rule);
+    }
+    table.carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    table.carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: top;
+    }
+    .mono-cell {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      word-break: break-word;
+    }
+    .num-cell {
+      font-family: var(--font-label);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Collapsible Code & Spec Disclosures */
+    .disclosure-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    details.code-disclosure {
+      background: var(--surface-container);
+      border-left: 2px solid var(--outline);
+    }
+    details.code-disclosure[open] {
+      border-left: var(--indicator);
+    }
+    details.code-disclosure summary {
+      list-style: none;
+      cursor: pointer;
+      padding: var(--space-md);
+      min-height: 48px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-weight: 600;
+    }
+    details.code-disclosure summary::-webkit-details-marker {
+      display: none;
+    }
+    details.code-disclosure summary:hover {
+      background: var(--surface-container-high);
+    }
+    .summary-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .code-body {
+      padding: 0 var(--space-md) var(--space-md) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .code-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    pre.code-block {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      padding: var(--space-md);
+      margin: 0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Cap Simulator */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .sim-meter {
+      display: flex;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+    .sim-slot {
+      flex: 1 1 0;
+      height: 14px;
+      background: var(--surface-container-high);
+    }
+    .sim-slot.is-used { background: var(--primary); }
+    .sim-slot.is-blocked { background: var(--error); }
+    .sim-slot.is-failed { background: var(--warning); }
+
+    /* Adaptive card grid for Trade-offs */
+    .card-wrapper { container-type: inline-size; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .conflict-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      border-top: 2px solid var(--outline);
+    }
+    .conflict-card.is-discrepancy {
+      border-top-color: var(--warning);
+    }
+    .conflict-card.is-gap {
+      border-top-color: var(--error);
+    }
+    .side-by-side {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-sm);
+    }
+    @container (max-width: 440px) {
+      .side-by-side {
+        grid-template-columns: 1fr;
+      }
+    }
+    .claim-box {
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 2px solid var(--outline-variant);
+      font-size: 0.875rem;
+    }
+    .claim-box strong {
+      display: block;
+      font-size: 0.75rem;
+      font-family: var(--font-label);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Interactive Checklist */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-container-high);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .checklist-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .check-row {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: start;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      background: var(--background);
+    }
+    .check-row:nth-child(even) {
+      background: var(--surface-container);
+    }
+    .check-row.is-done .check-title {
+      text-decoration: line-through;
+      color: var(--on-surface-variant);
+    }
+    .check-box-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .check-box-wrap input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .check-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      display: block;
+      padding-top: var(--space-xs);
+    }
+    .check-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0 0;
+    }
+    .check-cmd {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      background: var(--surface-container-high);
+      padding: var(--space-xs) var(--space-sm);
+      display: inline-block;
+      margin-top: var(--space-xs);
+    }
+
+    /* Footer */
+    .dossier-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-2xl);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 920px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-lg);
+      }
+      .side-rail {
+        display: none;
+      }
+      .mobile-jump {
+        display: block;
+      }
+      .pipeline-grid, .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+      }
+      .control-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .check-row {
+        grid-template-columns: 44px minmax(0, 1fr);
+      }
+      .check-meta {
+        grid-column: 2;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Left Navigation Rail -->
+    <aside class="side-rail" aria-label="Specification index">
+      <div>
+        <span class="mono-label">Specification Index</span>
+        <strong style="font-size: 0.9375rem; display: block; margin-top: var(--space-xs);">ai-shopping-agent (Isle)</strong>
+      </div>
+      <nav>
+        <ul class="side-nav" id="side-nav">
+          <li><a href="#sec-overview" class="is-active">01. System Overview &amp; Flow</a></li>
+          <li><a href="#sec-schema">02. Convex Schema &amp; Mutations</a></li>
+          <li><a href="#sec-limits">03. Free-Tier Cap &amp; Stripe Flow</a></li>
+          <li><a href="#sec-conflicts">04. Trade-offs &amp; Conflicts</a></li>
+          <li><a href="#sec-monitoring">05. Stagehand &amp; Sentry Stack</a></li>
+          <li><a href="#sec-env">06. Environment &amp; Build Plan</a></li>
+          <li><a href="#sec-checklist">07. Testing &amp; Deploy Checklist</a></li>
+          <li><a href="#sec-sources">08. Source Consolidation Ledger</a></li>
+        </ul>
+      </nav>
+      <div class="layer" style="padding: var(--space-sm);">
+        <span class="mono-label">QA Checklist Progress</span>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: var(--space-xs);">
+          <span class="key-value" id="rail-progress-pct" style="font-size: 1.5rem;">0%</span>
+          <span class="tile-note" id="rail-progress-count">0 / 20</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <main class="main-flow">
+      <!-- Mobile Section Selector -->
+      <div class="mobile-jump">
+        <label for="mobile-section-select" class="field-label">Jump to specification section</label>
+        <select id="mobile-section-select" class="carbon-select" onchange="jumpToSection(this.value)">
+          <option value="#sec-overview">01. System Overview &amp; Flow</option>
+          <option value="#sec-schema">02. Convex Schema &amp; Mutations</option>
+          <option value="#sec-limits">03. Free-Tier Cap &amp; Stripe Flow</option>
+          <option value="#sec-conflicts">04. Trade-offs &amp; Conflicts</option>
+          <option value="#sec-monitoring">05. Stagehand &amp; Sentry Stack</option>
+          <option value="#sec-env">06. Environment &amp; Build Plan</option>
+          <option value="#sec-checklist">07. Testing &amp; Deploy Checklist</option>
+          <option value="#sec-sources">08. Source Consolidation Ledger</option>
+        </select>
+      </div>
+
+      <!-- Header Dossier -->
+      <header class="dossier-header">
+        <span class="mono-label">Engineering Architecture Dossier · Consolidated Specification</span>
+        <h1 class="headline display-title">
+          AI Shopping Agent <strong>(Isle / ai-shopping-agent)</strong>
+        </h1>
+        <p class="lede">
+          A complete, source-grounded technical reference synthesizing the full-stack SaaS implementation:
+          Next.js App Router, Clerk authentication, Convex reactive database, Browserbase cloud browsers,
+          Stagehand natural-language automation, Stripe subscriptions, and Sentry observability.
+        </p>
+        <div class="tag-row" aria-label="Epistemic badge legend">
+          <span class="tag tag-fact">Verified Source Fact</span>
+          <span class="tag tag-calc">Vendor Benchmark / Derived Math</span>
+          <span class="tag tag-conflict">Conflicting Claim / Discrepancy</span>
+          <span class="tag tag-gap">Unconfirmed Placeholder / Gap</span>
+        </div>
+        <div class="meta-strip">
+          <div>
+            <span class="mono-label">Repository</span>
+            <span class="mono-cell">github.com/burakorkmez/ai-shopping-agent (master · 4 commits)</span>
+          </div>
+          <div>
+            <span class="mono-label">Codebase Mix</span>
+            <span class="mono-cell">TypeScript 94.6% · CSS 3.1% · JS 2.3%</span>
+          </div>
+          <div>
+            <span class="mono-label">Snapshot Date</span>
+            <span class="mono-cell">December 01, 2026</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Section 1: Overview & Interactive Lifecycle -->
+      <section id="sec-overview" class="section-block" aria-labelledby="h-overview">
+        <div class="section-head">
+          <span class="mono-label">Section 01 · Architecture &amp; Request Lifecycle</span>
+          <h2 id="h-overview" class="headline section-title">
+            Cloud browser control with <strong>Human-in-the-Loop</strong> checkout handoff
+          </h2>
+        </div>
+
+        <div class="tile-grid">
+          <div class="metric-tile key-tile">
+            <span class="mono-label">Core Stack</span>
+            <span class="key-value">6</span>
+            <span class="tile-note">Next.js, Clerk, Convex, Browserbase/Stagehand, Stripe, Sentry</span>
+          </div>
+          <div class="metric-tile">
+            <span class="mono-label">Convex Tables</span>
+            <span class="key-value">4</span>
+            <span class="tile-note">users, chats, messages, agentRuns with 4 indexed queries</span>
+          </div>
+          <div class="metric-tile">
+            <span class="mono-label">Free Tier Hard Cap</span>
+            <span class="key-value">5 runs</span>
+            <span class="tile-note">Enforced in convex/chats.ts prior to Browserbase start</span>
+          </div>
+          <div class="metric-tile">
+            <span class="mono-label">Env Variables</span>
+            <span class="key-value">20</span>
+            <span class="tile-note">Across 6 functional modules in env-example.txt</span>
+          </div>
+        </div>
+
+        <p class="prose">
+          Unlike traditional text-only chatbots, the AI Shopping Agent opens an isolated cloud browser session
+          via Browserbase and drives web pages with Stagehand using plain-English instructions. When a workflow
+          reaches authentication, shipping address entry, or payment credentials, execution pauses at
+          <span class="mono-cell">awaiting_human</span> so the user can take interactive control inside the Live View stream.
+        </p>
+
+        <!-- SVG System Topology Diagram -->
+        <div class="diagram-frame" role="region" aria-label="System topology schematic">
+          <span class="mono-label" style="margin-bottom: var(--space-sm);">Figure 1.1 — End-to-End Service Topology</span>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250">
+            <rect x="0" y="0" width="880" height="250" fill="var(--surface-container)"/>
+            <!-- Arrows -->
+            <line x1="175" y1="75" x2="225" y2="75" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <polygon points="225,75 217,70 217,80" fill="var(--on-surface)"/>
+            <line x1="395" y1="75" x2="445" y2="75" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <polygon points="445,75 437,70 437,80" fill="var(--on-surface)"/>
+            <line x1="615" y1="75" x2="665" y2="75" stroke="var(--primary)" stroke-width="2"/>
+            <polygon points="665,75 657,70 657,80" fill="var(--primary)"/>
+
+            <!-- Vertical lines to bottom row -->
+            <line x1="95" y1="115" x2="95" y2="155" stroke="var(--on-surface-variant)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <line x1="310" y1="115" x2="310" y2="155" stroke="var(--on-surface-variant)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <line x1="530" y1="115" x2="530" y2="155" stroke="var(--on-surface-variant)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <line x1="765" y1="115" x2="765" y2="155" stroke="var(--tertiary)" stroke-width="1.5"/>
+
+            <!-- Top Row Boxes -->
+            <rect x="15" y="35" width="160" height="80" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <rect x="15" y="112" width="160" height="3" fill="var(--primary)"/>
+            <text x="27" y="58" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">01 · CLIENT / SSR</text>
+            <text x="27" y="78" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--on-surface)">Next.js App Router</text>
+            <text x="27" y="98" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Tailwind + Shadcn/ui</text>
+
+            <rect x="225" y="35" width="170" height="80" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <text x="237" y="58" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">02 · REACTIVE DB</text>
+            <text x="237" y="78" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--on-surface)">Convex Backend</text>
+            <text x="237" y="98" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">ctx.auth + Hard Cap (5)</text>
+
+            <rect x="445" y="35" width="170" height="80" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <text x="457" y="58" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">03 · AGENT SDK</text>
+            <text x="457" y="78" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--on-surface)">Stagehand + LLM</text>
+            <text x="457" y="98" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Plain-English Actions</text>
+
+            <rect x="665" y="35" width="200" height="80" fill="var(--background)" stroke="var(--primary)" stroke-width="2"/>
+            <text x="677" y="58" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--primary)">04 · CLOUD BROWSER</text>
+            <text x="677" y="78" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--on-surface)">Browserbase Live View</text>
+            <text x="677" y="98" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Target.com + HITL Pause</text>
+
+            <!-- Bottom Row Boxes -->
+            <rect x="15" y="155" width="160" height="72" fill="var(--surface-container-high)"/>
+            <text x="27" y="177" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">AUTH PROVIDER</text>
+            <text x="27" y="197" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Clerk Identity</text>
+            <text x="27" y="214" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Google OAuth + Email</text>
+
+            <rect x="225" y="155" width="170" height="72" fill="var(--surface-container-high)"/>
+            <text x="237" y="177" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">MONETIZATION</text>
+            <text x="237" y="197" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Stripe Checkout</text>
+            <text x="237" y="214" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Webhooks -&gt; Pro Tier</text>
+
+            <rect x="445" y="155" width="170" height="72" fill="var(--surface-container-high)"/>
+            <text x="457" y="177" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">OBSERVABILITY</text>
+            <text x="457" y="197" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Sentry + Seer AI</text>
+            <text x="457" y="214" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Logs, Replays, Traces</text>
+
+            <rect x="665" y="155" width="200" height="72" fill="var(--primary-container)"/>
+            <text x="677" y="177" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-primary-container)">USER HANDOFF</text>
+            <text x="677" y="197" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-primary-container)">Cart -&gt; Human Control</text>
+            <text x="677" y="214" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-primary-container)">Manual Address &amp; Card</text>
+          </svg>
+        </div>
+
+        <!-- Interactive 7-Stage Pipeline Walkthrough -->
+        <div class="pipeline-grid" role="region" aria-label="Interactive execution lifecycle">
+          <div>
+            <span class="mono-label" style="margin-bottom: var(--space-sm);">Interactive Execution Walkthrough (Select a stage)</span>
+            <div class="step-list" id="pipeline-steps"></div>
+          </div>
+          <div class="step-detail-panel" id="pipeline-detail" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Section 2: Convex Database Schema & Server Mutations -->
+      <section id="sec-schema" class="section-block" aria-labelledby="h-schema">
+        <div class="section-head">
+          <span class="mono-label">Section 02 · Data Model &amp; Server Mutations</span>
+          <h2 id="h-schema" class="headline section-title">
+            Four indexed <strong>Convex</strong> tables enforce auth, chat history, and agent state
+          </h2>
+        </div>
+
+        <p class="prose">
+          All persistent application state resides in <span class="mono-cell">convex/schema.ts</span> using strict
+          <span class="mono-cell">v</span> validators. Select a table below to inspect its fields, types, and indexes,
+          then expand the TypeScript disclosures to review exact server-side code.
+        </p>
+
+        <!-- Interactive Schema Tabs -->
+        <div>
+          <div class="tab-bar" role="tablist" aria-label="Convex database tables">
+            <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" onclick="selectSchemaTab('users', this)">users</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" onclick="selectSchemaTab('chats', this)">chats</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" onclick="selectSchemaTab('messages', this)">messages</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" onclick="selectSchemaTab('agentRuns', this)">agentRuns</button>
+          </div>
+          <div class="layer" id="schema-detail-box" style="margin-top: 0;"></div>
+        </div>
+
+        <!-- Collapsible Code Disclosures -->
+        <div class="disclosure-stack">
+          <details class="code-disclosure">
+            <summary>
+              <span class="summary-left">
+                <span class="mono-cell">convex/schema.ts</span>
+                <span class="tag tag-fact">Full 4-Table Schema</span>
+              </span>
+              <span class="mono-label">Toggle TypeScript</span>
+            </summary>
+            <div class="code-body">
+              <div class="code-toolbar">
+                <span class="tile-note">Source: PLAN.md §3.1 &amp; Saved Note "Схема базы данных"</span>
+                <button type="button" class="btn btn-secondary btn-compact" onclick="copyCodeBlock('code-schema', this)">Copy snippet</button>
+              </div>
+              <pre class="code-block" id="code-schema"></pre>
+            </div>
+          </details>
+
+          <details class="code-disclosure">
+            <summary>
+              <span class="summary-left">
+                <span class="mono-cell">convex/messages.ts</span>
+                <span class="tag tag-fact">sendMessage Mutation + Ownership Check</span>
+              </span>
+              <span class="mono-label">Toggle TypeScript</span>
+            </summary>
+            <div class="code-body">
+              <div class="code-toolbar">
+                <span class="tile-note">Source: Saved Note "Convex ИИ Лимиты" &amp; PLAN.md §3.2</span>
+                <button type="button" class="btn btn-secondary btn-compact" onclick="copyCodeBlock('code-messages', this)">Copy snippet</button>
+              </div>
+              <pre class="code-block" id="code-messages"></pre>
+            </div>
+          </details>
+
+          <details class="code-disclosure">
+            <summary>
+              <span class="summary-left">
+                <span class="mono-cell">convex/chats.ts</span>
+                <span class="tag tag-fact">createChatAndCheckLimit (FREE_PLAN_LIMIT = 5)</span>
+              </span>
+              <span class="mono-label">Toggle TypeScript</span>
+            </summary>
+            <div class="code-body">
+              <div class="code-toolbar">
+                <span class="tile-note">Source: Saved Note "Convex ИИ Лимиты" &amp; PLAN.md §3.2</span>
+                <button type="button" class="btn btn-secondary btn-compact" onclick="copyCodeBlock('code-chats', this)">Copy snippet</button>
+              </div>
+              <pre class="code-block" id="code-chats"></pre>
+            </div>
+          </details>
+
+          <details class="code-disclosure">
+            <summary>
+              <span class="summary-left">
+                <span class="mono-cell">convex/users.ts</span>
+                <span class="tag tag-fact">updateSubscriptionTier internalMutation</span>
+              </span>
+              <span class="mono-label">Toggle TypeScript</span>
+            </summary>
+            <div class="code-body">
+              <div class="code-toolbar">
+                <span class="tile-note">Source: Saved Note "Stripe и Convex"</span>
+                <button type="button" class="btn btn-secondary btn-compact" onclick="copyCodeBlock('code-users', this)">Copy snippet</button>
+              </div>
+              <pre class="code-block" id="code-users"></pre>
+            </div>
+          </details>
+
+          <details class="code-disclosure">
+            <summary>
+              <span class="summary-left">
+                <span class="mono-cell">app/api/stripe/checkout/route.ts</span>
+                <span class="tag tag-fact">Checkout Session Generator</span>
+              </span>
+              <span class="mono-label">Toggle TypeScript</span>
+            </summary>
+            <div class="code-body">
+              <div class="code-toolbar">
+                <span class="tile-note">Source: Saved Note "Интеграция Stripe"</span>
+                <button type="button" class="btn btn-secondary btn-compact" onclick="copyCodeBlock('code-checkout', this)">Copy snippet</button>
+              </div>
+              <pre class="code-block" id="code-checkout"></pre>
+            </div>
+          </details>
+
+          <details class="code-disclosure">
+            <summary>
+              <span class="summary-left">
+                <span class="mono-cell">app/api/webhooks/stripe/route.ts</span>
+                <span class="tag tag-conflict">Webhook Handler (2 Variant Sources)</span>
+              </span>
+              <span class="mono-label">Toggle TypeScript</span>
+            </summary>
+            <div class="code-body">
+              <div class="code-toolbar">
+                <span class="tile-note">Source: Saved Note "Stripe и Convex" (includes subscription.deleted stub; PLAN.md §5.2 omits it)</span>
+                <button type="button" class="btn btn-secondary btn-compact" onclick="copyCodeBlock('code-webhook', this)">Copy snippet</button>
+              </div>
+              <pre class="code-block" id="code-webhook"></pre>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Section 3: Free-Tier Cap Simulator & Stripe Monetization -->
+      <section id="sec-limits" class="section-block" aria-labelledby="h-limits">
+        <div class="section-head">
+          <span class="mono-label">Section 03 · Usage Quotas &amp; Billing Mechanics</span>
+          <h2 id="h-limits" class="headline section-title">
+            Hard cap at <strong>5 free sessions</strong>, unlocked via Stripe Checkout webhooks
+          </h2>
+        </div>
+
+        <div class="sim-grid">
+          <!-- Interactive Cap Simulator -->
+          <div class="layer">
+            <span class="mono-label">Interactive Quota Simulator · createChatAndCheckLimit</span>
+            <p style="font-size: 0.875rem; color: var(--on-surface-variant); margin: var(--space-xs) 0 var(--space-md) 0;">
+              Test how <span class="mono-cell">convex/chats.ts</span> behaves versus the Plan Mode interview spec when failed runs occur.
+            </p>
+
+            <div class="control-row" style="margin-bottom: var(--space-md);">
+              <div class="field-group">
+                <label for="sim-tier" class="field-label">User subscriptionTier</label>
+                <select id="sim-tier" class="carbon-select" onchange="updateQuotaSim()">
+                  <option value="free">free (FREE_PLAN_LIMIT = 5)</option>
+                  <option value="pro">pro (Unlimited runs)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="sim-rule" class="field-label">Counting Rule</label>
+                <select id="sim-rule" class="carbon-select" onchange="updateQuotaSim()">
+                  <option value="code">Code in convex/chats.ts (all chats)</option>
+                  <option value="transcript">Transcript spec (completed only)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="control-row" style="margin-bottom: var(--space-md);">
+              <div class="field-group">
+                <label for="sim-completed" class="field-label">Completed chats (<span id="sim-completed-val">3</span>)</label>
+                <input id="sim-completed" type="range" min="0" max="7" value="3" oninput="updateQuotaSim()">
+              </div>
+              <div class="field-group">
+                <label for="sim-failed" class="field-label">Failed chats (<span id="sim-failed-val">2</span>)</label>
+                <input id="sim-failed" type="range" min="0" max="5" value="2" oninput="updateQuotaSim()">
+              </div>
+            </div>
+
+            <div class="sim-meter" id="sim-meter" aria-hidden="true"></div>
+            <div id="sim-output" class="notice" style="margin-top: var(--space-md);" aria-live="polite"></div>
+          </div>
+
+          <!-- Billing Tiers & Webhook Notes -->
+          <div class="layer" style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <span class="mono-label">Monetization &amp; Stripe Integration Facts</span>
+            <div class="table-wrap">
+              <table class="carbon-table">
+                <thead>
+                  <tr>
+                    <th>Dimension</th>
+                    <th>Free Plan</th>
+                    <th>Pro Plan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Quota</strong></td>
+                    <td class="mono-cell">5 agent runs (hard cap)</td>
+                    <td class="mono-cell">Unlimited runs</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Billing Cadence</strong></td>
+                    <td>$0 (no card required)</td>
+                    <td>Monthly or Yearly (2 months free discount)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Derived Annual Discount</strong></td>
+                    <td>—</td>
+                    <td><span class="tag tag-calc">~16.7% off (10/12 mo)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Upgrade Trigger</strong></td>
+                    <td colspan="2">Error thrown on 6th attempt opens Pro upgrade modal -&gt; <span class="mono-cell">POST /api/stripe/checkout</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Identity Binding</strong></td>
+                    <td colspan="2">Passes Clerk <span class="mono-cell">userId</span> in <span class="mono-cell">client_reference_id</span> &amp; <span class="mono-cell">metadata.userId</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Test Mode Card</strong></td>
+                    <td colspan="2"><span class="mono-cell">4242 4242 4242 4242</span>, any CVC, future expiration date</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="notice notice-warning">
+              <i data-lucide="terminal" class="notice-icon" width="18" height="18" aria-hidden="true"></i>
+              <div style="font-size: 0.875rem;">
+                <strong>Local Stripe Webhook Forwarding:</strong> Stripe cannot reach <span class="mono-cell">localhost</span> directly.
+                Run <span class="mono-cell">stripe login</span>, then
+                <span class="mono-cell">stripe listen --forward-to localhost:3000/api/webhooks/stripe</span>, copy
+                <span class="mono-cell">whsec_...</span> to <span class="mono-cell">STRIPE_WEBHOOK_SECRET</span>, and test with
+                <span class="mono-cell">stripe trigger checkout.session.completed</span>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Side-by-Side Conflicts & Open Technical Trade-offs -->
+      <section id="sec-conflicts" class="section-block" aria-labelledby="h-conflicts">
+        <div class="section-head">
+          <span class="mono-label">Section 04 · Epistemic Audit &amp; Conflicting Claims</span>
+          <h2 id="h-conflicts" class="headline section-title">
+            Six unresolved discrepancies and trade-offs across the <strong>source corpus</strong>
+          </h2>
+        </div>
+
+        <p class="prose">
+          Auditing the YouTube walkthrough alongside <span class="mono-cell">PLAN.md</span>, <span class="mono-cell">env-example.txt</span>,
+          and the Russian/English study notes reveals six places where specifications conflict, code stubs remain unfinished,
+          or production details require confirmation.
+        </p>
+
+        <div class="card-grid">
+          <div class="card-wrapper">
+            <article class="conflict-card is-discrepancy">
+              <div class="tag-row">
+                <span class="tag tag-conflict">Code vs. Spec Discrepancy</span>
+                <span class="mono-label">Quota Enforcement</span>
+              </div>
+              <h3 class="subhead">1. Failed Runs Counted Against Free Limit</h3>
+              <div class="side-by-side">
+                <div class="claim-box">
+                  <strong>PLAN.md &amp; convex/chats.ts</strong>
+                  Queries all user records in <span class="mono-cell">chats</span> (<span class="mono-cell">userChats.length &gt;= 5</span>) regardless of <span class="mono-cell">status</span>.
+                </div>
+                <div class="claim-box">
+                  <strong>YouTube Plan Mode Interview</strong>
+                  Author explicitly selects <em>"only the ones that did actually work"</em> when defining quota consumption.
+                </div>
+              </div>
+              <p style="font-size: 0.875rem; margin: 0; color: var(--on-surface-variant);">
+                <strong>Impact:</strong> Failed Browserbase runs (observed during Target.com demos) consume a free user's 5-run cap unless filtered by <span class="mono-cell">status === "completed"</span>.
+              </p>
+            </article>
+          </div>
+
+          <div class="card-wrapper">
+            <article class="conflict-card is-discrepancy">
+              <div class="tag-row">
+                <span class="tag tag-conflict">Incomplete Handler</span>
+                <span class="mono-label">Stripe Webhooks</span>
+              </div>
+              <h3 class="subhead">2. Subscription Cancellation Event Handling</h3>
+              <div class="side-by-side">
+                <div class="claim-box">
+                  <strong>Stripe и Convex Note &amp; QA Checklist</strong>
+                  Includes <span class="mono-cell">customer.subscription.deleted</span> switch case (stubbed comment only) and mandates subscribing to it in Stripe Dashboard.
+                </div>
+                <div class="claim-box">
+                  <strong>PLAN.md §5.2 Webhook Code</strong>
+                  Handles only <span class="mono-cell">checkout.session.completed</span>; omits cancellation downgrade logic completely.
+                </div>
+              </div>
+              <p style="font-size: 0.875rem; margin: 0; color: var(--on-surface-variant);">
+                <strong>Impact:</strong> Canceled Pro subscribers retain <span class="mono-cell">subscriptionTier: "pro"</span> indefinitely until the downgrade patch by <span class="mono-cell">stripeCustomerId</span> is implemented.
+              </p>
+            </article>
+          </div>
+
+          <div class="card-wrapper">
+            <article class="conflict-card is-discrepancy">
+              <div class="tag-row">
+                <span class="tag tag-conflict">Provider Override</span>
+                <span class="mono-label">LLM Selection</span>
+              </div>
+              <h3 class="subhead">3. Claude vs. OpenAI Agent Backbone</h3>
+              <div class="side-by-side">
+                <div class="claim-box">
+                  <strong>Build Tooling (Transcript)</strong>
+                  Author builds the codebase with Claude Opus 5.5 in VS Code ($100/mo Claude + $100/mo Codex) and Plan Mode recommends Claude.
+                </div>
+                <div class="claim-box">
+                  <strong>Runtime Agent (Transcript &amp; .env)</strong>
+                  Author overrides runtime LLM to OpenAI due to existing credits (<span class="mono-cell">OPENAI_API_KEY</span>); env note lists OpenAI / Anthropic / Gemini as interchangeable.
+                </div>
+              </div>
+              <p style="font-size: 0.875rem; margin: 0; color: var(--on-surface-variant);">
+                <strong>Impact:</strong> Stagehand supports multiple LLM providers, so <span class="mono-cell">OPENAI_API_KEY</span> is an operational preference rather than a hard architectural lock-in.
+              </p>
+            </article>
+          </div>
+
+          <div class="card-wrapper">
+            <article class="conflict-card is-discrepancy">
+              <div class="tag-row">
+                <span class="tag tag-conflict">Env Spec Drift</span>
+                <span class="mono-label">Configuration</span>
+              </div>
+              <h3 class="subhead">4. Missing Yearly Price ID &amp; Clerk URLs in PLAN.md</h3>
+              <div class="side-by-side">
+                <div class="claim-box">
+                  <strong>env-example.txt (20 keys)</strong>
+                  Defines <span class="mono-cell">STRIPE_PRO_YEARLY_PRICE_ID</span>, <span class="mono-cell">NEXT_PUBLIC_CLERK_SIGN_IN_URL</span>, and <span class="mono-cell">NEXT_PUBLIC_CLERK_SIGN_UP_URL</span>.
+                </div>
+                <div class="claim-box">
+                  <strong>PLAN.md §7.2 &amp; Deploy Note (17 keys)</strong>
+                  Lists <span class="mono-cell">STRIPE_PRO_MONTHLY_PRICE_ID</span> only; omits the yearly price ID despite UI offering a yearly Pro plan.
+                </div>
+              </div>
+              <p style="font-size: 0.875rem; margin: 0; color: var(--on-surface-variant);">
+                <strong>Impact:</strong> Yearly Pro checkout with 2 months free fails in production unless <span class="mono-cell">STRIPE_PRO_YEARLY_PRICE_ID</span> is copied to Vercel env settings.
+              </p>
+            </article>
+          </div>
+
+          <div class="card-wrapper">
+            <article class="conflict-card is-gap">
+              <div class="tag-row">
+                <span class="tag tag-gap">Security Trade-off</span>
+                <span class="mono-label">Privacy vs. Debugging</span>
+              </div>
+              <h3 class="subhead">5. Unmasking Sentry Session Replays</h3>
+              <div class="side-by-side">
+                <div class="claim-box">
+                  <strong>Sentry Default Posture</strong>
+                  Masks all DOM text and inputs by default to prevent PII/credential leakage in cloud replay recordings.
+                </div>
+                <div class="claim-box">
+                  <strong>Tutorial Implementation</strong>
+                  Sets <span class="mono-cell">maskAllInputs: false</span> and unmasks text so developers can read prompts and UI states during replays.
+                </div>
+              </div>
+              <p style="font-size: 0.875rem; margin: 0; color: var(--on-surface-variant);">
+                <strong>Trade-off:</strong> Payment card inputs occur inside Browserbase's remote iframe rather than React DOM, reducing card-leak risk, but chat messages may still expose user PII.
+              </p>
+            </article>
+          </div>
+
+          <div class="card-wrapper">
+            <article class="conflict-card is-gap">
+              <div class="tag-row">
+                <span class="tag tag-gap">External Constraint + Legal Gap</span>
+                <span class="mono-label">E-Commerce &amp; Compliance</span>
+              </div>
+              <h3 class="subhead">6. Amazon Bot Restrictions &amp; Unconfirmed Legal Terms</h3>
+              <div class="side-by-side">
+                <div class="claim-box">
+                  <strong>Retailer Access (Transcript)</strong>
+                  Target.com works reliably in demos; Amazon actively blocks third-party AI shopping agents (also affecting Meta and Perplexity).
+                </div>
+                <div class="claim-box">
+                  <strong>Legal Pages (Transcript &amp; Prompts)</strong>
+                  Terms of Service and Privacy Policy retain <span class="mono-cell">[bracketed placeholders]</span> for legal entity, governing law, retention, and attorney review.
+                </div>
+              </div>
+              <p style="font-size: 0.875rem; margin: 0; color: var(--on-surface-variant);">
+                <strong>Action Required:</strong> Treat retail compatibility as store-specific, and replace all legal placeholders prior to public launch.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Stagehand Automation & Sentry Observability -->
+      <section id="sec-monitoring" class="section-block" aria-labelledby="h-monitoring">
+        <div class="section-head">
+          <span class="mono-label">Section 05 · Browser Automation &amp; Observability</span>
+          <h2 id="h-monitoring" class="headline section-title">
+            Why <strong>Stagehand + Browserbase</strong> and <strong>Sentry</strong> replace brittle scrapers and console logs
+          </h2>
+        </div>
+
+        <p class="prose">
+          Note the epistemic distinction below: execution metrics for Stagehand come from Browserbase vendor benchmarks
+          reported in the course transcript, whereas the architectural differences are directly grounded in codebase specs.
+        </p>
+
+        <div class="table-wrap">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Automation Capability</th>
+                <th>Traditional Playwright / Selenium</th>
+                <th>Browserbase + Stagehand SDK</th>
+                <th>Epistemic Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Element Targeting</strong></td>
+                <td>Brittle CSS selectors and hardcoded XPath expressions</td>
+                <td>Plain-English natural language instructions</td>
+                <td><span class="tag tag-fact">Source Fact</span></td>
+              </tr>
+              <tr>
+                <td><strong>Execution Speed &amp; Tokens</strong></td>
+                <td>Baseline reference</td>
+                <td>2× faster and 80% more token-efficient</td>
+                <td><span class="tag tag-calc">Vendor Benchmark</span></td>
+              </tr>
+              <tr>
+                <td><strong>Adoption Scale</strong></td>
+                <td>Industry incumbent</td>
+                <td>7M+ monthly TypeScript &amp; 2M+ Python downloads</td>
+                <td><span class="tag tag-calc">Vendor Reported</span></td>
+              </tr>
+              <tr>
+                <td><strong>Infrastructure &amp; Auth</strong></td>
+                <td>Local headless browser; re-login required per run</td>
+                <td>Managed cloud instances; persistent browser context/cookies</td>
+                <td><span class="tag tag-fact">Source Fact</span></td>
+              </tr>
+              <tr>
+                <td><strong>Visual Streaming &amp; HITL</strong></td>
+                <td>Headless or manual screenshot polling</td>
+                <td>Live View API streams UI; user takes live browser control at cart</td>
+                <td><span class="tag tag-fact">Source Fact</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Observability Dimension</th>
+                <th>Local <span class="mono-cell">console.log</span></th>
+                <th>Sentry Logs, Replays, Tracing &amp; Seer AI</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Persistence</strong></td>
+                <td>Ephemeral on user device only; lost on refresh</td>
+                <td>Persisted in Sentry cloud across sessions and regions</td>
+              </tr>
+              <tr>
+                <td><strong>Log Severity Levels</strong></td>
+                <td>Unstructured plain text</td>
+                <td>Structured levels: <span class="mono-cell">info</span>, <span class="mono-cell">debug</span>, <span class="mono-cell">warning</span>, <span class="mono-cell">error</span>, <span class="mono-cell">fatal</span></td>
+              </tr>
+              <tr>
+                <td><strong>Cross-Signal Linking</strong></td>
+                <td>No connection to errors or network latency</td>
+                <td>Linked directly to Issues, Tracing, User IDs, and Session Replays</td>
+              </tr>
+              <tr>
+                <td><strong>Root Cause &amp; Patching</strong></td>
+                <td>Manual inspection; blind to client-side checkout failures</td>
+                <td><strong>Seer AI</strong> correlates stacktraces with GitHub source and opens PRs</td>
+              </tr>
+              <tr>
+                <td><strong>Verification Endpoint</strong></td>
+                <td>Ad-hoc browser DevTools</td>
+                <td>Dedicated test page at <span class="mono-cell">/sentry-example-page</span> + log simulator</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 6: Environment Configuration Explorer -->
+      <section id="sec-env" class="section-block" aria-labelledby="h-env">
+        <div class="section-head">
+          <span class="mono-label">Section 06 · Environment Variables (.env.example)</span>
+          <h2 id="h-env" class="headline section-title">
+            All <strong>20 environment variables</strong> grouped by module, exposure, and deployment target
+          </h2>
+        </div>
+
+        <div class="control-row">
+          <div class="field-group">
+            <label for="env-module-filter" class="field-label">Filter by Module</label>
+            <select id="env-module-filter" class="carbon-select" onchange="filterEnvTable()">
+              <option value="all">All 6 Modules (20 Variables)</option>
+              <option value="Next.js">1. Next.js &amp; App Config (1)</option>
+              <option value="Clerk">2. Clerk Authentication (5)</option>
+              <option value="Convex">3. Convex Backend (2)</option>
+              <option value="Browserbase">4. Browserbase &amp; Stagehand (3)</option>
+              <option value="Stripe">5. Stripe Payments (5)</option>
+              <option value="Sentry">6. Sentry Monitoring (4)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="env-scope-filter" class="field-label">Exposure Scope</label>
+            <select id="env-scope-filter" class="carbon-select" onchange="filterEnvTable()">
+              <option value="all">All Scopes</option>
+              <option value="Client">Client-Exposed (NEXT_PUBLIC_*)</option>
+              <option value="Server">Server-Only Secret</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="env-search" class="field-label">Search Key Name</label>
+            <input id="env-search" type="text" class="carbon-input" placeholder="e.g. STRIPE, CONVEX, DSN" oninput="filterEnvTable()">
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="carbon-table" id="env-table">
+            <thead>
+              <tr>
+                <th>Variable</th>
+                <th>Module</th>
+                <th>Scope</th>
+                <th>Local vs. Production / Notes</th>
+              </tr>
+            </thead>
+            <tbody id="env-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 7: Interactive Testing & Deployment Checklist (Persisted) -->
+      <section id="sec-checklist" class="section-block" aria-labelledby="h-checklist">
+        <div class="section-head">
+          <span class="mono-label">Section 07 · Testing Matrix &amp; Vercel Release Checklist</span>
+          <h2 id="h-checklist" class="headline section-title">
+            Interactive <strong>QA &amp; deployment runbook</strong> with persistent progress
+          </h2>
+        </div>
+
+        <p class="prose">
+          Track verification across all four automated test layers (Unit, Integration, Agent Mocks, E2E),
+          pre-deploy compilation, Vercel/Convex/Stripe setup, and final manual acceptance checks.
+          Your progress is saved automatically across sessions.
+        </p>
+
+        <div class="layer" style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md);">
+            <div>
+              <span class="mono-label">Release Readiness</span>
+              <div style="display: flex; align-items: baseline; gap: var(--space-sm); margin-top: var(--space-xs);">
+                <span class="key-value" id="chk-pct">0%</span>
+                <span class="tile-note" id="chk-summary">0 of 20 verification items completed</span>
+              </div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+              <button type="button" class="btn btn-secondary btn-compact" onclick="exportChecklistReport()">Export Checklist (.txt)</button>
+              <button type="button" class="btn btn-danger btn-compact" id="chk-reset-btn" onclick="resetChecklist(this)">Reset Progress</button>
+            </div>
+          </div>
+
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="chk-progressbar">
+            <div class="progress-fill" id="chk-progress-fill"></div>
+          </div>
+
+          <div class="control-row">
+            <div class="field-group">
+              <label for="chk-phase-filter" class="field-label">Filter Checklist Phase</label>
+              <select id="chk-phase-filter" class="carbon-select" onchange="renderChecklist()">
+                <option value="all">All Phases (20 items)</option>
+                <option value="Unit &amp; Integration">Automated: Unit &amp; Integration (6)</option>
+                <option value="Agent &amp; E2E">Automated: Agent Mocks &amp; E2E (5)</option>
+                <option value="Build &amp; Deploy">Build, Convex &amp; Vercel Deploy (5)</option>
+                <option value="Manual QA">Final Manual QA Acceptance (4)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="chk-status-filter" class="field-label">Completion State</label>
+              <select id="chk-status-filter" class="carbon-select" onchange="renderChecklist()">
+                <option value="all">Show All</option>
+                <option value="pending">Pending Only</option>
+                <option value="done">Completed Only</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="checklist-list" id="checklist-container"></div>
+      </section>
+
+      <!-- Section 8: Source Consolidation & Epistemic Ledger -->
+      <section id="sec-sources" class="section-block" aria-labelledby="h-sources">
+        <div class="section-head">
+          <span class="mono-label">Section 08 · Source Provenance &amp; Consolidation Audit</span>
+          <h2 id="h-sources" class="headline section-title">
+            Deduplication of <strong>14 source materials</strong> into one coherent specification
+          </h2>
+        </div>
+
+        <p class="prose">
+          Several saved notes in the input corpus contained identical or near-identical content under different titles.
+          The ledger below documents every consolidated source, its language, timeframe, and verification status.
+        </p>
+
+        <div class="table-wrap">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Consolidated Topic</th>
+                <th>Merged Source Materials</th>
+                <th>Recorded Date / Recency</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Convex Mutations &amp; Free Cap</strong></td>
+                <td>Saved Note <em>"Convex ИИ Лимиты"</em> + Saved Note <em>"Мутации и Лимиты Convex"</em> (exact duplicate) + <em>PLAN.md §3.2</em></td>
+                <td>Snapshot Dec 01, 2026</td>
+                <td><span class="tag tag-fact">Consolidated</span></td>
+              </tr>
+              <tr>
+                <td><strong>Convex 4-Table Schema</strong></td>
+                <td>Saved Note <em>"Архитектура базы данных"</em> + Saved Note <em>"Схема базы данных"</em> (exact duplicate) + <em>PLAN.md §3.1</em></td>
+                <td>Snapshot Dec 01, 2026</td>
+                <td><span class="tag tag-fact">Consolidated</span></td>
+              </tr>
+              <tr>
+                <td><strong>Repository &amp; File Tree</strong></td>
+                <td>GitHub excerpt <em>burakorkmez/ai-shopping-agent</em> (4 commits, TypeScript 94.6%)</td>
+                <td>Latest commit 2 days prior; initial 3 days prior</td>
+                <td><span class="tag tag-fact">Verified Fact</span></td>
+              </tr>
+              <tr>
+                <td><strong>Full Build Walkthrough</strong></td>
+                <td>YouTube transcript <em>"I Built an AI Agent That Shops for Me (FULL COURSE)"</em> by Codesistency</td>
+                <td>Current course release</td>
+                <td><span class="tag tag-fact">Primary Walkthrough</span></td>
+              </tr>
+              <tr>
+                <td><strong>Stripe Checkout &amp; Webhooks</strong></td>
+                <td>Saved Notes <em>"Stripe и Convex"</em>, <em>"Интеграция Stripe"</em>, <em>"Монетизация SaaS в Stripe"</em>, <em>PLAN.md §5</em></td>
+                <td>Snapshot Dec 01, 2026</td>
+                <td><span class="tag tag-conflict">Stubbed Cancellation</span></td>
+              </tr>
+              <tr>
+                <td><strong>Environment &amp; Setup</strong></td>
+                <td>Artifact <em>"env-example.txt"</em> + Saved Notes <em>"Конфигурация окружения"</em>, <em>"Настройка Convex"</em>, <em>PLAN.md §7.2</em></td>
+                <td>Snapshot Dec 01, 2026</td>
+                <td><span class="tag tag-conflict">20 vs. 17 Key Drift</span></td>
+              </tr>
+              <tr>
+                <td><strong>Web Agents &amp; Stagehand</strong></td>
+                <td>Saved Notes <em>"Веб-агенты ИИ"</em>, <em>"Обзор Stagehand"</em>, <em>PLAN.md §4</em>, YouTube transcript</td>
+                <td>Snapshot Dec 01, 2026</td>
+                <td><span class="tag tag-calc">Includes Vendor Benchmarks</span></td>
+              </tr>
+              <tr>
+                <td><strong>Sentry Observability</strong></td>
+                <td>Excerpts <em>"Sentry Docs"</em> + Saved Note <em>"Мониторинг Sentry и ИИ"</em> + <em>PLAN.md §6</em></td>
+                <td>Snapshot Dec 01, 2026</td>
+                <td><span class="tag tag-fact">Verified Spec</span></td>
+              </tr>
+              <tr>
+                <td><strong>Testing &amp; Deployment</strong></td>
+                <td>Saved Note <em>"Тестирование и деплой"</em> + <em>PLAN.md §7</em> + YouTube Vercel deploy walkthrough</td>
+                <td>Snapshot Dec 01, 2026</td>
+                <td><span class="tag tag-fact">Verified Runbook</span></td>
+              </tr>
+              <tr>
+                <td><strong>Planning &amp; Legal Prompts</strong></td>
+                <td><em>"PLAN MODE PROMPT — WEB APPLICATION"</em> + <em>"Legal Pages Prompts"</em> (Terms &amp; Privacy)</td>
+                <td>Snapshot Dec 01, 2026</td>
+                <td><span class="tag tag-gap">Placeholders Unconfirmed</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="dossier-footer">
+        <div>
+          <strong>Sources &amp; Attribution:</strong> Synthesized from the <em>burakorkmez/ai-shopping-agent</em> GitHub repository excerpt,
+          the Codesistency full-course transcript, <em>PLAN.md</em>, <em>env-example.txt</em>, Sentry documentation excerpts,
+          Plan Mode &amp; Legal prompt templates, and consolidated Convex/Stripe/Stagehand/Sentry study notes.
+        </div>
+        <div>
+          All technical benchmarks (2× speed, 80% token efficiency, 7M TS / 2M Python downloads) are explicitly credited as Browserbase/Stagehand vendor claims.
+          Unimplemented handlers and legal placeholders are flagged for engineering and legal review prior to production launch.
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. SOURCE DATA (using backtick template literals for defensive JS safety)
+    // =========================================================================
+
+    var PIPELINE_STAGES = [
+      {
+        id: `stage-1`,
+        num: `01`,
+        title: `User Prompt & UI Dispatch`,
+        sub: `Next.js Client (/chat)`,
+        actor: `Next.js App Router + Shadcn/ui`,
+        action: `User submits a natural-language shopping request (e.g., "Find me the best wireless headphones under $150") in the chat interface.`,
+        tables: `None yet (triggers Convex mutation before session init)`,
+        observability: `Sentry Tracing captures route transition and client action latency.`,
+        failureMode: `If unauthenticated, Clerk middleware redirects to /sign-in.`
+      },
+      {
+        id: `stage-2`,
+        num: `02`,
+        title: `Identity Verification`,
+        sub: `Clerk JWT -> ctx.auth`,
+        actor: `Clerk + Convex Auth Bridge`,
+        action: `Clerk verifies the Google OAuth or Email Magic Link session token and passes identity.subject to Convex via CLERK_FRONTEND_API_URL.`,
+        tables: `Reads users table via by_clerk_id index (ensureUser)`,
+        observability: `Sentry captures unauthorized 401/auth exceptions if token is missing.`,
+        failureMode: `Throws "User is not authenticated" if identity is null.`
+      },
+      {
+        id: `stage-3`,
+        num: `03`,
+        title: `Quota Gate & Chat Init`,
+        sub: `convex/chats.ts`,
+        actor: `createChatAndCheckLimit Mutation`,
+        action: `Checks user.subscriptionTier. If "free", counts existing chats via by_user index and enforces FREE_PLAN_LIMIT = 5 before inserting a new "active" chat.`,
+        tables: `Reads users, reads/inserts chats (status: "active")`,
+        observability: `Client catches quota error and opens Stripe Pro upgrade modal.`,
+        failureMode: `Throws hard-cap error on the 6th session attempt for Free accounts.`
+      },
+      {
+        id: `stage-4`,
+        num: `04`,
+        title: `Cloud Browser Launch`,
+        sub: `Browserbase + Stagehand`,
+        actor: `Browserbase Infrastructure + Stagehand SDK`,
+        action: `Creates a cloud browser instance (reusing persisted browser context/cookies), stores browserbaseSessionId on the chat, and opens Live View stream.`,
+        tables: `Updates chats.browserbaseSessionId; inserts agentRuns (status: "running")`,
+        observability: `Sentry Logs record session start; Session Replay tracks UI panel state.`,
+        failureMode: `Target site bot blocks (e.g., Amazon restricts 3rd-party AI shopping agents; Target.com succeeds).`
+      },
+      {
+        id: `stage-5`,
+        num: `05`,
+        title: `Natural-Language Browsing`,
+        sub: `Stagehand + OpenAI LLM`,
+        actor: `Stagehand Agent`,
+        action: `Executes plain-English navigation ("visit target.com", "search wireless headphones under $150", "compare prices") without brittle CSS selectors.`,
+        tables: `Updates agentRuns.step; inserts assistant message with products[] array`,
+        observability: `Sentry Tracing monitors Stagehand & LLM response latency and cost.`,
+        failureMode: `Network timeout or extraction mismatch logged to Sentry Issues + Seer AI.`
+      },
+      {
+        id: `stage-6`,
+        num: `06`,
+        title: `Human-in-the-Loop Pause`,
+        sub: `awaiting_human at Cart`,
+        actor: `User via Browserbase Live View`,
+        action: `After adding the chosen item to cart, agent pauses at sensitive boundaries (store login, shipping address, card details) so user takes direct control.`,
+        tables: `Updates agentRuns (status: "awaiting_human") -> "finished"`,
+        observability: `Browser stays open (not auto-closed) until human completes checkout.`,
+        failureMode: `Live View iframe zoom/viewport scaling issues observed and tuned in tutorial.`
+      },
+      {
+        id: `stage-7`,
+        num: `07`,
+        title: `Pro Upgrade via Stripe`,
+        sub: `Checkout + Webhooks`,
+        actor: `Stripe Checkout -> /api/webhooks/stripe -> Convex`,
+        action: `Free-capped user checks out via Stripe. Webhook verifies stripe-signature and calls internal.users.updateSubscriptionTier to set "pro".`,
+        tables: `Patches users (subscriptionTier: "pro", stripeCustomerId, stripeSubscriptionId)`,
+        observability: `Sentry Logs catch 400 signature mismatches or missing client_reference_id.`,
+        failureMode: `Checkout fails to upgrade user if client_reference_id or STRIPE_WEBHOOK_SECRET is missing.`
+      }
+    ];
+
+    var SCHEMA_TABLES = {
+      users: {
+        name: `users`,
+        purpose: `Links Clerk authentication accounts to Convex profiles, Stripe billing identifiers, and subscription tiers.`,
+        indexes: [`by_clerk_id: ["clerkId"]`],
+        fields: [
+          { name: `clerkId`, type: `v.string()`, req: `Required`, note: `Unique Clerk user identifier (identity.subject)` },
+          { name: `email`, type: `v.string()`, req: `Required`, note: `Primary user email address` },
+          { name: `name`, type: `v.optional(v.string())`, req: `Optional`, note: `Display name from Clerk profile` },
+          { name: `stripeCustomerId`, type: `v.optional(v.string())`, req: `Optional`, note: `Populated upon Stripe Checkout completion` },
+          { name: `stripeSubscriptionId`, type: `v.optional(v.string())`, req: `Optional`, note: `Active Stripe subscription ID` },
+          { name: `subscriptionTier`, type: `v.union(v.literal("free"), v.literal("pro"))`, req: `Required`, note: `Controls FREE_PLAN_LIMIT = 5 hard cap` }
+        ]
+      },
+      chats: {
+        name: `chats`,
+        purpose: `Stores conversation threads, run lifecycle status, and the bound Browserbase Live View session ID.`,
+        indexes: [`by_user: ["userId"]`, `by_user_created: ["userId", "createdAt"]`],
+        fields: [
+          { name: `userId`, type: `v.string()`, req: `Required`, note: `Owner clerkId; verified in sendMessage & quota checks` },
+          { name: `title`, type: `v.string()`, req: `Required`, note: `Session summary (e.g., "Headphones under $150")` },
+          { name: `status`, type: `v.union("active", "completed", "failed")`, req: `Required`, note: `Lifecycle status of the shopping session` },
+          { name: `browserbaseSessionId`, type: `v.optional(v.string())`, req: `Optional`, note: `Connects client UI to Browserbase Live View API` },
+          { name: `createdAt`, type: `v.number()`, req: `Required`, note: `Unix ms timestamp for sidebar grouping (Today, Yesterday, 7d)` }
+        ]
+      },
+      messages: {
+        name: `messages`,
+        purpose: `Stores chronological dialogue turns and structured product cards extracted by Stagehand.`,
+        indexes: [`by_chat: ["chatId"]`],
+        fields: [
+          { name: `chatId`, type: `v.id("chats")`, req: `Required`, note: `Foreign key reference to chats table` },
+          { name: `role`, type: `v.union("user", "assistant", "system")`, req: `Required`, note: `Message author role` },
+          { name: `content`, type: `v.string()`, req: `Required`, note: `Prompt or agent response text` },
+          { name: `products`, type: `v.optional(v.array(v.object({ title, price, image, url })))`, req: `Optional`, note: `Structured cards rendered in the chat UI` },
+          { name: `createdAt`, type: `v.number()`, req: `Required`, note: `Unix ms timestamp` }
+        ]
+      },
+      agentRuns: {
+        name: `agentRuns`,
+        purpose: `Tracks real-time step descriptions and Human-in-the-Loop handoff states while browsing.`,
+        indexes: [`by_chat: ["chatId"]`],
+        fields: [
+          { name: `chatId`, type: `v.id("chats")`, req: `Required`, note: `Parent chat session ID` },
+          { name: `step`, type: `v.string()`, req: `Required`, note: `Current action (e.g., "Searching target.com", "Adding to cart")` },
+          { name: `status`, type: `v.union("running", "awaiting_human", "finished")`, req: `Required`, note: `"awaiting_human" hands control to user for address/card entry` },
+          { name: `createdAt`, type: `v.number()`, req: `Required`, note: `Unix ms timestamp` }
+        ]
+      }
+    };
+
+    var CODE_SNIPPETS = {
+      'code-schema': `import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
+
+export default defineSchema({
+  users: defineTable({
+    clerkId: v.string(),
+    email: v.string(),
+    name: v.optional(v.string()),
+    stripeCustomerId: v.optional(v.string()),
+    stripeSubscriptionId: v.optional(v.string()),
+    subscriptionTier: v.union(v.literal("free"), v.literal("pro")),
+  }).index("by_clerk_id", ["clerkId"]),
+
+  chats: defineTable({
+    userId: v.string(),
+    title: v.string(),
+    status: v.union(
+      v.literal("active"),
+      v.literal("completed"),
+      v.literal("failed")
+    ),
+    browserbaseSessionId: v.optional(v.string()),
+    createdAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_created", ["userId", "createdAt"]),
+
+  messages: defineTable({
+    chatId: v.id("chats"),
+    role: v.union(v.literal("user"), v.literal("assistant"), v.literal("system")),
+    content: v.string(),
+    products: v.optional(
+      v.array(
+        v.object({
+          title: v.string(),
+          price: v.string(),
+          image: v.string(),
+          url: v.string(),
+        })
+      )
+    ),
+    createdAt: v.number(),
+  }).index("by_chat", ["chatId"]),
+
+  agentRuns: defineTable({
+    chatId: v.id("chats"),
+    step: v.string(),
+    status: v.union(
+      v.literal("running"),
+      v.literal("awaiting_human"),
+      v.literal("finished")
+    ),
+    createdAt: v.number(),
+  }).index("by_chat", ["chatId"]),
+});`,
+
+      'code-messages': `import { mutation } from "./_generated/server";
+import { v } from "convex/values";
+
+export const sendMessage = mutation({
+  args: {
+    chatId: v.id("chats"),
+    role: v.union(v.literal("user"), v.literal("assistant"), v.literal("system")),
+    content: v.string(),
+    products: v.optional(
+      v.array(
+        v.object({
+          title: v.string(),
+          price: v.string(),
+          image: v.string(),
+          url: v.string(),
+        })
+      )
+    ),
+  },
+  handler: async (ctx, args) => {
+    // 1. Verify Clerk authentication token
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Authentication required");
+    }
+
+    // 2. Verify chat ownership
+    const chat = await ctx.db.get(args.chatId);
+    if (!chat || chat.userId !== identity.subject) {
+      throw new Error("Chat not found or access denied");
+    }
+
+    // 3. Persist message + optional product recommendations
+    const messageId = await ctx.db.insert("messages", {
+      chatId: args.chatId,
+      role: args.role,
+      content: args.content,
+      products: args.products,
+      createdAt: Date.now(),
+    });
+
+    return messageId;
+  },
+});`,
+
+      'code-chats': `import { mutation } from "./_generated/server";
+import { v } from "convex/values";
+
+const FREE_PLAN_LIMIT = 5;
+
+export const createChatAndCheckLimit = mutation({
+  args: {
+    title: v.string(),
+  },
+  handler: async (ctx, args) => {
+    // 1. Authenticate caller
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("User is not authenticated");
+    }
+
+    // 2. Load user profile via by_clerk_id index
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
+      .first();
+
+    if (!user) {
+      throw new Error("User profile not found in database");
+    }
+
+    // 3. Enforce hard cap on Free tier
+    if (user.subscriptionTier === "free") {
+      const userChats = await ctx.db
+        .query("chats")
+        .withIndex("by_user", (q) => q.eq("userId", user.clerkId))
+        .collect();
+
+      if (userChats.length >= FREE_PLAN_LIMIT) {
+        throw new Error(
+          \`Free plan limit (\${FREE_PLAN_LIMIT}) reached. Please upgrade to Pro.\`
+        );
+      }
+    }
+
+    // 4. Create active chat session
+    const chatId = await ctx.db.insert("chats", {
+      userId: user.clerkId,
+      title: args.title,
+      status: "active",
+      createdAt: Date.now(),
+    });
+
+    return { chatId, tier: user.subscriptionTier };
+  },
+});`,
+
+      'code-users': `import { internalMutation } from "./_generated/server";
+import { v } from "convex/values";
+
+export const updateSubscriptionTier = internalMutation({
+  args: {
+    clerkId: v.string(),
+    stripeCustomerId: v.string(),
+    stripeSubscriptionId: v.string(),
+    subscriptionTier: v.union(v.literal("free"), v.literal("pro")),
+  },
+  handler: async (ctx, args) => {
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerk_id", (q) => q.eq("clerkId", args.clerkId))
+      .first();
+
+    if (!user) {
+      throw new Error(\`User with clerkId \${args.clerkId} not found\`);
+    }
+
+    await ctx.db.patch(user._id, {
+      subscriptionTier: args.subscriptionTier,
+      stripeCustomerId: args.stripeCustomerId,
+      stripeSubscriptionId: args.stripeSubscriptionId,
+    });
+  },
+});`,
+
+      'code-checkout': `import { NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
+import Stripe from "stripe";
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+  apiVersion: "2023-10-16",
+});
+
+export async function POST(req: Request) {
+  try {
+    const { userId } = await auth();
+    if (!userId) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
+    const { priceId } = await req.json();
+
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ["card"],
+      line_items: [
+        {
+          price: priceId || process.env.STRIPE_PRO_MONTHLY_PRICE_ID!,
+          quantity: 1,
+        },
+      ],
+      mode: "subscription",
+      client_reference_id: userId,
+      metadata: { userId: userId },
+      success_url: \`\${process.env.NEXT_PUBLIC_APP_URL}/chat?success=true\`,
+      cancel_url: \`\${process.env.NEXT_PUBLIC_APP_URL}/pricing?canceled=true\`,
+    });
+
+    return NextResponse.json({ url: session.url });
+  } catch (error: any) {
+    console.error("Stripe Checkout session creation failed:", error);
+    return new NextResponse("Internal Server Error", { status: 500 });
+  }
+}`,
+
+      'code-webhook': `import { NextResponse } from "next/server";
+import Stripe from "stripe";
+import { fetchMutation } from "convex/nextjs";
+import { internal } from "@/convex/_generated/api";
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+  apiVersion: "2023-10-16",
+});
+const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
+
+export async function POST(req: Request) {
+  const body = await req.text();
+  const signature = req.headers.get("stripe-signature");
+
+  if (!signature) {
+    return new NextResponse("Missing stripe-signature header", { status: 400 });
+  }
+
+  let event: Stripe.Event;
+  try {
+    event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
+  } catch (err: any) {
+    return new NextResponse(\`Webhook Error: \${err.message}\`, { status: 400 });
+  }
+
+  switch (event.type) {
+    case "checkout.session.completed": {
+      const session = event.data.object as Stripe.Checkout.Session;
+      const userId = session.client_reference_id || session.metadata?.userId;
+      if (!userId) {
+        return new NextResponse("Missing userId / client_reference_id", { status: 400 });
+      }
+      await fetchMutation(internal.users.updateSubscriptionTier, {
+        clerkId: userId,
+        stripeCustomerId: session.customer as string,
+        stripeSubscriptionId: session.subscription as string,
+        subscriptionTier: "pro",
+      });
+      break;
+    }
+
+    case "customer.subscription.deleted": {
+      // Stub in "Stripe и Convex" note (omitted in PLAN.md §5.2):
+      // TODO: Look up user by stripeCustomerId and revert subscriptionTier to "free"
+      break;
+    }
+  }
+
+  return NextResponse.json({ received: true });
+}`
+    };
+
+    var ENV_VARS = [
+      { key: `NEXT_PUBLIC_APP_URL`, mod: `Next.js`, scope: `Client`, note: `Local: localhost:3000 -> Production: Vercel deployment URL; used for Stripe redirect URLs.` },
+      { key: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, mod: `Clerk`, scope: `Client`, note: `Public Clerk frontend key from Clerk Dashboard.` },
+      { key: `CLERK_SECRET_KEY`, mod: `Clerk`, scope: `Server`, note: `Server-only secret used by auth() in Next.js API routes.` },
+      { key: `CLERK_FRONTEND_API_URL`, mod: `Clerk`, scope: `Server`, note: `Issuer URL enabling Convex to validate Clerk JWTs (activated in Clerk -> Convex integration).` },
+      { key: `NEXT_PUBLIC_CLERK_SIGN_IN_URL`, mod: `Clerk`, scope: `Client`, note: `Route path: /sign-in (in env-example.txt; omitted in PLAN.md §7.2).` },
+      { key: `NEXT_PUBLIC_CLERK_SIGN_UP_URL`, mod: `Clerk`, scope: `Client`, note: `Route path: /sign-up (in env-example.txt; omitted in PLAN.md §7.2).` },
+      { key: `CONVEX_DEPLOYMENT`, mod: `Convex`, scope: `Server`, note: `Generated by npx convex dev (dev:name) or Vercel Convex integration.` },
+      { key: `NEXT_PUBLIC_CONVEX_URL`, mod: `Convex`, scope: `Client`, note: `Client WebSocket/RPC URL (<deployment>.convex.cloud).` },
+      { key: `BROWSERBASE_API_KEY`, mod: `Browserbase`, scope: `Server`, note: `API key from Browserbase Dashboard for cloud browser orchestration.` },
+      { key: `BROWSERBASE_PROJECT_ID`, mod: `Browserbase`, scope: `Server`, note: `Project ID scoping Browserbase sessions and persisted contexts.` },
+      { key: `OPENAI_API_KEY`, mod: `Browserbase`, scope: `Server`, note: `LLM key driving Stagehand natural-language actions (Anthropic/Gemini also supported).` },
+      { key: `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, mod: `Stripe`, scope: `Client`, note: `Public Stripe key for client-side checkout integrations.` },
+      { key: `STRIPE_SECRET_KEY`, mod: `Stripe`, scope: `Server`, note: `Server-only Stripe key for Checkout session creation and webhook verification.` },
+      { key: `STRIPE_WEBHOOK_SECRET`, mod: `Stripe`, scope: `Server`, note: `whsec_... from stripe listen locally, or Stripe Dashboard -> Webhooks in production.` },
+      { key: `STRIPE_PRO_MONTHLY_PRICE_ID`, mod: `Stripe`, scope: `Server`, note: `Monthly Pro subscription price ID from Stripe Products.` },
+      { key: `STRIPE_PRO_YEARLY_PRICE_ID`, mod: `Stripe`, scope: `Server`, note: `Yearly Pro subscription price ID (2 months free; in env-example.txt, omitted in PLAN.md §7.2).` },
+      { key: `NEXT_PUBLIC_SENTRY_DSN`, mod: `Sentry`, scope: `Client`, note: `Sentry Data Source Name connecting app events to the Sentry project.` },
+      { key: `SENTRY_AUTH_TOKEN`, mod: `Sentry`, scope: `Server`, note: `Auth token required before production build for source map uploads.` },
+      { key: `SENTRY_ORG`, mod: `Sentry`, scope: `Server`, note: `Sentry organization slug.` },
+      { key: `SENTRY_PROJECT`, mod: `Sentry`, scope: `Server`, note: `Sentry project slug (e.g., ai-shopping-agent).` }
+    ];
+
+    var CHECKLIST_ITEMS = [
+      { id: `u1`, phase: `Unit & Integration`, title: `Validate Convex schema types (v.* validators)`, desc: `Verify clerkId, subscriptionTier union, chat statuses, and products[] shape in convex/schema.ts.`, cmd: `npm run test` },
+      { id: `u2`, phase: `Unit & Integration`, title: `Test price/query parsing helpers for Stagehand`, desc: `Confirm text normalization, price extraction, and search prompt builders pass Vitest/Jest assertions.`, cmd: `vitest.config.mts` },
+      { id: `u3`, phase: `Unit & Integration`, title: `Test Stripe webhook signature verification`, desc: `Verify constructEvent rejects missing/invalid stripe-signature (400) and accepts valid checkout.session.completed.`, cmd: `stripe trigger checkout.session.completed` },
+      { id: `i1`, phase: `Unit & Integration`, title: `Test Clerk + Convex ctx.auth rejection`, desc: `Confirm sendMessage and createChatAndCheckLimit throw when ctx.auth.getUserIdentity() returns null.`, cmd: `Convex Test Helpers` },
+      { id: `i2`, phase: `Unit & Integration`, title: `Verify 5-run Free hard cap & Pro bypass`, desc: `Confirm runs 1–5 succeed on "free", 6th attempt throws upgrade error, and "pro" users are uncapped.`, cmd: `FREE_PLAN_LIMIT = 5` },
+      { id: `i3`, phase: `Unit & Integration`, title: `Verify updateSubscriptionTier internalMutation`, desc: `Confirm subscriptionTier patches to "pro" alongside stripeCustomerId and stripeSubscriptionId.`, cmd: `convex/users.ts` },
+      { id: `a1`, phase: `Agent & E2E`, title: `Mock Stagehand products[] extraction`, desc: `Confirm extracted items contain title, price, image, and url before insertion into messages.`, cmd: `Stagehand Mocks` },
+      { id: `a2`, phase: `Agent & E2E`, title: `Verify awaiting_human HITL transition`, desc: `Confirm agentRuns transitions to awaiting_human at checkout/address steps and keeps browser open.`, cmd: `agentRuns.status` },
+      { id: `a3`, phase: `Agent & E2E`, title: `Verify Sentry failure capture & replays`, desc: `Simulate browser block or network failure and verify structured event + replay arrive in Sentry.`, cmd: `/sentry-example-page` },
+      { id: `e1`, phase: `Agent & E2E`, title: `E2E Playwright: Clerk auth & /chat redirect`, desc: `Navigate to /sign-in, complete auth flow, and confirm redirect to /chat.`, cmd: `Playwright` },
+      { id: `e2`, phase: `Agent & E2E`, title: `E2E Playwright: Chat creation, Live View & Checkout`, desc: `Submit query, verify Live View renders, complete Stripe Test Mode checkout -> /chat?success=true.`, cmd: `4242 4242 4242 4242` },
+      { id: `b1`, phase: `Build & Deploy`, title: `Run TypeScript check, ESLint, and unit tests`, desc: `Zero compiler, lint, or test failures prior to deployment.`, cmd: `npx tsc --noEmit && npm run lint && npm run test` },
+      { id: `b2`, phase: `Build & Deploy`, title: `Verify local Convex & Next.js production build`, desc: `Ensure Next.js bundle compiles cleanly against generated Convex types.`, cmd: `npx convex dev --once && npm run build` },
+      { id: `b3`, phase: `Build & Deploy`, title: `Configure all Vercel environment variables`, desc: `Copy all 20 keys (including STRIPE_PRO_YEARLY_PRICE_ID and production NEXT_PUBLIC_APP_URL) to Vercel.`, cmd: `Vercel Project Settings` },
+      { id: `b4`, phase: `Build & Deploy`, title: `Deploy Convex production schema & indexes`, desc: `Push schema to production deployment and confirm by_clerk_id, by_user, by_user_created, and by_chat exist.`, cmd: `npx convex deploy` },
+      { id: `b5`, phase: `Build & Deploy`, title: `Register production Stripe webhook & push main`, desc: `Add <domain>/api/webhooks/stripe for checkout.session.completed + customer.subscription.deleted; copy whsec_.`, cmd: `git push origin main` },
+      { id: `q1`, phase: `Manual QA`, title: `QA 1: Incognito Clerk signup creates "free" user`, desc: `Sign up in incognito and verify Convex users table has subscriptionTier: "free".`, cmd: `Convex Dashboard` },
+      { id: `q2`, phase: `Manual QA`, title: `QA 2: Live View streams Target.com search`, desc: `Send "Find wireless headphones under $150" and confirm Live View + product cards appear.`, cmd: `Browserbase Live View` },
+      { id: `q3`, phase: `Manual QA`, title: `QA 3: 6th free run triggers Pro upgrade modal`, desc: `Complete 5 runs, trigger 6th, and pay with test card 4242... to confirm tier switches to "pro".`, cmd: `Stripe Test Mode` },
+      { id: `q4`, phase: `Manual QA`, title: `QA 4: Sentry Issues, Logs & Replay verification`, desc: `Trigger test error on /sentry-example-page and confirm Issue, Log, and Session Replay appear.`, cmd: `Sentry Issues` }
+    ];
+
+    // =========================================================================
+    // 2. PERSISTENT STATE (Gemini Notebook Shim API)
+    // =========================================================================
+
+    var appState = {
+      activeStageId: `stage-1`,
+      activeSchemaTab: `users`,
+      checkedIds: {}
+    };
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Graceful fallback if host rejects state
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. INTERACTIVE RENDERERS (Hoisted function declarations)
+    // =========================================================================
+
+    function jumpToSection(hash) {
+      if (!hash) return;
+      var target = document.querySelector(hash);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function renderPipeline() {
+      var listEl = document.getElementById('pipeline-steps');
+      var detailEl = document.getElementById('pipeline-detail');
+      if (!listEl || !detailEl) return;
+
+      var html = ``;
+      var selected = PIPELINE_STAGES[0];
+      for (var i = 0; i < PIPELINE_STAGES.length; i++) {
+        var st = PIPELINE_STAGES[i];
+        var isActive = st.id === appState.activeStageId;
+        if (isActive) selected = st;
+        html += `<button type="button" class="step-btn ${isActive ? 'is-active' : ''}" onclick="selectPipelineStage('${st.id}')">
+          <span class="step-num">${st.num}</span>
+          <span>
+            <span class="step-title">${st.title}</span>
+            <span class="step-sub">${st.sub}</span>
+          </span>
+          <span class="mono-label">${isActive ? 'Active' : 'Inspect'}</span>
+        </button>`;
+      }
+      listEl.innerHTML = html;
+
+      detailEl.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+          <span class="mono-label">Stage ${selected.num} Detail</span>
+          <span class="tag tag-fact">Source Spec</span>
+        </div>
+        <h3 class="subhead">${selected.title}</h3>
+        <p style="margin: 0;">${selected.action}</p>
+        <dl class="kv-list">
+          <dt>Primary Actor</dt>
+          <dd class="mono-cell">${selected.actor}</dd>
+          <dt>Convex Impact</dt>
+          <dd>${selected.tables}</dd>
+          <dt>Observability</dt>
+          <dd>${selected.observability}</dd>
+          <dt>Failure / Guard</dt>
+          <dd>${selected.failureMode}</dd>
+        </dl>
+      `;
+    }
+
+    function selectPipelineStage(stageId) {
+      appState.activeStageId = stageId;
+      renderPipeline();
+      persistState();
+    }
+
+    function selectSchemaTab(tableKey, btnEl) {
+      appState.activeSchemaTab = tableKey;
+      var tabs = document.querySelectorAll('.tab-btn');
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].classList.remove('is-active');
+        tabs[i].setAttribute('aria-selected', 'false');
+      }
+      if (btnEl) {
+        btnEl.classList.add('is-active');
+        btnEl.setAttribute('aria-selected', 'true');
+      }
+      renderSchemaDetail();
+      persistState();
+    }
+
+    function renderSchemaDetail() {
+      var box = document.getElementById('schema-detail-box');
+      if (!box) return;
+      var tbl = SCHEMA_TABLES[appState.activeSchemaTab] || SCHEMA_TABLES.users;
+      var rowsHtml = ``;
+      for (var i = 0; i < tbl.fields.length; i++) {
+        var f = tbl.fields[i];
+        rowsHtml += `<tr>
+          <td class="mono-cell"><strong>${f.name}</strong></td>
+          <td class="mono-cell">${f.type}</td>
+          <td><span class="tag ${f.req === 'Required' ? 'tag-calc' : 'tag-neutral'}">${f.req}</span></td>
+          <td>${f.note}</td>
+        </tr>`;
+      }
+      var idxTags = ``;
+      for (var j = 0; j < tbl.indexes.length; j++) {
+        idxTags += `<span class="tag tag-fact">${tbl.indexes[j]}</span>`;
+      }
+      box.innerHTML = `
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+          <div>
+            <span class="mono-label">Table: convex/schema.ts -> ${tbl.name}</span>
+            <p style="margin: var(--space-xs) 0 0 0; font-size: 0.9375rem;">${tbl.purpose}</p>
+          </div>
+          <div class="tag-row">${idxTags}</div>
+        </div>
+        <div class="table-wrap">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Convex Validator</th>
+                <th>Required</th>
+                <th>Role in Application</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function populateCodeBlocks() {
+      var keys = Object.keys(CODE_SNIPPETS);
+      for (var i = 0; i < keys.length; i++) {
+        var el = document.getElementById(keys[i]);
+        if (el) {
+          el.textContent = CODE_SNIPPETS[keys[i]];
+        }
+      }
+    }
+
+    function copyCodeBlock(preId, btn) {
+      var el = document.getElementById(preId);
+      if (!el || !btn) return;
+      var text = el.textContent || ``;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          var orig = btn.textContent;
+          btn.textContent = `Copied`;
+          setTimeout(function() { btn.textContent = orig; }, 1600);
+        }).catch(function() {
+          btn.textContent = `Select & copy manually`;
+        });
+      } else {
+        btn.textContent = `Clipboard unavailable`;
+      }
+    }
+
+    function updateQuotaSim() {
+      var tierEl = document.getElementById('sim-tier');
+      var ruleEl = document.getElementById('sim-rule');
+      var compEl = document.getElementById('sim-completed');
+      var failEl = document.getElementById('sim-failed');
+      var compValEl = document.getElementById('sim-completed-val');
+      var failValEl = document.getElementById('sim-failed-val');
+      var meterEl = document.getElementById('sim-meter');
+      var outEl = document.getElementById('sim-output');
+
+      if (!tierEl || !ruleEl || !compEl || !failEl || !meterEl || !outEl) return;
+
+      var tier = tierEl.value;
+      var rule = ruleEl.value;
+      var completed = parseInt(compEl.value, 10);
+      var failed = parseInt(failEl.value, 10);
+
+      if (compValEl) compValEl.textContent = String(completed);
+      if (failValEl) failValEl.textContent = String(failed);
+
+      var counted = rule === 'code' ? (completed + failed) : completed;
+      var slotsHtml = ``;
+      for (var i = 0; i < 5; i++) {
+        var cls = `sim-slot`;
+        if (tier === 'pro') {
+          if (i < completed) cls += ` is-used`;
+        } else if (rule === 'code') {
+          if (i < completed) cls += ` is-used`;
+          else if (i < completed + failed) cls += ` is-failed`;
+        } else {
+          if (i < completed) cls += ` is-used`;
+        }
+        slotsHtml += `<div class="${cls}"></div>`;
+      }
+      meterEl.innerHTML = slotsHtml;
+
+      if (tier === 'pro') {
+        outEl.className = `notice notice-positive`;
+        outEl.innerHTML = `<div><strong>ALLOWED (Pro Tier):</strong> Quota check is bypassed when <span class="mono-cell">subscriptionTier === "pro"</span>. Total historical chats: ${completed + failed}. Next run creates an active Browserbase session immediately.</div>`;
+        return;
+      }
+
+      if (counted >= 5) {
+        outEl.className = `notice notice-error`;
+        var discrepancyNote = (rule === 'code' && failed > 0 && completed < 5)
+          ? ` <em>Discrepancy triggered:</em> ${failed} failed run(s) caused the hard cap to block early despite only ${completed} successful run(s).`
+          : ``;
+        outEl.innerHTML = `<div><strong>BLOCKED (Hard Cap Reached: ${counted} / 5):</strong> <span class="mono-cell">createChatAndCheckLimit</span> throws: <em>"Free plan limit (5) reached. Please upgrade to Pro."</em> Frontend opens Stripe Checkout modal.${discrepancyNote}</div>`;
+      } else {
+        outEl.className = `notice notice-positive`;
+        var remaining = 5 - counted;
+        outEl.innerHTML = `<div><strong>ALLOWED (${counted} / 5 used):</strong> ${remaining} free run(s) remaining under the selected rule. Next call inserts a new <span class="mono-cell">chats</span> row with <span class="mono-cell">status: "active"</span>.</div>`;
+      }
+    }
+
+    function filterEnvTable() {
+      var modEl = document.getElementById('env-module-filter');
+      var scopeEl = document.getElementById('env-scope-filter');
+      var searchEl = document.getElementById('env-search');
+      var tbody = document.getElementById('env-tbody');
+      if (!modEl || !scopeEl || !searchEl || !tbody) return;
+
+      var modFilter = modEl.value;
+      var scopeFilter = scopeEl.value;
+      var q = searchEl.value.trim().toLowerCase();
+
+      var rows = ``;
+      var matchCount = 0;
+      for (var i = 0; i < ENV_VARS.length; i++) {
+        var ev = ENV_VARS[i];
+        if (modFilter !== 'all' && ev.mod !== modFilter) continue;
+        if (scopeFilter !== 'all' && ev.scope !== scopeFilter) continue;
+        if (q && ev.key.toLowerCase().indexOf(q) === -1 && ev.note.toLowerCase().indexOf(q) === -1) continue;
+        matchCount++;
+        rows += `<tr>
+          <td class="mono-cell"><strong>${ev.key}</strong></td>
+          <td>${ev.mod}</td>
+          <td><span class="tag ${ev.scope === 'Client' ? 'tag-calc' : 'tag-gap'}">${ev.scope}</span></td>
+          <td>${ev.note}</td>
+        </tr>`;
+      }
+      if (matchCount === 0) {
+        rows = `<tr><td colspan="4">No environment variables match the current filter criteria. Clear the search box or switch module filter to All.</td></tr>`;
+      }
+      tbody.innerHTML = rows;
+    }
+
+    function renderChecklist() {
+      var container = document.getElementById('checklist-container');
+      var phaseEl = document.getElementById('chk-phase-filter');
+      var statusEl = document.getElementById('chk-status-filter');
+      if (!container || !phaseEl || !statusEl) return;
+
+      var phaseFilter = phaseEl.value;
+      var statusFilter = statusEl.value;
+
+      var total = CHECKLIST_ITEMS.length;
+      var doneCount = 0;
+      for (var k = 0; k < total; k++) {
+        if (appState.checkedIds[CHECKLIST_ITEMS[k].id]) doneCount++;
+      }
+
+      var pct = Math.round((doneCount / total) * 100);
+      var pctEl = document.getElementById('chk-pct');
+      var sumEl = document.getElementById('chk-summary');
+      var barEl = document.getElementById('chk-progressbar');
+      var fillEl = document.getElementById('chk-progress-fill');
+      var railPctEl = document.getElementById('rail-progress-pct');
+      var railCntEl = document.getElementById('rail-progress-count');
+
+      if (pctEl) pctEl.textContent = pct + `%`;
+      if (sumEl) sumEl.textContent = doneCount + ` of ` + total + ` verification items completed`;
+      if (barEl) barEl.setAttribute('aria-valuenow', String(pct));
+      if (fillEl) fillEl.style.width = pct + `%`;
+      if (railPctEl) railPctEl.textContent = pct + `%`;
+      if (railCntEl) railCntEl.textContent = doneCount + ` / ` + total;
+
+      var html = ``;
+      var visibleCount = 0;
+      for (var i = 0; i < total; i++) {
+        var item = CHECKLIST_ITEMS[i];
+        var isDone = Boolean(appState.checkedIds[item.id]);
+        if (phaseFilter !== 'all' && item.phase !== phaseFilter) continue;
+        if (statusFilter === 'done' && !isDone) continue;
+        if (statusFilter === 'pending' && isDone) continue;
+        visibleCount++;
+
+        html += `<div class="check-row ${isDone ? 'is-done' : ''}">
+          <div class="check-box-wrap">
+            <input type="checkbox" id="chk-${item.id}" ${isDone ? 'checked' : ''} onchange="toggleCheckItem('${item.id}', this.checked)" aria-label="${item.title}">
+          </div>
+          <div>
+            <label for="chk-${item.id}" class="check-title" style="cursor: pointer;">${item.title}</label>
+            <p class="check-desc">${item.desc}</p>
+            <span class="check-cmd">${item.cmd}</span>
+          </div>
+          <div class="check-meta">
+            <span class="tag ${isDone ? 'tag-fact' : 'tag-neutral'}">${item.phase}</span>
+          </div>
+        </div>`;
+      }
+
+      if (visibleCount === 0) {
+        html = `<div class="layer">No checklist items match this filter. Switch completion state to "Show All" to review remaining tasks.</div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function toggleCheckItem(id, checked) {
+      if (checked) {
+        appState.checkedIds[id] = true;
+      } else {
+        delete appState.checkedIds[id];
+      }
+      renderChecklist();
+      persistState();
+    }
+
+    function resetChecklist(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Click again to confirm reset`;
+        setTimeout(function() {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = `Reset Progress`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `Reset Progress`;
+      appState.checkedIds = {};
+      renderChecklist();
+      persistState();
+    }
+
+    function exportChecklistReport() {
+      var lines = [
+        `AI Shopping Agent (Isle) — QA & Deployment Readiness Report`,
+        `Generated: December 01, 2026`,
+        `============================================================`,
+        ``
+      ];
+      var doneCount = 0;
+      for (var i = 0; i < CHECKLIST_ITEMS.length; i++) {
+        var it = CHECKLIST_ITEMS[i];
+        var done = Boolean(appState.checkedIds[it.id]);
+        if (done) doneCount++;
+        lines.push(`[${done ? 'x' : ' '}] (${it.phase}) ${it.title}`);
+        lines.push(`    Command/Target: ${it.cmd}`);
+      }
+      lines.push(``);
+      lines.push(`Total Completed: ${doneCount} / ${CHECKLIST_ITEMS.length}`);
+      var content = lines.join('\n');
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'ai-shopping-agent-qa-checklist.txt'
+        });
+      }
+    }
+
+    function setupSectionObserver() {
+      var links = document.querySelectorAll('#side-nav a');
+      if (!('IntersectionObserver' in window) || links.length === 0) return;
+
+      var observer = new IntersectionObserver(function(entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) {
+            var id = '#' + entries[i].target.id;
+            for (var j = 0; j < links.length; j++) {
+              if (links[j].getAttribute('href') === id) {
+                links[j].classList.add('is-active');
+              } else {
+                links[j].classList.remove('is-active');
+              }
+            }
+          }
+        }
+      }, { rootMargin: '-15% 0px -70% 0px', threshold: 0.05 });
+
+      var sections = document.querySelectorAll('main > section');
+      for (var s = 0; s < sections.length; s++) {
+        observer.observe(sections[s]);
+      }
+    }
+
+    // =========================================================================
+    // 4. INITIALIZATION
+    // =========================================================================
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          var saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.activeStageId) appState.activeStageId = saved.activeStageId;
+            if (saved.activeSchemaTab) appState.activeSchemaTab = saved.activeSchemaTab;
+            if (saved.checkedIds && typeof saved.checkedIds === 'object') appState.checkedIds = saved.checkedIds;
+          }
+        } catch (err) {
+          // Proceed with default state
+        }
+      }
+
+      // Sync schema tab UI if restored
+      var tabBtns = document.querySelectorAll('.tab-btn');
+      for (var i = 0; i < tabBtns.length; i++) {
+        var matches = tabBtns[i].textContent.trim() === appState.activeSchemaTab;
+        if (matches) {
+          tabBtns[i].classList.add('is-active');
+          tabBtns[i].setAttribute('aria-selected', 'true');
+        } else {
+          tabBtns[i].classList.remove('is-active');
+          tabBtns[i].setAttribute('aria-selected', 'false');
+        }
+      }
+
+      populateCodeBlocks();
+      renderPipeline();
+      renderSchemaDetail();
+      updateQuotaSim();
+      filterEnvTable();
+      renderChecklist();
+      setupSectionObserver();
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
