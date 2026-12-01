@@ -10,8 +10,8 @@
 
 - [📄 Подробная техническая документация (PDF)](./docs/Full_technical_documentation_AI_Shopping_Agent.pdf)
 
-- [👨‍🎓 Полное руководство по созданию SaaS-приложения (PDF)](./docs/Full_Guide_to_Building_a_SaaS_App.pdf)
+- [👨‍🎓 Полное руководство по созданию SaaS-приложения (MD)](./docs/Full_Guide_to_Building_a_SaaS_App.md)
 
-- [📄 Спецификация архитектуры и макет (PDF)](./docs/AI_Shopping_Agent_architecture_specification_and_layout.md)
+- [📄 Спецификация архитектуры и макет (MD)](./docs/AI_Shopping_Agent_architecture_specification_and_layout.md)
 
-- [🚀 Список тестов (PDF)](./docs/List_of_tests.md)
+- [🚀 Список тестов (MD)](./docs/List_of_tests.md)
