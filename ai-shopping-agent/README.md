@@ -8,8 +8,10 @@
 
 - [🌐 Просмотреть интерактивную документацию в виде сайта](https://sxidsvit.github.io/tech-knowledge-base/ai-shopping-agent/docs/Shops_for_Me.html)
 
-- [📄 Открыть более подробную техническую документацию (PDF)](./docs/Full_technical_documentation_AI_Shopping_Agent.pdf)
+- [📄 Подробная техническая документация (PDF)](./docs/Full_technical_documentation_AI_Shopping_Agent.pdf)
 
-- [📄 Открыть более подробную техническую документацию (PDF)](./docs/Full_technical_documentation_AI_Shopping_Agent.pdf)
+- [👨‍🎓 Полное руководство по созданию SaaS-приложения (PDF)](./docs/Full_Guide_to_Building_a_SaaS_App.pdf)
 
-- [📄 Открыть более подробную техническую документацию (PDF)](./docs/Full_technical_documentation_AI_Shopping_Agent.pdf)
+- [📄 Спецификация архитектуры и макет (PDF)](./docs/AI_Shopping_Agent_architecture_specification_and_layout.md)
+
+- [🚀 Список тестов (PDF)](./docs/List_of_tests.md)
