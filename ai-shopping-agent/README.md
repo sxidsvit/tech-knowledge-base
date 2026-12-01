@@ -1,8 +1,17 @@
 # AI Shopping Agent
 
----
+## 🏗️ Архитектура и автономный рабочий процесс
 
-- ![🤔 Interior designer AI workflow](./inphographics/interior_designer_ai_workflow-v2.gif)
+![AI SHOPPING AGENT Architecture](./infographics/ai-shopping-agent-architecture-v3.gif)
+
+### Архитектурные слои:
+- **Фронтенд и интерфейс**: Next.js 15 (App Router), Tailwind CSS, Shadcn UI
+- **Аутентификация**: Клерк (удостоверение пользователя и маркеры JWT)
+- **Бэкенд и база данных**: Конверкт-реактивная база данных (журнал чата и ограничения по жесткому ограничению)
+- **AI Agent Automation**: Stagehand SDK (веб-оператор естественного языка)
+- **Cloud Browser**: Browserbase & Live View API (потоковое видео DOM в реальном времени)
+- **Монетизация**: Stripe Checkout & Webhooks (`бесплатный` в отличие от `пропрофессионального уровня подписки)
+- **
 
 ---
 
