@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inkfolio (AI Agentic Notebook) — Интерактивная техническая документация</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            hand: ['Caveat', 'cursive'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef6ff',
+              100: '#d9eaff',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              900: '#172554',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .notebook-lined {
+      background-image: linear-gradient(to bottom, transparent 27px, rgba(148, 163, 184, 0.28) 28px);
+      background-size: 100% 28px;
+    }
+    .dark .notebook-lined {
+      background-image: linear-gradient(to bottom, transparent 27px, rgba(71, 85, 105, 0.35) 28px);
+    }
+    .notebook-grid {
+      background-size: 24px 24px;
+      background-image: 
+        linear-gradient(to right, rgba(148, 163, 184, 0.2) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.2) 1px, transparent 1px);
+    }
+    .notebook-dotted {
+      background-image: radial-gradient(rgba(100, 116, 139, 0.35) 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.7);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+
+  <!-- Toast notification container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Lightbox Modal for Infographics -->
+  <div id="lightbox" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 md:p-8" onclick="closeLightbox()">
+    <div class="relative max-w-6xl w-full bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-700" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="lightbox-title" class="font-semibold text-sm md:text-base text-slate-900 dark:text-white truncate pr-4"></h3>
+        <button onclick="closeLightbox()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-2 bg-slate-100 dark:bg-slate-950 flex justify-center max-h-[82vh] overflow-auto">
+        <img id="lightbox-img" src="" alt="Инфографика" class="max-w-full h-auto rounded-xl object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Top Navbar -->
+  <header class="lg:hidden sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold shadow-sm">I</div>
+      <span class="font-bold text-slate-900 dark:text-white tracking-tight">Inkfolio Docs</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300" aria-label="Сменить тему">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+      </button>
+      <button onclick="toggleMobileSidebar()" class="p-2 rounded-xl bg-blue-600 text-white" aria-label="Меню">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="max-w-[1440px] mx-auto flex min-h-screen">
+    <!-- Left Sidebar Navigation -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-200">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-md">I</div>
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white leading-tight">Inkfolio</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">AI Agentic Notebook</div>
+          </div>
+        </div>
+        <button onclick="toggleTheme()" title="Переключить тему" class="hidden lg:flex p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </button>
+      </div>
+
+      <!-- Quick Search inside Docs -->
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+        <div class="relative">
+          <input id="global-search" type="text" placeholder="Поиск по разделам..." oninput="filterSections(this.value)" class="w-full pl-9 pr-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition" />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 overflow-y-auto p-4 space-y-1 text-sm">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-3 pt-1 pb-2">Обзор и архитектура</div>
+        <a href="#overview" onclick="closeMobileSidebar()" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium transition">
+          <span class="w-2 h-2 rounded-full bg-blue-500"></span> 1. Назначение и архитектура
+        </a>
+        <a href="#canvas-demo" onclick="closeMobileSidebar()" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium transition">
+          <span class="w-2 h-2 rounded-full bg-indigo-500"></span> 2. Интерактивный Canvas и AI
+        </a>
+        <a href="#stack" onclick="closeMobileSidebar()" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium transition">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span> 3. Библиотеки и сервисы
+        </a>
+        <a href="#cicd" onclick="closeMobileSidebar()" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium transition">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span> 4. Git Workflow и CodeRabbit
+        </a>
+
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-3 pt-4 pb-2">Разработка и данные</div>
+        <a href="#prompts" onclick="closeMobileSidebar()" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium transition">
+          <span class="w-2 h-2 rounded-full bg-purple-500"></span> 5. Все 14 этапов промптов
+        </a>
+        <a href="#database" onclick="closeMobileSidebar()" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium transition">
+          <span class="w-2 h-2 rounded-full bg-cyan-500"></span> 6. База данных (Drizzle ORM)
+        </a>
+        <a href="#code-implementation" onclick="closeMobileSidebar()" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium transition">
+          <span class="w-2 h-2 rounded-full bg-rose-500"></span> 7. Настройка и код сервисов
+        </a>
+        <a href="#templates-pricing" onclick="closeMobileSidebar()" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium transition">
+          <span class="w-2 h-2 rounded-full bg-teal-500"></span> 8. Шаблоны, PWA и тарифы
+        </a>
+      </nav>
+
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70">
+        <div class="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
+          <span>Стек: Next.js + CloudHike</span>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-medium">v2.0 Docs</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-8 lg:py-10 space-y-16">
+
+      <!-- Hero Header -->
+      <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white p-6 sm:p-10 shadow-xl border border-slate-800">
+        <div class="relative z-10 max-w-4xl space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-medium">
+            <span>Техническая архитектура • Полный разбор • Инфографики • Исходный код</span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+            Inkfolio: AI Agentic Notebook
+          </h1>
+          <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-3xl">
+            Полное руководство по архитектуре, стеку технологий, схеме базы данных PostgreSQL, 14 этапам промпт-инжиниринга и реализации автономного ИИ-блокнота для iPad, смартфонов и веб-браузеров.
+          </p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3">
+            <div class="rounded-2xl bg-white/10 backdrop-blur-sm p-3.5 border border-white/10">
+              <div class="text-2xl font-bold text-white">14 этапов</div>
+              <div class="text-xs text-slate-300 mt-0.5">Готовых промптов сборки</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 backdrop-blur-sm p-3.5 border border-white/10">
+              <div class="text-2xl font-bold text-blue-300">15–75</div>
+              <div class="text-xs text-slate-300 mt-0.5">Шаблонов страниц и обложек</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 backdrop-blur-sm p-3.5 border border-white/10">
+              <div class="text-2xl font-bold text-emerald-300">10+ сервисов</div>
+              <div class="text-xs text-slate-300 mt-0.5">CloudHike, Browserbase, Fish</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 backdrop-blur-sm p-3.5 border border-white/10">
+              <div class="text-2xl font-bold text-amber-300">BYOB 1-Click</div>
+              <div class="text-xs text-slate-300 mt-0.5">Свой бэкенд без лимитов</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 1: Overview & System Architecture -->
+      <section id="overview" class="doc-section space-y-6 scroll-mt-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Раздел 01</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Назначение проекта и системная архитектура</h2>
+          </div>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Full-Stack Next.js + PWA + iOS/iPadOS</span>
+        </div>
+
+        <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+          <strong>Inkfolio (AI Agentic Notebook)</strong> — это гибридный интерактивный блокнот нового поколения, объединяющий тактильный опыт рукописного письма (стилусом Apple Pencil или мышью) с автономным ИИ-агентом. В отличие от классических текстовых редакторов, каждая страница представляет собой бесконечный интерактивный холст с векторными штрихами, стикерами, формулами LaTeX, блоками кода и встроенным облачным браузером.
+        </p>
+
+        <!-- Infographic 1 Card -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-800/40">
+            <div>
+              <h3 class="font-bold text-slate-900 dark:text-white">Инфографика 1: Общая архитектура системы Inkfolio</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Нажмите на схему для увеличения в полноэкранном режиме</p>
+            </div>
+            <button onclick="openLightbox('https://i.postimg.cc/wjz8C21K/Arhitektura-sistemy-Inkfolio.jpg', 'Общая архитектура системы Inkfolio')" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition shadow-sm">
+              Увеличить схему
+            </button>
+          </div>
+          <div class="p-4 bg-slate-100/70 dark:bg-slate-950/60 flex justify-center">
+            <img
+              src="https://i.postimg.cc/wjz8C21K/Arhitektura-sistemy-Inkfolio.jpg"
+              alt="Архитектура системы Inkfolio"
+              onerror="this.src='https://placehold.co/1280x720/1e293b/ffffff?text=Inkfolio+System+Architecture'"
+              onclick="openLightbox(this.src, 'Общая архитектура системы Inkfolio')"
+              class="w-full max-w-5xl rounded-xl shadow-md cursor-zoom-in hover:opacity-95 transition"
+            />
+          </div>
+          <div class="p-5 sm:p-6 bg-white dark:bg-slate-900 space-y-3 text-sm text-slate-600 dark:text-slate-300">
+            <h4 class="font-semibold text-slate-900 dark:text-white">Детальный разбор слоев архитектуры:</h4>
+            <ul class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <li class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+                <strong class="text-slate-900 dark:text-white block mb-1">1. Клиентский слой (Web & iPad PWA)</strong>
+                Единое приложение на <strong>Next.js (App Router)</strong> с поддержкой оффлайн-режима, локального кэширования и установки на домашний экран iPadOS/iOS, Android и Desktop.
+              </li>
+              <li class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+                <strong class="text-slate-900 dark:text-white block mb-1">2. Ядро Agentic AI Engine</strong>
+                Оркестратор запросов, работающий с LLM-моделями (Claude Haiku/Sonnet, GPT, Gemini) и вызывающий внешние инструменты: облачный браузер и генератор диаграмм.
+              </li>
+              <li class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+                <strong class="text-slate-900 dark:text-white block mb-1">3. Внешние AI-модули (Browserbase & Fish Audio)</strong>
+                <strong>Browserbase</strong> обеспечивает живой серфинг в изолированном браузере, а <strong>Fish Audio</strong> выполняет потоковое распознавание речи в реальном времени.
+              </li>
+              <li class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+                <strong class="text-slate-900 dark:text-white block mb-1">4. Бэкенд CloudHike & CI/CD CodeRabbit</strong>
+                CloudHike закрывает БД PostgreSQL, Auth, S3 Storage, Cron Jobs и Email. Качество кода и безопасность контролирует <strong>CodeRabbit</strong> при каждом PR.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Core Capabilities Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">✏️</div>
+            <h3 class="font-bold text-slate-900 dark:text-white">Умный холст и Smart Ink</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Ручка, карандаш, перо, кисть, маркер, хайлайтер и ластик. Автовыравнивание фигур при удержании, стирание зачёркиванием и автоупорядочивание (Auto-arrange).</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold">🤖</div>
+            <h3 class="font-bold text-slate-900 dark:text-white">AI-агент и AI-курсор</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Генерация рукописных конспектов и цветных диаграмм прямо на странице. Выделение любого фрагмента для мгновенного пояснения на стикере («Explain & Ask»).</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">🌐</div>
+            <h3 class="font-bold text-slate-900 dark:text-white">Облачный браузер (Browserbase)</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Агент открывает реальные сайты (Google Trends, Hacker News), скроллит, обходит капчи и переносит структурированные заметки на страницу с поддержкой «Take Control».</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold">🎙️</div>
+            <h3 class="font-bold text-slate-900 dark:text-white">Голосовые заметки (Fish Audio)</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Запись лекций и встреч с автоопределением языка и преобразованием речи в аккуратный рукописный текст на активной странице в реальном времени.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">⏰</div>
+            <h3 class="font-bold text-slate-900 dark:text-white">Автопилот по расписанию</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Cron-задачи через CloudHike Jobs: например, ежедневный сбор AI-трендов в 8:00 утра с автоматическим созданием нового блокнота и историей запусков.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-cyan-100 dark:bg-cyan-900/40 text-cyan-600 dark:text-cyan-400 flex items-center justify-center font-bold">🔐</div>
+            <h3 class="font-bold text-slate-900 dark:text-white">BYOB (CloudHike Connect)</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Подключение собственного бэкенда пользователя в 1 клик: личная БД Postgres, S3-хранилище и задачи без лимитов и комиссий платформы.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: Interactive Canvas & AI Agent Simulation -->
+      <section id="canvas-demo" class="doc-section space-y-6 scroll-mt-20">
+        <div class="border-b border-slate-200 dark:border-slate-800 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Раздел 02</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Рабочее пространство Canvas и симулятор блокнота</h2>
+        </div>
+
+        <!-- Infographic 2 Card -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-800/40">
+            <div>
+              <h3 class="font-bold text-slate-900 dark:text-white">Инфографика 2: Рабочее пространство холста (Canvas) и ИИ-агент</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Инструменты панели рисования, анализ PDF, живой веб-ресёрч и автопилот</p>
+            </div>
+            <button onclick="openLightbox('https://i.postimg.cc/ZRRfkB8G/Rabocee-prostranstvo-holsta-(Canvas)-i-II-agent.jpg', 'Рабочее пространство холста (Canvas) и ИИ-агент')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition shadow-sm">
+              Увеличить схему
+            </button>
+          </div>
+          <div class="p-4 bg-slate-100/70 dark:bg-slate-950/60 flex justify-center">
+            <img
+              src="https://i.postimg.cc/ZRRfkB8G/Rabocee-prostranstvo-holsta-(Canvas)-i-II-agent.jpg"
+              alt="Рабочее пространство холста Canvas и ИИ-агент"
+              onerror="this.src='https://placehold.co/1280x720/1e293b/ffffff?text=Canvas+Workspace+and+AI+Agent'"
+              onclick="openLightbox(this.src, 'Рабочее пространство холста (Canvas) и ИИ-агент')"
+              class="w-full max-w-5xl rounded-xl shadow-md cursor-zoom-in hover:opacity-95 transition"
+            />
+          </div>
+          <div class="p-5 sm:p-6 text-sm text-slate-600 dark:text-slate-300 space-y-2">
+            <p>
+              <strong>Как устроен холст Inkfolio:</strong> Пользователь может перемещать плавающую панель инструментов вниз, влево или вправо. Все элементы (рукописные линии, стикеры, таблицы, блоки кода, формулы и графики ИИ) являются независимыми объектами с координатами <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">(x, y, width, height)</code>, которые можно перетаскивать, перекрашивать, выделять AI-курсором и экспортировать в PDF/PNG/ZIP.
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive Mini-Canvas Sandbox -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/50">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+              <span class="ml-2 font-semibold text-sm text-slate-900 dark:text-white">Интерактивный прототип страницы Inkfolio (попробуйте порисовать!)</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <button onclick="setSandboxTemplate('notebook-lined')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 font-medium">Линейка</button>
+              <button onclick="setSandboxTemplate('notebook-grid')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 font-medium">Клетка</button>
+              <button onclick="setSandboxTemplate('notebook-dotted')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 font-medium">Точка</button>
+              <button onclick="triggerAiExplainDemo()" class="px-3 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-medium shadow-sm">✨ AI Explain Sticky</button>
+              <button onclick="clearSandboxCanvas()" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800 font-medium">Очистить</button>
+            </div>
+          </div>
+          <div id="sandbox-paper" class="relative w-full h-80 sm:h-96 notebook-lined bg-amber-50/30 dark:bg-slate-950 select-none overflow-hidden">
+            <!-- Sample pre-filled handwritten content -->
+            <div class="absolute top-5 left-6 pointer-events-none">
+              <div class="font-hand text-2xl sm:text-3xl font-bold text-blue-700 dark:text-blue-400">Биология: Фотосинтез (Лекция №4)</div>
+              <div class="font-hand text-lg sm:text-xl text-slate-700 dark:text-slate-300 mt-1">6CO₂ + 6H₂O + Свет → C₆H₁₂O₆ (глюкоза) + 6O₂</div>
+            </div>
+            <!-- AI Sticky Note (toggled by button) -->
+            <div id="ai-sticky-note" class="hidden absolute top-14 right-6 max-w-xs p-4 rounded-2xl bg-yellow-200/95 text-slate-900 shadow-lg border border-yellow-300 transform rotate-1 transition-all">
+              <div class="flex items-center justify-between text-xs font-bold text-amber-800 mb-1">
+                <span>✨ AI Cursor • Объяснение</span>
+                <button onclick="document.getElementById('ai-sticky-note').classList.add('hidden')" class="text-amber-900 hover:underline">✕</button>
+              </div>
+              <p class="font-hand text-lg leading-snug">
+                Хлорофилл в хлоропластах поглощает энергию света и преобразует углекислый газ и воду в глюкозу, выделяя кислород как побочный продукт.
+              </p>
+            </div>
+            <canvas id="draw-canvas" class="w-full h-full cursor-crosshair touch-none"></canvas>
+            <!-- Bottom Floating Drawing Bar -->
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 shadow-lg text-xs">
+              <span class="text-slate-500 dark:text-slate-400 hidden sm:inline">Цвет пера:</span>
+              <button onclick="setPenColor('#2563eb')" class="w-5 h-5 rounded-full bg-blue-600 ring-2 ring-offset-1 ring-blue-400"></button>
+              <button onclick="setPenColor('#dc2626')" class="w-5 h-5 rounded-full bg-red-600"></button>
+              <button onclick="setPenColor('#059669')" class="w-5 h-5 rounded-full bg-emerald-600"></button>
+              <button onclick="setPenColor('#d97706')" class="w-5 h-5 rounded-full bg-amber-600"></button>
+              <span class="mx-1 text-slate-300 dark:text-slate-700">|</span>
+              <span class="text-slate-500 dark:text-slate-400">Горячие клавиши: <kbd class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded">P</kbd> <kbd class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded">H</kbd> <kbd class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded">E</kbd></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Infographic 6 Card (AI Agent Step-by-step Scenarios) -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-800/40">
+            <div>
+              <h3 class="font-bold text-slate-900 dark:text-white">Инфографика 3: Пошаговые сценарии работы ИИ-агента</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Маршрутизация запросов, рисование на холсте, сессии Browserbase и автопилот</p>
+            </div>
+            <button onclick="openLightbox('https://i.postimg.cc/gj1tHz61/Posagovye-scenarii-raboty-II-agenta.jpg', 'Пошаговые сценарии работы ИИ-агента')" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition shadow-sm">
+              Увеличить схему
+            </button>
+          </div>
+          <div class="p-4 bg-slate-100/70 dark:bg-slate-950/60 flex justify-center">
+            <img
+              src="https://i.postimg.cc/gj1tHz61/Posagovye-scenarii-raboty-II-agenta.jpg"
+              alt="Пошаговые сценарии работы ИИ-агента"
+              onerror="this.src='https://placehold.co/1280x720/1e293b/ffffff?text=AI+Agent+Workflow+Scenarios'"
+              onclick="openLightbox(this.src, 'Пошаговые сценарии работы ИИ-агента')"
+              class="w-full max-w-5xl rounded-xl shadow-md cursor-zoom-in hover:opacity-95 transition"
+            />
+          </div>
+          <div class="p-5 sm:p-6 text-sm text-slate-600 dark:text-slate-300">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+                <div class="font-bold text-blue-600 dark:text-blue-400 mb-1">Шаг 01: Вход и контекст</div>
+                Пользователь вводит текстовый запрос в боковую панель или загружает PDF/DOCX/изображение.
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+                <div class="font-bold text-indigo-600 dark:text-indigo-400 mb-1">Шаг 02: Выбор маршрута</div>
+                Агент выбирает: ответ по контексту (Route A), рисование диаграмм на странице (Route B) или веб-сессию (Route C).
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+                <div class="font-bold text-emerald-600 dark:text-emerald-400 mb-1">Шаг 03: Потоковый вывод</div>
+                Заметки пишутся рукописным шрифтом прямо на странице с учетом линовки шаблона и автопереносом на новую страницу.
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+                <div class="font-bold text-amber-600 dark:text-amber-400 mb-1">Шаг 04: Автопилот</div>
+                Регулярные Cron-задачи запускают агента по расписанию и фиксируют каждый запуск в журнале <code>Run History</code>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: Tech Stack & Services Table -->
+      <section id="stack" class="doc-section space-y-6 scroll-mt-20">
+        <div class="border-b border-slate-200 dark:border-slate-800 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Раздел 03</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Используемые библиотеки, фреймворки и сервисы</h2>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100/80 dark:bg-slate-800/80 text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">
+                <th class="py-3.5 px-4 font-bold">Технология / Сервис</th>
+                <th class="py-3.5 px-4 font-bold">Категория</th>
+                <th class="py-3.5 px-4 font-bold">Назначение и роль в проекте Inkfolio</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-slate-600 dark:text-slate-300">
+              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">Next.js + React + TypeScript</td>
+                <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-medium">Full-Stack Фреймворк</span></td>
+                <td class="py-3.5 px-4">Основа приложения: App Router, динамические маршруты (<code>/notebook/[id]</code>), API Route Handlers, SSR и PWA для iPad/iOS/Desktop.</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">Tailwind CSS + shadcn/ui</td>
+                <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-medium">UI и Стилизация</span></td>
+                <td class="py-3.5 px-4">Адаптивный дизайн, плавающие панели инструментов, модальные окна, сайдбары, вкладки и переключатель темы (Light / Dark / Auto).</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">Drizzle ORM</td>
+                <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs bg-cyan-100 dark:bg-cyan-900/40 text-cyan-700 dark:text-cyan-300 font-medium">ORM / База данных</span></td>
+                <td class="py-3.5 px-4">Типобезопасная схема таблиц (<code>user</code>, <code>notebook</code>, <code>pages</code>, <code>page_elements</code>) и деплой миграций командой <code>npm run db:push</code>.</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">CloudHike.dev (BaaS)</td>
+                <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-medium">Облачный Бэкенд</span></td>
+                <td class="py-3.5 px-4">Единая платформа: <strong>Postgres 16</strong>, <strong>Auth</strong> (Google OAuth + Email), <strong>S3 Storage</strong> (обложки/файлы), <strong>AI Gateway</strong> (Claude, GPT, Gemini), <strong>Background Jobs</strong> (Cron), <strong>Email</strong> и <strong>CloudHike Connect</strong> (BYOB).</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">Browserbase + Stagehand SDK</td>
+                <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 font-medium">Облачный браузер</span></td>
+                <td class="py-3.5 px-4">Изолированный браузер для AI-агента: автономный веб-серфинг (до 32 шагов), решение капч, запись сессий и Live View с кнопкой «Take Control».</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">Fish Audio API</td>
+                <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 font-medium">Speech-to-Text</span></td>
+                <td class="py-3.5 px-4">Преобразование речи в текст в реальном времени с автоопределением языка для функции голосового конспектирования лекций и встреч.</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">Stripe</td>
+                <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-medium">Платежный шлюз</span></td>
+                <td class="py-3.5 px-4">Управление подписками (Free, Monthly $4.99–$5, Yearly $19.99–$39.99), учет лимитов генераций и обработка вебхуков.</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">Claude Code & CodeRabbit</td>
+                <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 font-medium">AI Dev & Security</span></td>
+                <td class="py-3.5 px-4"><strong>Claude Code</strong> генерирует кодовую базу по главам; <strong>CodeRabbit</strong> проводит AI-ревью каждого PR и полное сканирование уязвимостей проекта.</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">Vercel & Cloudflare Tunnel</td>
+                <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 font-medium">Деплой и Туннели</span></td>
+                <td class="py-3.5 px-4">Vercel обеспечивает продакшен-хостинг из GitHub; Cloudflare Tunnel / ngrok пробрасывают <code>localhost:3000</code> для отладки Cron Jobs и вебхуков.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 4: CI/CD Git Workflow & CodeRabbit Security -->
+      <section id="cicd" class="doc-section space-y-6 scroll-mt-20">
+        <div class="border-b border-slate-200 dark:border-slate-800 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Раздел 04</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Жизненный цикл разработки, Git-ветки и аудит безопасности</h2>
+        </div>
+
+        <!-- Infographic 3 Card (CodeRabbit + Security) -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-800/40">
+            <div>
+              <h3 class="font-bold text-slate-900 dark:text-white">Инфографика 4: Git Workflow с CodeRabbit и анализ безопасности (Security Scan)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Контроль каждого Pull Request и полное сканирование репозитория на уязвимости</p>
+            </div>
+            <button onclick="openLightbox('https://i.postimg.cc/FFCMKm1c/Git-Workflow-s-Code-Rabbit-i-analiz-bezopasnosti.jpg', 'Git Workflow с CodeRabbit и анализ безопасности')" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium transition shadow-sm">
+              Увеличить схему
+            </button>
+          </div>
+          <div class="p-4 bg-slate-100/70 dark:bg-slate-950/60 flex justify-center">
+            <img
+              src="https://i.postimg.cc/FFCMKm1c/Git-Workflow-s-Code-Rabbit-i-analiz-bezopasnosti.jpg"
+              alt="Git Workflow с CodeRabbit и анализ безопасности"
+              onerror="this.src='https://placehold.co/1280x720/1e293b/ffffff?text=CodeRabbit+Git+Workflow+and+Security'"
+              onclick="openLightbox(this.src, 'Git Workflow с CodeRabbit и анализ безопасности')"
+              class="w-full max-w-5xl rounded-xl shadow-md cursor-zoom-in hover:opacity-95 transition"
+            />
+          </div>
+          <div class="p-5 sm:p-6 text-sm text-slate-600 dark:text-slate-300 space-y-3">
+            <p>
+              При активной генерации кода с помощью ИИ-агента критически важно не пропускать логические ошибки и дыры безопасности. Каждая глава проекта разрабатывается по строгому 7-шаговому регламенту:
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+                <strong class="text-slate-900 dark:text-white block mb-1">Изоляция в Feature-ветках</strong>
+                Каждая фича (Auth, Canvas, Voice, Browserbase) создается в отдельной ветке от <code>main</code>, что позволяет безопасно откатить изменения при необходимости.
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+                <strong class="text-slate-900 dark:text-white block mb-1">Двойной контроль CodeRabbit</strong>
+                Автоматический анализ багов, краевых случаев и угроз безопасности (<strong>Security Scan</strong>) в каждом PR + полное сквозное сканирование всего проекта перед релизом.
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+                <strong class="text-slate-900 dark:text-white block mb-1">Фикс критичных замечаний</strong>
+                Major-баги и уязвимости исправляются в 1 клик через встроенные промпты автофикса, минорные правки пропускаются, после чего PR вливается в <code>main</code> и собирается через <code>npm run build</code>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: All 14 Prompts Explorer -->
+      <section id="prompts" class="doc-section space-y-6 scroll-mt-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Раздел 05</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Все промпты проекта (14 этапов сборки)</h2>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button onclick="filterPrompts('all', this)" class="prompt-filter-btn px-3 py-1.5 rounded-xl bg-purple-600 text-white font-medium">Все (14)</button>
+            <button onclick="filterPrompts('core', this)" class="prompt-filter-btn px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">UI и Canvas</button>
+            <button onclick="filterPrompts('ai', this)" class="prompt-filter-btn px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">AI, Голос и Браузер</button>
+            <button onclick="filterPrompts('cloud', this)" class="prompt-filter-btn px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">CloudHike и Billing</button>
+          </div>
+        </div>
+
+        <p class="text-sm text-slate-600 dark:text-slate-300">
+          Ниже собраны все основные промпты и уточняющие запросы (фикс-промпты), которые последовательно передавались в <strong>Claude Code</strong> для создания приложения с нуля. Нажмите кнопку <strong>«Копировать»</strong> на любой карточке, чтобы использовать промпт в своем проекте.
+        </p>
+
+        <div id="prompts-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Prompts will be injected dynamically via JS for clean interactivity -->
+        </div>
+      </section>
+
+      <!-- SECTION 6: Database Schema -->
+      <section id="database" class="doc-section space-y-6 scroll-mt-20">
+        <div class="border-b border-slate-200 dark:border-slate-800 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">Раздел 06</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Структура базы данных (PostgreSQL + Drizzle ORM)</h2>
+        </div>
+
+        <!-- Infographic 4 Card (Database Schema) -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-800/40">
+            <div>
+              <h3 class="font-bold text-slate-900 dark:text-white">Инфографика 5: Реляционная схема PostgreSQL (Drizzle ORM)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Таблицы users, notebooks, pages и page_elements с хранением координат и JSONB-данных</p>
+            </div>
+            <button onclick="openLightbox('https://i.postimg.cc/3rPHBYhS/Struktura-bazy-dannyh.jpg', 'Структура базы данных PostgreSQL (Drizzle ORM)')" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-medium transition shadow-sm">
+              Увеличить схему
+            </button>
+          </div>
+          <div class="p-4 bg-slate-100/70 dark:bg-slate-950/60 flex justify-center">
+            <img
+              src="https://i.postimg.cc/3rPHBYhS/Struktura-bazy-dannyh.jpg"
+              alt="Структура базы данных Inkfolio"
+              onerror="this.src='https://placehold.co/1280x720/1e293b/ffffff?text=PostgreSQL+Database+Schema'"
+              onclick="openLightbox(this.src, 'Структура базы данных PostgreSQL (Drizzle ORM)')"
+              class="w-full max-w-5xl rounded-xl shadow-md cursor-zoom-in hover:opacity-95 transition"
+            />
+          </div>
+          <div class="p-5 sm:p-6 text-sm text-slate-600 dark:text-slate-300 space-y-4">
+            <p>
+              <strong>Ключевой архитектурный принцип:</strong> Страницы блокнота <em>не сохраняются</em> в виде плоских картинок. Вместо этого каждый рукописный штрих, текстовый блок, стикер или сгенерированная ИИ диаграмма сохраняется в таблице <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">page_elements</code> как отдельная векторно-объектная запись с координатами <code class="font-mono text-xs">(x, y, width, height)</code>. Это позволяет редактировать элементы ИИ так же свободно, как свои собственные.
+            </p>
+          </div>
+        </div>
+
+        <!-- Drizzle Schema Code Block -->
+        <div class="rounded-2xl bg-slate-900 text-slate-100 border border-slate-800 overflow-hidden shadow-md">
+          <div class="px-4 py-3 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono text-cyan-400">db/schema.ts</span>
+              <span class="text-xs text-slate-400">• Drizzle ORM PostgreSQL Schema</span>
+            </div>
+            <button onclick="copyCodeBlock('code-schema')" class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-medium text-white transition">Копировать код</button>
+          </div>
+          <pre id="code-schema" class="p-4 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed text-slate-200"><code>import { pgTable, text, integer, real, jsonb, timestamp } from 'drizzle-orm/pg-core';
+
+// 1. Пользователи, тарифный план и ключи собственного бэкенда (BYOB CloudHike Connect)
+export const users = pgTable('user', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  email: text('email').notNull().unique(),
+  plan: text('plan').default('free'), // 'free' | 'monthly' | 'yearly'
+  customBackendConfig: jsonb('custom_backend_config'), // Персональные ключи DB/S3/Jobs
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+// 2. Блокноты пользователя (обложка в S3, шаблон страниц по умолчанию)
+export const notebooks = pgTable('notebook', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  coverUrl: text('cover_url'),
+  defaultTemplate: text('default_template').default('lined'),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+// 3. Страницы внутри блокнота (каждая страница может иметь свой шаблон разметки)
+export const pages = pgTable('pages', {
+  id: text('id').primaryKey(),
+  notebookId: text('notebook_id').references(() => notebooks.id, { onDelete: 'cascade' }),
+  pageNumber: integer('page_number').notNull(),
+  template: text('template').default('lined'), // 'blank' | 'lined' | 'grid' | 'dotted' | 'cornell' | ...
+});
+
+// 4. Элементы холста (штрихи, стикеры, таблицы, блоки кода, формулы и диаграммы ИИ)
+export const pageElements = pgTable('page_elements', {
+  id: text('id').primaryKey(),
+  pageId: text('page_id').references(() => pages.id, { onDelete: 'cascade' }),
+  type: text('type').notNull(), // 'stroke' | 'text' | 'sticky' | 'shape' | 'code' | 'equation' | 'link' | 'image'
+  x: real('x').notNull(),
+  y: real('y').notNull(),
+  width: real('width'),
+  height: real('height'),
+  zIndex: integer('z_index').default(1),
+  data: jsonb('data').notNull(), // Массив точек штриха, давление стилуса, цвет, шрифт, контент
+  updatedAt: timestamp('updated_at').defaultNow(),
+});</code></pre>
+        </div>
+      </section>
+
+      <!-- SECTION 7: Services Setup & Code Examples -->
+      <section id="code-implementation" class="doc-section space-y-6 scroll-mt-20">
+        <div class="border-b border-slate-200 dark:border-slate-800 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Раздел 07</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Настройка сервисов, Voice STT и примеры кода</h2>
+        </div>
+
+        <!-- Infographic 5 Card (Voice Notes + BYOB CloudHike) -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-800/40">
+            <div>
+              <h3 class="font-bold text-slate-900 dark:text-white">Инфографика 6: Голосовые заметки (Fish Audio) и подключение своего бэкенда (BYOB)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Потоковое распознавание речи и развертывание персональной инфраструктуры CloudHike</p>
+            </div>
+            <button onclick="openLightbox('https://i.postimg.cc/TYW4YDz1/Golosovye-zametki-v-real\'nom-vremeni-i-podklucenie-sobstvennogo-bekenda.jpg', 'Голосовые заметки Fish Audio и BYOB CloudHike')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium transition shadow-sm">
+              Увеличить схему
+            </button>
+          </div>
+          <div class="p-4 bg-slate-100/70 dark:bg-slate-950/60 flex justify-center">
+            <img
+              src="https://i.postimg.cc/TYW4YDz1/Golosovye-zametki-v-real'nom-vremeni-i-podklucenie-sobstvennogo-bekenda.jpg"
+              alt="Голосовые заметки в реальном времени и подключение собственного бэкенда"
+              onerror="this.src='https://placehold.co/1280x720/1e293b/ffffff?text=Voice+Notes+and+BYOB+CloudHike'"
+              onclick="openLightbox(this.src, 'Голосовые заметки Fish Audio и BYOB CloudHike')"
+              class="w-full max-w-5xl rounded-xl shadow-md cursor-zoom-in hover:opacity-95 transition"
+            />
+          </div>
+          <div class="p-5 sm:p-6 text-sm text-slate-600 dark:text-slate-300 space-y-2">
+            <p>
+              <strong>Оптимизация голосового потока:</strong> Вместо дорогостоящего постоянного WebSocket-стриминга ($0.36/час) применяется сегментированная запись с детекцией пауз (VAD). Как только спикер делает паузу между фразами, аудиосегмент отправляется на сервер в <strong>Fish Audio ASR API</strong>, а распознанный текст моментально ложится на страницу рукописным шрифтом.
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive Code Tabs -->
+        <div class="rounded-2xl bg-slate-900 text-slate-100 border border-slate-800 overflow-hidden shadow-md">
+          <div class="px-4 py-3 bg-slate-800 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button onclick="switchCodeTab('tab-env', this)" class="code-tab-btn px-3 py-1.5 rounded-lg bg-blue-600 text-white font-medium">.env Конфигурация</button>
+              <button onclick="switchCodeTab('tab-voice', this)" class="code-tab-btn px-3 py-1.5 rounded-lg bg-slate-700 text-slate-300 hover:text-white font-medium">Fish Audio STT</button>
+              <button onclick="switchCodeTab('tab-browser', this)" class="code-tab-btn px-3 py-1.5 rounded-lg bg-slate-700 text-slate-300 hover:text-white font-medium">Browserbase + Stagehand</button>
+              <button onclick="switchCodeTab('tab-jobs', this)" class="code-tab-btn px-3 py-1.5 rounded-lg bg-slate-700 text-slate-300 hover:text-white font-medium">CloudHike Cron Jobs</button>
+            </div>
+            <button onclick="copyActiveCodeTab()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-medium text-white transition">Копировать</button>
+          </div>
+
+          <!-- Tab 1: .env -->
+          <div id="tab-env" class="code-tab-panel p-4 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed">
+<pre><code># 1. База данных и аутентификация (CloudHike)
+DATABASE_URL="postgresql://u_abc123:password@db.cloudhike.dev:15432/app?sslmode=require"
+AUTH_URL="https://cloudhike.dev/api/auth-service/ai-agentic-notebook"
+AUTH_PUBLISHABLE_KEY="pk_..."
+AUTH_SECRET_KEY="sk_..."
+
+# 2. S3 Хранилище для обложек и вложений (CloudHike Storage)
+S3_ENDPOINT="https://s3.cloudhike.dev"
+S3_REGION="us-east-1"
+S3_BUCKET="proj-ai-agentic-notebook"
+S3_ACCESS_KEY_ID="..."
+S3_SECRET_ACCESS_KEY="..."
+
+# 3. AI Модели (CloudHike AI Gateway: Claude, GPT, Gemini)
+AI_BASE_URL="https://ai.cloudhike.dev/v1"
+AI_API_KEY="ch_ai_..."
+
+# 4. Голосовые заметки (Fish Audio) и Облачный браузер (Browserbase)
+FISH_AUDIO_API_KEY="fa_..."
+BROWSERBASE_API_KEY="bb_live_..."
+BROWSERBASE_PROJECT_ID="..."
+
+# 5. Фоновые задачи, Email и BYOB (CloudHike Connect)
+JOBS_API_KEY="ch_jobs_..."
+JOB_TARGET_URL="https://your-production-or-tunnel-url.com"
+EMAIL_API_KEY="ch_email_..."
+CLOUDHIKE_CONNECT_CLIENT_ID="..."
+CLOUDHIKE_CONNECT_CLIENT_SECRET="..."
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+
+# 6. Платежи (Stripe)
+STRIPE_SECRET_KEY="sk_test_..."
+STRIPE_WEBHOOK_SECRET="whsec_..."</code></pre>
+          </div>
+
+          <!-- Tab 2: Voice STT -->
+          <div id="tab-voice" class="code-tab-panel hidden p-4 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed">
+<pre><code>// app/api/voice/transcribe/route.ts — Серверный обработчик Fish Audio ASR
+import { NextResponse } from 'next/server';
+
+export async function POST(req: Request) {
+  try {
+    const formData = await req.formData();
+    const audioFile = formData.get('audio') as Blob;
+
+    if (!audioFile) {
+      return NextResponse.json({ error: 'Аудиофайл не передан' }, { status: 400 });
+    }
+
+    const fishForm = new FormData();
+    fishForm.append('audio', audioFile, 'voice-segment.webm');
+    fishForm.append('ignore_timestamps', 'true');
+
+    const response = await fetch('https://api.fish.audio/v1/asr', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${process.env.FISH_AUDIO_API_KEY}`,
+      },
+      body: fishForm,
+    });
+
+    const result = await response.json();
+    // Возвращаем распознанный текст для мгновенной вставки на холст рукописным шрифтом
+    return NextResponse.json({ text: result.text });
+  } catch (error) {
+    return NextResponse.json({ error: 'Ошибка распознавания речи' }, { status: 500 });
+  }
+}</code></pre>
+          </div>
+
+          <!-- Tab 3: Browserbase -->
+          <div id="tab-browser" class="code-tab-panel hidden p-4 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed">
+<pre><code>// lib/tools/cloud-browser.ts — Автономный веб-ресёрч агента через Browserbase + Stagehand
+import { Stagehand } from '@browserbasehq/stagehand';
+
+export async function runCloudBrowserResearch(task: string) {
+  const stagehand = new Stagehand({
+    env: 'BROWSERBASE',
+    apiKey: process.env.BROWSERBASE_API_KEY,
+    projectId: process.env.BROWSERBASE_PROJECT_ID,
+    browserbaseSessionCreateParams: {
+      browserSettings: {
+        solveCaptchas: true, // Автоматическое решение капч в облачном браузере
+      },
+    },
+  });
+
+  await stagehand.init();
+  const sessionId = stagehand.browserbaseSessionID;
+
+  try {
+    // Агент планирует шаги, кликает, скроллит и собирает данные (до 32 итераций)
+    const agent = stagehand.agent({
+      model: 'claude-3-5-sonnet-latest',
+      maxSteps: 32,
+    });
+
+    const result = await agent.execute(task);
+    return {
+      sessionId,
+      findings: result.message,
+    };
+  } finally {
+    // Гарантированное закрытие сессии после завершения или по таймауту 2 минуты
+    await stagehand.close();
+  }
+}</code></pre>
+          </div>
+
+          <!-- Tab 4: CloudHike Jobs -->
+          <div id="tab-jobs" class="code-tab-panel hidden p-4 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed">
+<pre><code>// app/api/schedules/route.ts — Регистрация Cron-задачи в CloudHike Background Jobs
+export async function POST(req: Request) {
+  const { prompt, cronExpression, useBrowser, notebookId } = await req.json();
+
+  const response = await fetch('https://jobs.cloudhike.dev/v1/schedules', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${process.env.JOBS_API_KEY}`,
+    },
+    body: JSON.stringify({
+      cron: cronExpression, // Например: "0 8 * * *" (ежедневно в 08:00 утра)
+      url: `${process.env.JOB_TARGET_URL}/api/jobs/execute`,
+      payload: {
+        prompt,
+        useBrowser,
+        notebookId,
+      },
+    }),
+  });
+
+  const jobData = await response.json();
+  return Response.json(jobData);
+}</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 8: Templates, PWA & Pricing -->
+      <section id="templates-pricing" class="doc-section space-y-6 scroll-mt-20">
+        <div class="border-b border-slate-200 dark:border-slate-800 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">Раздел 08</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Каталог шаблонов страниц, кроссплатформенность и тарифы</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Templates Matrix -->
+          <div class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <h3 class="font-bold text-lg text-slate-900 dark:text-white">Категории встроенных шаблонов (15 – 75 макетов)</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">
+              Каждый блокнот запоминает шаблон по умолчанию для новых страниц, а ИИ-агент автоматически подстраивает структуру своих заметок под выбранную разметку:
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
+                <div class="font-bold text-slate-900 dark:text-white mb-1">📓 Базовые (Basic)</div>
+                Blank (Чистый), Lined (Линейка), Grid (Клетка), Dotted (Точка для Bullet Journal).
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
+                <div class="font-bold text-slate-900 dark:text-white mb-1">🗓 Планировщики (Planners)</div>
+                Daily, Weekly, Monthly Planner (включая пастельные планировщики с автозаполнением дат).
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
+                <div class="font-bold text-slate-900 dark:text-white mb-1">🎓 Учеба и наука (Learning)</div>
+                Cornell Notes (Метод Корнелла), Study Notes, Research (Гипотезы, источники, выводы).
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
+                <div class="font-bold text-slate-900 dark:text-white mb-1">💻 Разработка и креатив</div>
+                Technical Notes, Project Plan, Brainstorm (Майндмэпы), Content Planner, Storyboards.
+              </div>
+            </div>
+          </div>
+
+          <!-- Monetization & Plans -->
+          <div class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <h3 class="font-bold text-lg text-slate-900 dark:text-white">Модель монетизации (Stripe + App Store + BYOB)</h3>
+            <div class="space-y-3 text-sm">
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <div>
+                  <div class="font-bold text-slate-900 dark:text-white">Free (Стартовый тариф)</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">До 2–3 блокнотов, 5 AI-генераций, все перья, шаблоны и экспорт в PDF.</div>
+                </div>
+                <span class="font-extrabold text-base text-slate-900 dark:text-white">$0</span>
+              </div>
+              <div class="p-3.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 flex items-center justify-between">
+                <div>
+                  <div class="font-bold text-blue-900 dark:text-blue-200">Pro Monthly / Yearly</div>
+                  <div class="text-xs text-blue-700 dark:text-blue-300">Безлимитные блокноты, 20–100 AI-страниц/мес, Auto-arrange и задачи по расписанию.</div>
+                </div>
+                <div class="text-right">
+                  <div class="font-extrabold text-base text-blue-700 dark:text-blue-300">$4.99 / мес</div>
+                  <div class="text-[11px] text-blue-600 dark:text-blue-400">или $19.99–$39.99 / год</div>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between">
+                <div>
+                  <div class="font-bold text-emerald-900 dark:text-emerald-200">CloudHike Connect (BYOB)</div>
+                  <div class="text-xs text-emerald-700 dark:text-emerald-300">Снимает лимиты платформы за счет подключения собственной БД и ключей API.</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Без лимитов</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="pt-6 pb-10 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>Интерактивная техническая документация по проекту <strong>Inkfolio (AI Agentic Notebook)</strong></div>
+        <div>Собрано на базе материалов TubeGuruji, Inkfolio & CloudHike Docs</div>
+      </footer>
+
+    </main>
+  </div>
+
+  <script>
+    // 1. All 14 Stages Prompts Data
+    const promptsData = [
+      {
+        step: "Этап 01",
+        category: "cloud",
+        title: "Настройка БД и аутентификации (Auth & DB)",
+        prompt: "Add sign-in and sign-up screens with Email/Password and Google authentication using CloudHike Auth. Save user information to the PostgreSQL database (user table) using Drizzle ORM whenever a new user joins."
+      },
+      {
+        step: "Этап 02",
+        category: "core",
+        title: "Макет полки блокнотов (Notebook Shelf)",
+        prompt: "Implement the Notebook Shelf layout after user login. Top header with app logo and name on the left; search bar, 'Add new notebook' button, and user avatar dropdown (Settings, Pricing & Billing, What's New, Sign Out) on the right. Below header: greeting message with username and a responsive grid of notebooks. For new user add empty state to create new notebook instead of showing any placeholder data."
+      },
+      {
+        step: "Этап 03",
+        category: "core",
+        title: "Создание блокнота и S3-обложки",
+        prompt: "On click of 'New Notebook' button, open a dialog where user can enter the notebook name, choose from built-in cover designs or upload their own custom cover image (save uploaded images to CloudHike S3 Storage), and select a page template (blank, lined, grid, dotted, planners). Save to database. Fix blank screen on colorful template selection and add three-dot menu to rename or delete notebook."
+      },
+      {
+        step: "Этап 04",
+        category: "core",
+        title: "Рабочее пространство (Workspace Layout)",
+        prompt: "Implement the dynamic notebook workspace layout (/notebook/[id]). Top header with cursor, text, sticky notes, image/file upload, AI notes trigger, zoom controls, add page, and share button. Collapsible left sidebar with page previews and template switcher. Center canvas area displaying pages. Floating bottom toolbar placeholder for drawing tools."
+      },
+      {
+        step: "Этап 05",
+        category: "core",
+        title: "Верхняя панель инструментов и автосохранение",
+        prompt: "Implement full functionality for the top toolbar with auto-save to the database (pages and page_elements tables storing x, y coordinates, width, height, and content): Select, Hand, Lasso tools; Text tool with floating formatting bar; Sticky notes with 6 colors; Image/file upload to CloudHike Storage; Insert menu with dynamic Tables, Link/YouTube previews, Code blocks, LaTeX Equations, lists, Undo/Redo, and clipboard copy/paste."
+      },
+      {
+        step: "Этап 06",
+        category: "core",
+        title: "3D-инструменты рисования и перетаскивание панели",
+        prompt: "Replace the bottom drawing toolbar placeholder with realistic 3D-style drawing tools (Pen, Pencil, Chalk, Marker/Highlighter, Eraser pixel & whole-stroke, Lasso, Shapes/Arrows, Quick Sticky Note, Undo/Redo). Clicking an active tool opens width and color settings; icon reflects selected color. Add keyboard shortcuts (P, N, M, H, E, L, V, Space, T) and option to drag the floating toolbar vertically to left or right side."
+      },
+      {
+        step: "Этап 07",
+        category: "ai",
+        title: "Чат с AI-агентом, диаграммы и PDF-анализ",
+        prompt: "Implement a collapsible right-side AI Agent drawer connected to CloudHike AI models (Claude Haiku/Sonnet). Allow reading/summarizing attached PDFs, streaming live colorful explanation diagrams onto the notebook page (continuing onto a new page if it extends beyond bounds), aligning notes with active page template lines, using a default handwritten font with font switcher, and 'Keep' / 'Discard' preview states."
+      },
+      {
+        step: "Этап 08",
+        category: "ai",
+        title: "AI-курсор (Explain & Ask)",
+        prompt: "Implement AI Cursor mode on the canvas. When active, users can drag-select any text, handwriting, or diagram on the page to open a floating action bar with 'Explain' (generates a concise explanation inside a sticky note placed right beside the selection) and 'Ask AI' (sends the selected context directly to the AI Agent drawer for follow-up questions or diagram generation)."
+      },
+      {
+        step: "Этап 09",
+        category: "ai",
+        title: "Голосовые заметки (Fish Audio STT)",
+        prompt: "Implement live Voice Notes using the Fish Audio Speech-to-Text API. Add a voice recording control in the top toolbar with language selection / auto-detect. Capture microphone audio and transcribe speech segments into clean handwritten-style text notes directly onto the active notebook page as the user pauses between sentences."
+      },
+      {
+        step: "Этап 10",
+        category: "ai",
+        title: "Облачный браузер (Browserbase + Stagehand)",
+        prompt: "Integrate Browserbase and Stagehand SDK as a tool for the AI Agent to perform live web research. Configure an agent loop (think, plan, act, max 32 turns) with automatic session cleanup (and 2-minute idle timeout). Render a live interactive browser preview inside the AI chat using Generative UI with 'Expand' and 'Take Control' buttons. Format findings to match the active page template."
+      },
+      {
+        step: "Этап 11",
+        category: "cloud",
+        title: "Планировщик фоновых задач (Scheduler Bot)",
+        prompt: "Add a 'Scheduled Tasks' tab on the dashboard and an AI Agent Bot sidebar to schedule automated research tasks (e.g., daily briefings at 8:00 AM). Use CloudHike Background Jobs (JOBS_API_KEY, JOB_TARGET_URL) to trigger cron executions. Support creating a new notebook or appending to an existing one, toggling cloud browser/model settings, 'Run Now', 'Pause', edit/delete, and Run History."
+      },
+      {
+        step: "Этап 12",
+        category: "cloud",
+        title: "Экспорт (PDF/PNG/ZIP), шаринг и Email",
+        prompt: "Implement Export and Share modals: download current page or entire notebook as PDF, PNG image, or ZIP of page images. Share by email using CloudHike Email transactional service, generate shareable links with 'View only' or 'Can edit' permissions, and display shared notebooks in a 'Shared with you' section."
+      },
+      {
+        step: "Этап 13",
+        category: "cloud",
+        title: "Свой бэкенд в 1 клик (CloudHike Connect)",
+        prompt: "Implement 'Connect to CloudHike' OAuth integration in the header and settings using the official badge component. Allow users to link their own CloudHike account (CLOUDHIKE_CONNECT_CLIENT_ID/SECRET), auto-provision Postgres DB, S3 storage, and jobs, migrate existing notebooks, and route all subsequent operations to the user's own backend."
+      },
+      {
+        step: "Этап 14",
+        category: "cloud",
+        title: "Настройки профиля и подписки Stripe",
+        prompt: "Implement the Settings page (Profile username update, Appearance theme switcher Light/Dark/Auto, Notification preferences, CloudHike Connect status) and Plan & Billing section integrated with Stripe (Free: 2 notebooks, 5 AI generations; Monthly $5; Yearly $39.99) with usage tracking and webhook handling."
+      }
+    ];
+
+    function renderPrompts(filter = 'all') {
+      const grid = document.getElementById('prompts-grid');
+      grid.innerHTML = '';
+      const filtered = filter === 'all' ? promptsData : promptsData.filter(p => p.category === filter);
+
+      filtered.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4 hover:border-purple-400 dark:hover:border-purple-600 transition';
+        card.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300">${item.step}</span>
+              <button onclick="copyText(${idx}, '${filter}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-purple-600 text-slate-700 hover:text-white dark:bg-slate-800 dark:hover:bg-purple-600 dark:text-slate-300 text-xs font-medium transition">
+                Копировать
+              </button>
+            </div>
+            <h3 class="font-bold text-slate-900 dark:text-white text-base">${item.title}</h3>
+            <p class="text-xs sm:text-sm font-mono bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 leading-relaxed">
+              "${item.prompt}"
+            </p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterPrompts(category, btn) {
+      document.querySelectorAll('.prompt-filter-btn').forEach(b => {
+        b.className = 'prompt-filter-btn px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium transition';
+      });
+      btn.className = 'prompt-filter-btn px-3 py-1.5 rounded-xl bg-purple-600 text-white font-medium transition';
+      renderPrompts(category);
+    }
+
+    function copyText(index, filter) {
+      const filtered = filter === 'all' ? promptsData : promptsData.filter(p => p.category === filter);
+      const text = filtered[index].prompt;
+      copyToClipboard(text, 'Промпт скопирован в буфер обмена!');
+    }
+
+    // 2. Code Tabs Switching & Copying
+    let activeCodeTabId = 'tab-env';
+    function switchCodeTab(tabId, btn) {
+      activeCodeTabId = tabId;
+      document.querySelectorAll('.code-tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+      document.querySelectorAll('.code-tab-btn').forEach(b => {
+        b.className = 'code-tab-btn px-3 py-1.5 rounded-lg bg-slate-700 text-slate-300 hover:text-white font-medium transition';
+      });
+      btn.className = 'code-tab-btn px-3 py-1.5 rounded-lg bg-blue-600 text-white font-medium transition';
+    }
+
+    function copyActiveCodeTab() {
+      const codeEl = document.getElementById(activeCodeTabId);
+      copyToClipboard(codeEl.innerText, 'Код вкладки скопирован!');
+    }
+
+    function copyCodeBlock(id) {
+      const el = document.getElementById(id);
+      copyToClipboard(el.innerText, 'Схема Drizzle ORM скопирована!');
+    }
+
+    function copyToClipboard(text, message) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(message);
+      } catch (err) {
+        showToast('Не удалось скопировать текст');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg border border-slate-700 dark:border-slate-200 transition-all transform translate-y-0 opacity-100';
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 250);
+      }, 2400);
+    }
+
+    // 3. Lightbox Logic
+    function openLightbox(src, title) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-title').textContent = title;
+      document.getElementById('lightbox').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.add('hidden');
+    }
+
+    // 4. Theme & Mobile Sidebar
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.toggle('-translate-x-full');
+    }
+
+    function closeMobileSidebar() {
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+      }
+    }
+
+    // 5. Global Section Filter
+    function filterSections(query) {
+      const q = query.toLowerCase().trim();
+      document.querySelectorAll('.doc-section').forEach(sec => {
+        if (!q || sec.innerText.toLowerCase().includes(q)) {
+          sec.classList.remove('hidden');
+        } else {
+          sec.classList.add('hidden');
+        }
+      });
+    }
+
+    // 6. Interactive Canvas Sandbox
+    const canvas = document.getElementById('draw-canvas');
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false;
+    let penColor = '#2563eb';
+    let strokes = [];
+    let currentStroke = [];
+
+    function resizeSandboxCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      redrawStrokes();
+    }
+
+    function redrawStrokes() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 3;
+
+      for (const stroke of strokes) {
+        if (stroke.points.length < 2) continue;
+        ctx.strokeStyle = stroke.color;
+        ctx.beginPath();
+        ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
+        for (let i = 1; i < stroke.points.length; i++) {
+          ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
+        }
+        ctx.stroke();
+      }
+    }
+
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function startDraw(e) {
+      isDrawing = true;
+      const pos = getPointerPos(e);
+      currentStroke = [pos];
+    }
+
+    function moveDraw(e) {
+      if (!isDrawing) return;
+      if (e.cancelable) e.preventDefault();
+      const pos = getPointerPos(e);
+      currentStroke.push(pos);
+
+      ctx.strokeStyle = penColor;
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const len = currentStroke.length;
+      if (len >= 2) {
+        ctx.beginPath();
+        ctx.moveTo(currentStroke[len - 2].x, currentStroke[len - 2].y);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      }
+    }
+
+    function endDraw() {
+      if (!isDrawing) return;
+      isDrawing = false;
+      if (currentStroke.length > 1) {
+        strokes.push({ color: penColor, points: currentStroke });
+      }
+      currentStroke = [];
+    }
+
+    function setPenColor(color) {
+      penColor = color;
+      showToast('Цвет пера изменен');
+    }
+
+    function clearSandboxCanvas() {
+      strokes = [];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      document.getElementById('ai-sticky-note').classList.add('hidden');
+      showToast('Холст очищен');
+    }
+
+    function setSandboxTemplate(templateClass) {
+      const paper = document.getElementById('sandbox-paper');
+      paper.classList.remove('notebook-lined', 'notebook-grid', 'notebook-dotted');
+      paper.classList.add(templateClass);
+    }
+
+    function triggerAiExplainDemo() {
+      const sticky = document.getElementById('ai-sticky-note');
+      sticky.classList.remove('hidden');
+      showToast('✨ AI-курсор добавил пояснение на стикер!');
+    }
+
+    window.onload = function () {
+      renderPrompts('all');
+      resizeSandboxCanvas();
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      window.addEventListener('touchend', endDraw);
+
+      window.addEventListener('resize', resizeSandboxCanvas);
+    };
+  </script>
+</body>
+</html>

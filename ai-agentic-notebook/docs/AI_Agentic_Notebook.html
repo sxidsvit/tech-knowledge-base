@@ -1,0 +1,3099 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>Inkfolio (AI Agentic Notebook) — Интерактивный архитектурный гид и панель проекта</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+      --surface-code: #161616;
+      --on-code: #f4f4f4;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --tertiary-container: #defbe6;
+      --error: #da1e28;
+      --error-container: #fff1f1;
+      --on-error: #ffffff;
+
+      /* Semantic shared */
+      --positive: #198038;
+      --warning: #8e6a00;
+      --warning-container: #fcf4d6;
+      --focus: #0f62fe;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --status-bar-info: 3px solid var(--primary);
+      --status-bar-ok: 3px solid var(--positive);
+      --status-bar-warn: 3px solid var(--warning);
+
+      /* Type scale (Dashboard / Explorer) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline strong { font-weight: 600; }
+    .display-title { font-size: var(--display-size); }
+    .section-title { font-size: var(--headline-size); }
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 2rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .muted {
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+    .mono {
+      font-family: var(--font-label);
+      font-size: 0.85em;
+    }
+
+    /* Flat gray layers (Carbon Treatment 1) */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+    .white-panel {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+
+    /* Header & KPI strip */
+    .masthead {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .masthead-top {
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+    .masthead-desc {
+      margin: var(--space-sm) 0 0;
+      max-width: 68ch;
+      color: var(--on-surface-variant);
+    }
+    .masthead-meta {
+      display: grid;
+      gap: var(--space-xs);
+      justify-items: start;
+      border-left: var(--rule);
+      padding-left: var(--space-md);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .kpi-tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+
+    /* Section navigation */
+    .nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .nav-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      font-weight: 400;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .nav-btn:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .nav-btn.is-active {
+      border-bottom: var(--indicator);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Section header */
+    .section-block {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .section-head-left {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Buttons (Carbon square) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      min-height: 40px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      font-size: 0.875rem;
+      font-weight: 400;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: transparent;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-container);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.8125rem;
+    }
+
+    /* Tags (only rounded-full element in Carbon) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 0.75rem;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    .tag-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag-ok {
+      background: var(--tertiary-container);
+      color: var(--tertiary);
+    }
+    .tag-warn {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+
+    /* Inputs */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      font-weight: 400;
+    }
+    .input, .select {
+      height: 40px;
+      background: var(--surface-container);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: 0 var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      width: 100%;
+    }
+    .select {
+      padding-right: var(--space-xl);
+    }
+    .input:focus, .select:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: var(--space-xs);
+    }
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .tab-btn.is-active {
+      border-bottom: var(--indicator);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Section 1: Architecture Diagram + Inspector */
+    .arch-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .arch-canvas-box {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .arch-svg-wrap {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm);
+      overflow-x: auto;
+    }
+    .arch-node {
+      cursor: pointer;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .arch-node rect.node-bg {
+      fill: var(--surface-container);
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+    }
+    .arch-node.is-selected rect.node-bg {
+      fill: var(--primary-container);
+      stroke: var(--primary);
+      stroke-width: 2;
+    }
+    .arch-node.is-dimmed {
+      opacity: 0.35;
+    }
+    .arch-edge {
+      stroke: var(--outline);
+      stroke-width: 1.5;
+      fill: none;
+    }
+    .arch-edge.is-highlighted {
+      stroke: var(--primary);
+      stroke-width: 2.5;
+    }
+    .arch-edge.is-dimmed {
+      stroke: var(--outline-variant);
+      opacity: 0.4;
+    }
+    .flow-steps-list {
+      display: grid;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .flow-step-item {
+      background: var(--background);
+      border-left: var(--status-bar-info);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: 2px;
+    }
+
+    /* Plans comparison row */
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .plan-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .plan-card.is-featured {
+      border-top: var(--indicator);
+    }
+    .plan-list {
+      margin: 0;
+      padding-left: 1.1rem;
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Section 2: Tech Stack Filter & Table/Cards */
+    .controls-row {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid var(--outline-variant);
+    }
+    .view-toggle button {
+      background: var(--background);
+      border: 0;
+      padding: 0 var(--space-md);
+      height: 40px;
+      cursor: pointer;
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .view-toggle button.is-active {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+    table.carbon-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      font-weight: 500;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      white-space: nowrap;
+    }
+    table.carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: top;
+    }
+    table.carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+    table.carbon-table tbody tr:hover {
+      background: var(--surface-container-high);
+    }
+    table.carbon-table tbody tr.is-selected {
+      background: var(--primary-container);
+    }
+
+    .stack-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .stack-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .stack-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    /* Section 3: 15 Prompts Catalog */
+    .prompts-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.5fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .prompts-master-detail {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .prompts-list {
+      border: var(--rule);
+      max-height: 640px;
+      overflow-y: auto;
+      background: var(--background);
+    }
+    .prompt-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      cursor: pointer;
+      border-left: 2px solid transparent;
+      background: var(--background);
+      width: 100%;
+      text-align: left;
+    }
+    .prompt-row:hover {
+      background: var(--surface-container);
+    }
+    .prompt-row.is-active {
+      background: var(--surface-container);
+      border-left: var(--indicator);
+    }
+    .prompt-num {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .prompt-check {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .prompt-detail {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .code-well {
+      background: var(--surface-code);
+      color: var(--on-code);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      padding: var(--space-md);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+    .prompt-quote {
+      background: var(--background);
+      border-left: var(--indicator);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .progress-bar-track {
+      height: 6px;
+      background: var(--surface-container-high);
+      width: 180px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Section 4: DB Schema & ER Diagram */
+    .db-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .er-wrap {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .er-svg-box {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm);
+      overflow-x: auto;
+    }
+    .er-table-node {
+      cursor: pointer;
+    }
+    .er-table-node rect.er-box {
+      fill: var(--surface-container);
+      stroke: var(--outline);
+      stroke-width: 1;
+    }
+    .er-table-node.is-selected rect.er-box {
+      fill: var(--primary-container);
+      stroke: var(--primary);
+      stroke-width: 2;
+    }
+    .er-table-node rect.er-hdr {
+      fill: var(--surface-container-high);
+    }
+    .er-table-node.is-selected rect.er-hdr {
+      fill: var(--primary);
+    }
+    .er-table-node.is-selected text.er-hdr-txt {
+      fill: var(--on-primary);
+    }
+    .er-rel-line {
+      stroke: var(--outline);
+      stroke-width: 1.5;
+      fill: none;
+    }
+    .er-rel-line.is-active {
+      stroke: var(--primary);
+      stroke-width: 2.5;
+    }
+    .db-inspector {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* Section 5: Practical Modules & Canvas Sandbox */
+    .lab-split {
+      display: grid;
+      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .canvas-stage-wrap {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .tool-btn {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .tool-btn.is-active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .sandbox-canvas {
+      width: 100%;
+      height: 320px;
+      min-height: 320px;
+      background: var(--background);
+      border: var(--rule);
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .notice-strip {
+      background: var(--surface-container);
+      border-left: var(--status-bar-info);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .notice-strip.is-ok { border-left: var(--status-bar-ok); }
+    .notice-strip.is-warn { border-left: var(--status-bar-warn); }
+
+    .sim-steps {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .sim-step {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+    }
+    .sim-step.is-current {
+      border-left: var(--indicator);
+      background: var(--primary-container);
+    }
+
+    .footer-note {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 960px) {
+      .masthead-top,
+      .arch-layout,
+      .prompts-master-detail,
+      .db-layout,
+      .lab-split {
+        grid-template-columns: 1fr;
+      }
+      .masthead-meta {
+        border-left: 0;
+        border-top: var(--rule);
+        padding-left: 0;
+        padding-top: var(--space-md);
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .controls-row,
+      .prompts-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm); gap: var(--space-lg); }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- MASTHEAD & KPI SUMMARY -->
+    <header class="masthead">
+      <div class="masthead-top">
+        <div>
+          <span class="label">Техническая документация и интерактивный explorer · 2026</span>
+          <h1 class="headline display-title" style="margin-top: var(--space-xs);">
+            <strong>Inkfolio</strong> — архитектура AI Agentic Notebook
+          </h1>
+          <p class="masthead-desc">
+            Системный разбор полностекового ИИ-блокнота на базе Next.js и Claude Code: векторный холст
+            <span class="mono">page_elements</span>, 3D-инструменты и Smart Ink, облачный браузер Browserbase + Stagehand SDK,
+            распознавание речи Fish Audio, фоновые задачи CloudHike Jobs, ревью CodeRabbit и подключение собственного бэкенда (BYOB).
+          </p>
+        </div>
+        <div class="masthead-meta">
+          <span class="label">Контур разработки</span>
+          <div style="font-size: 0.875rem;">
+            <strong>Стек:</strong> Next.js · Drizzle ORM · PostgreSQL 16<br>
+            <strong>Платформы:</strong> Web · iOS/iPadOS App Store · PWA<br>
+            <strong>Состояние:</strong> <span id="save-status-text" class="mono">Синхронизация готова</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-tile key-tile">
+          <span class="label">Системные промпты Claude Code</span>
+          <div class="key-value" id="kpi-prompts-done">0 / 15</div>
+          <span class="muted">От Auth &amp; DB до продакшен-деплоя в Vercel</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label">Сервисы и SDK в стеке</span>
+          <div class="key-value">18</div>
+          <span class="muted">Frontend, CloudHike, Browserbase, Fish Audio, CodeRabbit</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label">Модель данных PostgreSQL</span>
+          <div class="key-value">5 таблиц</div>
+          <span class="muted">user · notebook · pages · page_elements · scheduled_tasks</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label">Шаблоны и обложки</span>
+          <div class="key-value">15–75</div>
+          <span class="muted">15 в веб-стартере, до 75 шаблонов и 16+ обложек в Inkfolio</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- NAVIGATION BAR -->
+    <nav class="nav-strip" aria-label="Разделы гида">
+      <div class="nav-links">
+        <button type="button" class="nav-btn is-active" onclick="jumpToSection('sec-arch', this)">01. Архитектура</button>
+        <button type="button" class="nav-btn" onclick="jumpToSection('sec-stack', this)">02. Сервисы и стек</button>
+        <button type="button" class="nav-btn" onclick="jumpToSection('sec-prompts', this)">03. 15 промптов</button>
+        <button type="button" class="nav-btn" onclick="jumpToSection('sec-db', this)">04. База данных и ER</button>
+        <button type="button" class="nav-btn" onclick="jumpToSection('sec-labs', this)">05. Код и песочница</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="exportDrizzleSchema()">
+        <i data-lucide="download" aria-hidden="true"></i>
+        Скачать schema.ts
+      </button>
+    </nav>
+
+    <!-- SECTION 1: ARCHITECTURE & FLOWS -->
+    <section id="sec-arch" class="section-block">
+      <div class="section-head">
+        <div class="section-head-left">
+          <span class="label">Раздел 01 · Назначение проекта и потоки данных</span>
+          <h2 class="headline section-title"><strong>Архитектура системы</strong> и сценарии работы агента</h2>
+        </div>
+        <div class="tab-bar" role="tablist" aria-label="Сценарии архитектуры">
+          <button type="button" class="tab-btn is-active" onclick="setArchFlow('overview', this)">Общая схема</button>
+          <button type="button" class="tab-btn" onclick="setArchFlow('browser', this)">Browserbase ресёрч</button>
+          <button type="button" class="tab-btn" onclick="setArchFlow('voice', this)">Голос Fish Audio</button>
+          <button type="button" class="tab-btn" onclick="setArchFlow('jobs', this)">Задачи CloudHike Jobs</button>
+          <button type="button" class="tab-btn" onclick="setArchFlow('byob', this)">BYOB &amp; CodeRabbit</button>
+        </div>
+      </div>
+
+      <div class="arch-layout">
+        <div class="arch-canvas-box">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+            <span class="label" id="arch-flow-label">Режим: Обзор всех узлов системы</span>
+            <span class="muted">Нажмите на любой узел схемы для инспекции API и переменных</span>
+          </div>
+
+          <div class="arch-svg-wrap">
+            <svg viewBox="0 0 780 390" width="100%" style="min-width: 640px; display: block;" role="img" aria-label="Интерактивная архитектурная диаграмма Inkfolio">
+              <defs>
+                <marker id="arrow-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"></path>
+                </marker>
+              </defs>
+
+              <!-- Edges -->
+              <g id="arch-edges" style="color: var(--outline);">
+                <path id="edge-client-next" class="arch-edge" d="M 190 90 L 270 90" marker-end="url(#arrow-head)"></path>
+                <path id="edge-next-cloudhike" class="arch-edge" d="M 470 90 L 555 90" marker-end="url(#arrow-head)"></path>
+                <path id="edge-next-browser" class="arch-edge" d="M 330 135 L 330 195 L 190 195" marker-end="url(#arrow-head)"></path>
+                <path id="edge-client-voice" class="arch-edge" d="M 100 135 L 100 285 L 270 285" marker-end="url(#arrow-head)"></path>
+                <path id="edge-next-ai" class="arch-edge" d="M 370 135 L 370 245" marker-end="url(#arrow-head)"></path>
+                <path id="edge-jobs-next" class="arch-edge" d="M 650 135 L 650 285 L 470 285" marker-end="url(#arrow-head)"></path>
+                <path id="edge-dev-ci" class="arch-edge" d="M 555 320 L 470 320" marker-end="url(#arrow-head)"></path>
+              </g>
+
+              <!-- Nodes -->
+              <g id="node-client" class="arch-node is-selected" onclick="selectArchNode('client')">
+                <rect class="node-bg" x="20" y="45" width="170" height="90"></rect>
+                <text x="32" y="68" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">CLIENT / CANVAS</text>
+                <text x="32" y="90" font-family="IBM Plex Sans" font-size="14" font-weight="600" fill="var(--on-surface)">Web, iPad &amp; PWA</text>
+                <text x="32" y="110" font-family="IBM Plex Sans" font-size="11" fill="var(--on-surface-variant)">Smart Ink · 3D Tools</text>
+                <text x="32" y="124" font-family="IBM Plex Mono" font-size="10" fill="var(--primary)">/notebook/[id]</text>
+              </g>
+
+              <g id="node-nextjs" class="arch-node" onclick="selectArchNode('nextjs')">
+                <rect class="node-bg" x="270" y="45" width="200" height="90"></rect>
+                <text x="282" y="68" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">CORE APP / API</text>
+                <text x="282" y="90" font-family="IBM Plex Sans" font-size="14" font-weight="600" fill="var(--on-surface)">Next.js + AI Agent</text>
+                <text x="282" y="110" font-family="IBM Plex Sans" font-size="11" fill="var(--on-surface-variant)">SSR · Route Handlers</text>
+                <text x="282" y="124" font-family="IBM Plex Mono" font-size="10" fill="var(--primary)">Shadcn UI · Drizzle ORM</text>
+              </g>
+
+              <g id="node-cloudhike" class="arch-node" onclick="selectArchNode('cloudhike')">
+                <rect class="node-bg" x="555" y="45" width="205" height="90"></rect>
+                <text x="567" y="68" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">BACKEND &amp; BYOB</text>
+                <text x="567" y="90" font-family="IBM Plex Sans" font-size="14" font-weight="600" fill="var(--on-surface)">CloudHike Platform</text>
+                <text x="567" y="110" font-family="IBM Plex Sans" font-size="11" fill="var(--on-surface-variant)">Postgres 16 · Auth · S3</text>
+                <text x="567" y="124" font-family="IBM Plex Mono" font-size="10" fill="var(--tertiary)">Jobs · Email · Connect</text>
+              </g>
+
+              <g id="node-browserbase" class="arch-node" onclick="selectArchNode('browserbase')">
+                <rect class="node-bg" x="20" y="160" width="170" height="90"></rect>
+                <text x="32" y="183" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">CLOUD BROWSER</text>
+                <text x="32" y="205" font-family="IBM Plex Sans" font-size="14" font-weight="600" fill="var(--on-surface)">Browserbase</text>
+                <text x="32" y="225" font-family="IBM Plex Sans" font-size="11" fill="var(--on-surface-variant)">Stagehand SDK · Chromium</text>
+                <text x="32" y="239" font-family="IBM Plex Mono" font-size="10" fill="var(--data-2)">Live Preview / CAPTCHA</text>
+              </g>
+
+              <g id="node-voice" class="arch-node" onclick="selectArchNode('voice')">
+                <rect class="node-bg" x="270" y="245" width="200" height="90"></rect>
+                <text x="282" y="268" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">VOICE &amp; LLM GATEWAY</text>
+                <text x="282" y="290" font-family="IBM Plex Sans" font-size="14" font-weight="600" fill="var(--on-surface)">Fish Audio + AI Models</text>
+                <text x="282" y="310" font-family="IBM Plex Sans" font-size="11" fill="var(--on-surface-variant)">Speech-to-Text · Auto-lang</text>
+                <text x="282" y="324" font-family="IBM Plex Mono" font-size="10" fill="var(--data-3)">Haiku / Sonnet / GPT-4o</text>
+              </g>
+
+              <g id="node-devops" class="arch-node" onclick="selectArchNode('devops')">
+                <rect class="node-bg" x="555" y="245" width="205" height="90"></rect>
+                <text x="567" y="268" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">DEV &amp; SECURITY</text>
+                <text x="567" y="290" font-family="IBM Plex Sans" font-size="14" font-weight="600" fill="var(--on-surface)">Claude Code + CodeRabbit</text>
+                <text x="567" y="310" font-family="IBM Plex Sans" font-size="11" fill="var(--on-surface-variant)">PR Review · Change Stack</text>
+                <text x="567" y="324" font-family="IBM Plex Mono" font-size="10" fill="var(--error)">CodeRabbit Secure · Vercel</text>
+              </g>
+            </svg>
+          </div>
+
+          <div id="arch-flow-steps" class="flow-steps-list"></div>
+        </div>
+
+        <aside class="layer" id="arch-node-inspector">
+          <span class="label">Инспектор узла архитектуры</span>
+          <h3 class="subhead" id="inspector-title" style="margin-top: var(--space-xs);">Web, iPad &amp; PWA (Canvas)</h3>
+          <p id="inspector-desc" style="margin: var(--space-sm) 0; font-size: 0.875rem;"></p>
+          <div class="layer" style="display: grid; gap: var(--space-xs);">
+            <span class="label">Ключевые технологии и возможности</span>
+            <ul id="inspector-bullets" class="plan-list"></ul>
+          </div>
+          <div style="margin-top: var(--space-md);">
+            <span class="label">Связанные env / маршруты</span>
+            <div id="inspector-tags" style="display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-xs);"></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Plans & Editions from Sources -->
+      <div>
+        <span class="label" style="margin-bottom: var(--space-sm);">Модель монетизации и редакции проекта (по данным источников)</span>
+        <div class="plans-grid">
+          <div class="plan-card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h3 class="subhead">Free (Веб-версия)</h3>
+              <span class="tag">$0 навсегда</span>
+            </div>
+            <ul class="plan-list">
+              <li>До 2 блокнотов и 5 AI-генераций</li>
+              <li>Все шаблоны страниц и публикация ссылок</li>
+              <li>Безлимит при подключении своего бэкенда CloudHike Connect</li>
+            </ul>
+          </div>
+          <div class="plan-card is-featured">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h3 class="subhead">Monthly / Yearly (Stripe)</h3>
+              <span class="tag tag-ok">$5/мес · $39.99/год</span>
+            </div>
+            <ul class="plan-list">
+              <li>Безлимитные блокноты и 20–30 AI-страниц в месяц</li>
+              <li>Фоновые задачи по расписанию (CloudHike Jobs)</li>
+              <li>Исследования в облачном браузере Browserbase</li>
+            </ul>
+          </div>
+          <div class="plan-card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h3 class="subhead">Inkfolio Pro (iOS / iPadOS)</h3>
+              <span class="tag tag-neutral">$4.99/мес · $19.99/год</span>
+            </div>
+            <ul class="plan-list">
+              <li>Бесплатно: 3 блокнота, все кисти, Smart Ink, PDF, offline-sync</li>
+              <li>Pro: 100 AI-страниц/мес, Auto-arrange в 1 тап, импорт до 300 стр.</li>
+              <li>Подписка в приложении App Store синхронизируется с веб-версией</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: SERVICES & LIBRARIES EXPLORER -->
+    <section id="sec-stack" class="section-block">
+      <div class="section-head">
+        <div class="section-head-left">
+          <span class="label">Раздел 02 · Интерактивный справочник компонентов</span>
+          <h2 class="headline section-title"><strong>Сервисы, библиотеки и SDK</strong> проекта Inkfolio</h2>
+        </div>
+        <span class="muted" id="stack-count-label">Показано: 18 из 18</span>
+      </div>
+
+      <div class="controls-row">
+        <div class="field-group">
+          <label for="stack-search" class="field-label">Поиск по названию, описанию или переменной среды</label>
+          <input id="stack-search" class="input" type="text" placeholder="Например: Browserbase, S3_BUCKET, Drizzle, Smart Ink..." oninput="renderStack()">
+        </div>
+        <div class="field-group">
+          <label for="stack-category" class="field-label">Фильтр по категории</label>
+          <select id="stack-category" class="select" onchange="renderStack()">
+            <option value="all">Все категории (18)</option>
+            <option value="frontend">Frontend и Canvas</option>
+            <option value="backend">Backend и БД (CloudHike)</option>
+            <option value="ai">ИИ-агенты и Код-ревью</option>
+            <option value="browser_voice">Облачный браузер и Голос</option>
+            <option value="infra">Деплой, Биллинг и Туннели</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Режим отображения</span>
+          <div class="view-toggle" role="group" aria-label="Вид списка сервисов">
+            <button type="button" id="btn-view-table" class="is-active" onclick="setStackView('table')">Таблица</button>
+            <button type="button" id="btn-view-cards" onclick="setStackView('cards')">Карточки</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="stack-table-wrap" class="table-wrap">
+        <table class="carbon-table">
+          <thead>
+            <tr>
+              <th>Инструмент / Сервис</th>
+              <th>Категория</th>
+              <th>Роль в архитектуре Inkfolio</th>
+              <th>Ключевые API / Env-переменные</th>
+              <th>Ограничения и нюансы</th>
+            </tr>
+          </thead>
+          <tbody id="stack-table-body"></tbody>
+        </table>
+      </div>
+
+      <div id="stack-cards-wrap" class="stack-cards-grid hidden"></div>
+      <div id="stack-empty" class="notice-strip is-warn hidden">
+        <span>Совпадений по текущему фильтру не найдено. Попробуйте очистить поисковый запрос или выбрать «Все категории».</span>
+      </div>
+    </section>
+
+    <!-- SECTION 3: 15 CLAUDE CODE PROMPTS CATALOG -->
+    <section id="sec-prompts" class="section-block">
+      <div class="section-head">
+        <div class="section-head-left">
+          <span class="label">Раздел 03 · Пошаговая сборка в Claude Code</span>
+          <h2 class="headline section-title"><strong>Каталог 15 системных промптов</strong> разработки</h2>
+        </div>
+        <div style="display: flex; align-items: center; gap: var(--space-md);">
+          <div style="display: grid; gap: var(--space-xs);">
+            <span class="label" id="prompt-progress-text">Изучено: 0 из 15</span>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="prompt-progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="prompts-controls">
+        <div class="field-group">
+          <label for="prompt-search" class="field-label">Поиск по модулю, Git-ветке или тексту промпта</label>
+          <input id="prompt-search" class="input" type="text" placeholder="Например: diagram, CloudHike, Fish Audio, browser..." oninput="renderPromptsList()">
+        </div>
+        <div class="field-group">
+          <label for="prompt-phase" class="field-label">Этап разработки</label>
+          <select id="prompt-phase" class="select" onchange="renderPromptsList()">
+            <option value="all">Все этапы (1–15)</option>
+            <option value="foundation">Фаза 1: Фундамент, Auth и Полка (1–4)</option>
+            <option value="canvas">Фаза 2: Рабочая область и 3D-холст (5–7)</option>
+            <option value="agents">Фаза 3: ИИ-чат, Курсор, Голос, Браузер, Jobs (8–12)</option>
+            <option value="release">Фаза 4: Экспорт, BYOB и Монетизация (13–15)</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="reset-progress-btn" onclick="resetPromptProgress(this)">
+          Сбросить прогресс
+        </button>
+      </div>
+
+      <div class="prompts-master-detail">
+        <div class="prompts-list" id="prompts-list" role="listbox" aria-label="Список 15 промптов"></div>
+        <div class="prompt-detail" id="prompt-detail"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: DATABASE SCHEMA & INTERACTIVE ER DIAGRAM -->
+    <section id="sec-db" class="section-block">
+      <div class="section-head">
+        <div class="section-head-left">
+          <span class="label">Раздел 04 · PostgreSQL 16 + Drizzle ORM (db/schema.ts)</span>
+          <h2 class="headline section-title"><strong>Структура базы данных</strong> и интерактивная ER-диаграмма</h2>
+        </div>
+        <span class="muted">Выберите таблицу на схеме для просмотра всех полей и Drizzle-кода</span>
+      </div>
+
+      <div class="db-layout">
+        <div class="er-wrap">
+          <span class="label">Иерархическая схема связей (1 : N)</span>
+          <div class="er-svg-box">
+            <svg viewBox="0 0 640 360" width="100%" style="min-width: 500px; display: block;" role="img" aria-label="ER-диаграмма PostgreSQL для Inkfolio">
+              <!-- Relationship Lines -->
+              <path id="rel-user-notebook" class="er-rel-line is-active" d="M 190 75 L 250 75"></path>
+              <path id="rel-notebook-pages" class="er-rel-line" d="M 410 75 L 470 75"></path>
+              <path id="rel-pages-elements" class="er-rel-line" d="M 545 130 L 545 200"></path>
+              <path id="rel-user-tasks" class="er-rel-line is-active" d="M 105 130 L 105 200"></path>
+
+              <!-- Cardinality labels -->
+              <text x="200" y="67" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">1 : N</text>
+              <text x="420" y="67" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">1 : N</text>
+              <text x="553" y="170" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">1 : N</text>
+              <text x="113" y="170" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">1 : N</text>
+
+              <!-- Table: user -->
+              <g id="er-node-user" class="er-table-node is-selected" onclick="selectDbTable('user')">
+                <rect class="er-box" x="20" y="25" width="170" height="105"></rect>
+                <rect class="er-hdr" x="20" y="25" width="170" height="28"></rect>
+                <text class="er-hdr-txt" x="30" y="43" font-family="IBM Plex Mono" font-size="12" font-weight="600" fill="var(--on-surface)">user</text>
+                <text x="30" y="70" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface)">PK id (text/uuid)</text>
+                <text x="30" y="86" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">email (unique)</text>
+                <text x="30" y="102" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">name · provider</text>
+                <text x="30" y="118" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">image · createdAt</text>
+              </g>
+
+              <!-- Table: notebook -->
+              <g id="er-node-notebook" class="er-table-node" onclick="selectDbTable('notebook')">
+                <rect class="er-box" x="250" y="25" width="160" height="105"></rect>
+                <rect class="er-hdr" x="250" y="25" width="160" height="28"></rect>
+                <text class="er-hdr-txt" x="260" y="43" font-family="IBM Plex Mono" font-size="12" font-weight="600" fill="var(--on-surface)">notebook</text>
+                <text x="260" y="70" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface)">PK id (text/uuid)</text>
+                <text x="260" y="86" font-family="IBM Plex Mono" font-size="10" fill="var(--primary)">FK userId → user.id</text>
+                <text x="260" y="102" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">title · cover (S3)</text>
+                <text x="260" y="118" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">templateId</text>
+              </g>
+
+              <!-- Table: pages -->
+              <g id="er-node-pages" class="er-table-node" onclick="selectDbTable('pages')">
+                <rect class="er-box" x="470" y="25" width="150" height="105"></rect>
+                <rect class="er-hdr" x="470" y="25" width="150" height="28"></rect>
+                <text class="er-hdr-txt" x="480" y="43" font-family="IBM Plex Mono" font-size="12" font-weight="600" fill="var(--on-surface)">pages</text>
+                <text x="480" y="70" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface)">PK id (text/uuid)</text>
+                <text x="480" y="86" font-family="IBM Plex Mono" font-size="10" fill="var(--primary)">FK notebookId</text>
+                <text x="480" y="102" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">pageNumber (int)</text>
+                <text x="480" y="118" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">templateId</text>
+              </g>
+
+              <!-- Table: scheduled_tasks -->
+              <g id="er-node-scheduled_tasks" class="er-table-node" onclick="selectDbTable('scheduled_tasks')">
+                <rect class="er-box" x="20" y="200" width="215" height="125"></rect>
+                <rect class="er-hdr" x="20" y="200" width="215" height="28"></rect>
+                <text class="er-hdr-txt" x="30" y="218" font-family="IBM Plex Mono" font-size="12" font-weight="600" fill="var(--on-surface)">scheduled_tasks</text>
+                <text x="30" y="245" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface)">PK id (text/uuid)</text>
+                <text x="30" y="261" font-family="IBM Plex Mono" font-size="10" fill="var(--primary)">FK userId → user.id</text>
+                <text x="30" y="277" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">prompt / topic (text)</text>
+                <text x="30" y="293" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">schedule · targetUrl</text>
+                <text x="30" y="309" font-family="IBM Plex Mono" font-size="10" fill="var(--tertiary)">status (active/paused)</text>
+              </g>
+
+              <!-- Table: page_elements -->
+              <g id="er-node-page_elements" class="er-table-node" onclick="selectDbTable('page_elements')">
+                <rect class="er-box" x="395" y="200" width="225" height="135"></rect>
+                <rect class="er-hdr" x="395" y="200" width="225" height="28"></rect>
+                <text class="er-hdr-txt" x="405" y="218" font-family="IBM Plex Mono" font-size="12" font-weight="600" fill="var(--on-surface)">page_elements</text>
+                <text x="405" y="245" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface)">PK id (text/uuid)</text>
+                <text x="405" y="261" font-family="IBM Plex Mono" font-size="10" fill="var(--primary)">FK pageId → pages.id</text>
+                <text x="405" y="277" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">type (text/sticky/drawing...)</text>
+                <text x="405" y="293" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">x, y, width, height (real)</text>
+                <text x="405" y="309" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">content (json/text)</text>
+                <text x="405" y="325" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">style (json/text)</text>
+              </g>
+            </svg>
+          </div>
+          <div class="notice-strip">
+            <span>Изменения схемы применяются командой <span class="mono">npm run db:push</span> (Drizzle Kit). При активации <strong>CloudHike Connect</strong> структура таблиц и существующие блокноты переносятся в личную PostgreSQL БД пользователя.</span>
+          </div>
+        </div>
+
+        <div class="db-inspector" id="db-inspector"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: PRACTICAL CODE & INTERACTIVE LABS -->
+    <section id="sec-labs" class="section-block">
+      <div class="section-head">
+        <div class="section-head-left">
+          <span class="label">Раздел 05 · Инженерная реализация и симуляторы</span>
+          <h2 class="headline section-title"><strong>Практические модули кода</strong> и интерактивные схемы</h2>
+        </div>
+      </div>
+
+      <div class="tab-bar" role="tablist" aria-label="Практические модули">
+        <button type="button" class="tab-btn is-active" onclick="setLabTab('canvas', this)">1. Canvas и page_elements (Smart Ink)</button>
+        <button type="button" class="tab-btn" onclick="setLabTab('browserbase', this)">2. Browserbase + Stagehand vs Playwright</button>
+        <button type="button" class="tab-btn" onclick="setLabTab('jobs', this)">3. CloudHike Jobs и Tunnel Webhooks</button>
+        <button type="button" class="tab-btn" onclick="setLabTab('voice', this)">4. Голосовые заметки (Fish Audio API)</button>
+      </div>
+
+      <!-- TAB 1: CANVAS & SMART INK -->
+      <div id="lab-canvas" class="lab-split">
+        <div class="canvas-stage-wrap">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+            <span class="label">Интерактивная песочница Canvas → PostgreSQL page_elements</span>
+            <span class="muted">Рисуйте или добавляйте объекты</span>
+          </div>
+          <div class="canvas-toolbar">
+            <button type="button" class="tool-btn is-active" id="tool-pen" onclick="setCanvasTool('pen')">Перо (Smart Ink)</button>
+            <button type="button" class="tool-btn" id="tool-sticky" onclick="addCanvasPreset('sticky')">+ Стикер</button>
+            <button type="button" class="tool-btn" id="tool-text" onclick="addCanvasPreset('text')">+ Рукописный текст</button>
+            <button type="button" class="tool-btn" id="tool-diagram" onclick="addCanvasPreset('diagram')">+ Схема ИИ</button>
+            <div class="field-group" style="margin-left: auto; min-width: 150px;">
+              <label for="canvas-template" class="field-label">Шаблон листа</label>
+              <select id="canvas-template" class="select" onchange="redrawSandbox()">
+                <option value="lined">Lined (Линейка)</option>
+                <option value="grid">Grid (Сетка)</option>
+                <option value="dotted">Dotted (Точки)</option>
+                <option value="blank">Blank (Чистый)</option>
+              </select>
+            </div>
+            <button type="button" class="tool-btn" onclick="clearCanvasSandbox()">Очистить</button>
+          </div>
+          <canvas id="sandbox-canvas" class="sandbox-canvas" width="580" height="320"></canvas>
+          <div class="notice-strip is-ok">
+            <span><strong>Smart Ink:</strong> замкнутые штрихи (окружность или прямоугольник) при завершении автоматически выравниваются в аккуратную геометрию, а данные сохраняются в векторном виде без растра.</span>
+          </div>
+        </div>
+
+        <div class="layer" style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="label">Живой JSON-слепок таблицы page_elements</span>
+            <span class="tag" id="canvas-el-count">0 элементов</span>
+          </div>
+          <pre class="code-well" id="canvas-json-out" style="max-height: 290px;"></pre>
+          <div class="white-panel" style="font-size: 0.875rem;">
+            <strong>Почему не плоский растр?</strong> Каждая запись в <span class="mono">page_elements</span> хранит точные координаты <span class="mono">x, y, width, height</span> и JSON-структуру <span class="mono">content / style</span>. Благодаря этому любой элемент ИИ-конспекта можно переместить, перекрасить, выделить AI-курсором («Explain &amp; Ask») или автоматически перенести на следующую страницу <span class="mono">pages</span>, не обрезая диаграмму.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: BROWSERBASE & STAGEHAND -->
+      <div id="lab-browserbase" class="hidden" style="display: grid; gap: var(--space-md);">
+        <div class="lab-split">
+          <div class="layer" style="display: grid; gap: var(--space-md);">
+            <span class="label">Сравнение подходов автоматизации браузера</span>
+            <div class="table-wrap" style="background: var(--background);">
+              <table class="carbon-table">
+                <thead>
+                  <tr>
+                    <th>Критерий</th>
+                    <th>Stagehand SDK (Inkfolio)</th>
+                    <th>Playwright (Классика)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Способ управления</strong></td>
+                    <td>Команды LLM на естественном языке (<span class="mono">act</span>, <span class="mono">extract</span>, <span class="mono">observe</span>)</td>
+                    <td>Жёсткие CSS/XPath-селекторы под каждый тег</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Смена вёрстки сайта</strong></td>
+                    <td>Агент сам адаптируется по визуальной и DOM-структуре</td>
+                    <td>Скрипт ломается до ручного обновления селекторов</td>
+                  </tr>
+                  <tr>
+                    <td><strong>CAPTCHA и логин</strong></td>
+                    <td>Встроенное решение CAPTCHA в Browserbase + кнопка <span class="mono">Take Control</span> в Live Preview</td>
+                    <td>Требует сложных ручных обходов и прокси</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Ограничения сессии</strong></td>
+                    <td>Лимит <span class="mono">32 шага</span>, автозакрытие через <span class="mono">2 мин</span> простоя, запись видео сессии</td>
+                    <td>Локальный процесс без облачного трекинга</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="white-panel" style="display: grid; gap: var(--space-sm);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="label">Симулятор цикла Think → Plan → Act</span>
+                <div style="display: flex; gap: var(--space-xs);">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="advanceBrowserSim()">Следующий шаг</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="take-control-btn" onclick="toggleTakeControl()">Take Control</button>
+                </div>
+              </div>
+              <div class="sim-steps" id="browser-sim-steps"></div>
+            </div>
+          </div>
+
+          <div class="layer" style="display: grid; gap: var(--space-sm);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="label">lib/browserbase.ts — серверная интеграция</span>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="copyStaticCode('code-browserbase', this)">Копировать</button>
+            </div>
+            <pre class="code-well" id="code-browserbase">import Browserbase from "@browserbasehq/sdk";
+import { Stagehand } from "@browserbasehq/stagehand";
+
+const bb = new Browserbase({
+  apiKey: process.env.BROWSERBASE_API_KEY!,
+});
+
+export async function runResearchAgent(searchTopic: string) {
+  const session = await bb.sessions.create({
+    projectId: process.env.BROWSERBASE_PROJECT_ID!,
+  });
+
+  const stagehand = new Stagehand({
+    env: "BROWSERBASE",
+    apiKey: process.env.BROWSERBASE_API_KEY!,
+    sessionId: session.id,
+    modelName: "gpt-4o",
+  });
+
+  await stagehand.init();
+  const page = stagehand.page;
+
+  try {
+    // Например, целевой портал: news.ycombinator.com
+    await page.goto("https://example.com");
+
+    await stagehand.act({
+      action: `find top discussion posts related to ${searchTopic}`,
+    });
+
+    const results = await stagehand.extract({
+      instruction: "extract titles, links, and point counts of top 3 posts",
+      schema: {
+        type: "object",
+        properties: {
+          posts: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                title: { type: "string" },
+                url: { type: "string" },
+                points: { type: "number" },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    return { sessionId: session.id, data: results };
+  } finally {
+    await stagehand.close();
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: CLOUDHIKE JOBS & TUNNELS -->
+      <div id="lab-jobs" class="hidden" style="display: grid; gap: var(--space-md);">
+        <div class="lab-split">
+          <div class="layer" style="display: grid; gap: var(--space-md);">
+            <span class="label">Интерактивный конфигуратор фоновой задачи CloudHike Jobs</span>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+              <div class="field-group">
+                <label for="job-topic" class="field-label">Тема исследования (prompt)</label>
+                <input id="job-topic" class="input" type="text" value="AI и Next.js тренды (Hacker News + Google Trends)" oninput="updateJobPreview()">
+              </div>
+              <div class="field-group">
+                <label for="job-cron" class="field-label">Расписание запуска</label>
+                <select id="job-cron" class="select" onchange="updateJobPreview()">
+                  <option value="0 8 * * 1-5">Будни в 08:00 (0 8 * * 1-5)</option>
+                  <option value="0 8 * * *">Ежедневно в 08:00 (0 8 * * *)</option>
+                  <option value="0 18 * * 0">Воскресенье 18:00 (0 18 * * 0)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="job-env" class="field-label">Среда исполнения вебхука</label>
+                <select id="job-env" class="select" onchange="updateJobPreview()">
+                  <option value="tunnel">Локально: Cloudflare Tunnel / ngrok</option>
+                  <option value="prod">Продакшен: Vercel Domain</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="job-browser" class="field-label">Облачный браузер Browserbase</label>
+                <select id="job-browser" class="select" onchange="updateJobPreview()">
+                  <option value="true">Включен (живой веб-ресёрч)</option>
+                  <option value="false">Выключен (только LLM-контекст)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="white-panel" style="display: grid; gap: var(--space-xs);">
+              <span class="label">Пошаговый цикл запуска (Webhook Pipeline)</span>
+              <div class="flow-steps-list">
+                <div class="flow-step-item"><strong>1. Планировщик:</strong> CloudHike Jobs срабатывает по cron и шлёт POST-запрос на <span class="mono" id="job-target-display"></span>.</div>
+                <div class="flow-step-item"><strong>2. Авторизация и контекст:</strong> Endpoint проверяет секрет и загружает запись из таблицы <span class="mono">scheduled_tasks</span>.</div>
+                <div class="flow-step-item"><strong>3. Сбор и генерация:</strong> Агент (опционально через Browserbase) собирает факты и пишет векторные блоки в <span class="mono">pages / page_elements</span>.</div>
+                <div class="flow-step-item"><strong>4. История запусков:</strong> Статус обновляется (<span class="mono">running → completed</span>), в панели отображается Run History и число созданных страниц.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="layer" style="display: grid; gap: var(--space-sm);">
+            <span class="label">Команда туннелирования и конфигурация .env.local</span>
+            <pre class="code-well" id="job-config-code"></pre>
+            <div class="notice-strip is-warn">
+              <span><strong>Важно при локальной разработке:</strong> CloudHike Jobs не может доставить вебхук на <span class="mono">localhost</span>. После запуска <span class="mono">cloudflared</span> или <span class="mono">ngrok</span> нужно обновить <span class="mono">JOB_TARGET_URL</span>, <span class="mono">NEXT_PUBLIC_APP_URL</span> и добавить новый URL в список Redirect URLs внутри CloudHike Auth.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: FISH AUDIO VOICE NOTES -->
+      <div id="lab-voice" class="hidden" style="display: grid; gap: var(--space-md);">
+        <div class="lab-split">
+          <div class="layer" style="display: grid; gap: var(--space-md);">
+            <span class="label">Архитектура голосовых заметок (Fish Audio Speech-to-Text)</span>
+            <div class="flow-steps-list">
+              <div class="flow-step-item">
+                <strong>1. Захват речи и детектор пауз (VAD)</strong>
+                <span class="muted">Клиент записывает поток с микрофона через <span class="mono">MediaRecorder</span>. Как только спикер делает короткую паузу между фразами, аудио-чанк отправляется на сервер.</span>
+              </div>
+              <div class="flow-step-item">
+                <strong>2. Почему не непрерывный WebSocket-стриминг?</strong>
+                <span class="muted">Постоянный WebSocket утяжеляет клиентское приложение и повышает стоимость распознавания (~<span class="mono">$0.36 / аудиочас</span>). Отправка сегментов при паузах создаёт эффект реального времени без лишних затрат.</span>
+              </div>
+              <div class="flow-step-item">
+                <strong>3. Автоопределение языка и рендер на холст</strong>
+                <span class="muted">Fish Audio API возвращает расшифровку на языке лекции (или выбранном вручную), а агент форматирует её в <span class="mono">page_elements</span> рукописным шрифтом.</span>
+              </div>
+            </div>
+            <div class="notice-strip is-ok">
+              <span><strong>Переменная окружения:</strong> <span class="mono">FISH_AUDIO_API_KEY</span> создаётся в кабинете разработчика Fish Audio и хранится строго на сервере в <span class="mono">.env.local</span> / Vercel Env.</span>
+            </div>
+          </div>
+
+          <div class="layer" style="display: grid; gap: var(--space-sm);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="label">app/api/voice-notes/route.ts — серверный прокси к Fish Audio</span>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="copyStaticCode('code-voice', this)">Копировать</button>
+            </div>
+            <pre class="code-well" id="code-voice">import { NextRequest, NextResponse } from "next/server";
+
+export async function POST(req: NextRequest) {
+  const formData = await req.formData();
+  const audioFile = formData.get("audio") as Blob | null;
+  const language = (formData.get("language") as string) || "auto";
+
+  if (!audioFile) {
+    return NextResponse.json({ error: "Аудиофайл не передан" }, { status: 400 });
+  }
+
+  const upstream = new FormData();
+  upstream.append("audio", audioFile, "segment.webm");
+  if (language !== "auto") {
+    upstream.append("language", language);
+  }
+
+  const response = await fetch("https://example.com/v1/asr", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.FISH_AUDIO_API_KEY}`,
+    },
+    body: upstream,
+  });
+
+  if (!response.ok) {
+    return NextResponse.json({ error: "Ошибка Fish Audio ASR" }, { status: 502 });
+  }
+
+  const data = await response.json();
+  // Возвращаем текст для создания элемента в таблице page_elements
+  return NextResponse.json({
+    text: data.text,
+    detectedLanguage: data.language ?? language,
+  });
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>Источники: видеокурс «Claude Code + Next.js Full Course | Build a Full-Stack AI Agentic Notebook» (TubeGuruji), документация Inkfolio, Agentic Notebook и CloudHike Docs.</span>
+      <span class="mono">Inkfolio Architecture Explorer · 2026</span>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DATA: ARCHITECTURE NODES & FLOWS
+    // =========================================================================
+    const ARCH_NODES = {
+      client: {
+        title: `Web, iPad & PWA (Векторный холст)`,
+        desc: `Клиентский уровень на Next.js, Shadcn UI и HTML5 Canvas. Вместо статичных картинок страница рендерится как набор интерактивных объектов из page_elements с автосохранением и оффлайн-синхронизацией.`,
+        bullets: [
+          `3D-инструменты рисования: перо, карандаш, мел, маркер, выделитель, ластик (частичный / весь штрих), перетаскиваемая панель (лево/низ/право).`,
+          `Smart Ink: удержание в конце контура выравнивает круг/прямоугольник, зачеркивание стирает слово.`,
+          `Элементы: текст, стикеры (6 цветов), таблицы, блоки кода, LaTeX-уравнения, карточки ссылок/YouTube, загрузка PDF/DOCX/изображений.`,
+          `PWA («Add to Home Screen») и нативное приложение Inkfolio для iPhone/iPad с Apple Pencil.`
+        ],
+        tags: [`/notebook/[id]`, `HTML5 Canvas`, `Smart Ink`, `PWA Offline`]
+      },
+      nextjs: {
+        title: `Next.js App Router + AI Notebook Agent`,
+        desc: `Серверное и клиентское ядро, развёрнутое из Fast Next.js Boilerplate. Отвечает за SSR, маршруты API, оркестрацию ИИ-агента, экспорт (PDF/PNG/ZIP) и работу с Drizzle ORM.`,
+        bullets: [
+          `Боковая панель AI-чата: чтение PDF, генерация рукописных конспектов, потоковое рисование диаграмм (sketching diagram tool).`,
+          `Выравнивание текста строго над линиями выбранного шаблона (Lined/Grid/Cornell) и перенос длинных схем на новые страницы.`,
+          `AI Cursor («Explain & Ask»): выделение фрагмента страницы создаёт поясняющий стикер рядом с объектом.`,
+          `Экспорт и шеринг: генерация PDF/PNG/ZIP, публичные ссылки (View/Edit) и email-приглашения.`
+        ],
+        tags: [`Next.js`, `Drizzle ORM`, `Shadcn UI`, `NEXT_PUBLIC_APP_URL`]
+      },
+      cloudhike: {
+        title: `CloudHike Platform и CloudHike Connect (BYOB)`,
+        desc: `Единая облачная инфраструктура, заменяющая разрозненные сервисы: PostgreSQL 16, Auth, S3-хранилище, Jobs, Email и шлюз AI-моделей с разделением на Development и Production.`,
+        bullets: [
+          `Postgres 16 + встроенная Data Studio и SQL-редактор.`,
+          `Auth: Email/Password с подтверждением и Google OAuth.`,
+          `Storage (S3): приватный бакет covers для загруженных обложек и вложений.`,
+          `CloudHike Connect: кнопка подключения собственного бэкенда в 1 клик с миграцией блокнотов и снятием лимитов.`
+        ],
+        tags: [`DATABASE_URL`, `AUTH_URL`, `S3_BUCKET`, `CLOUDHIKE_CONNECT`]
+      },
+      browserbase: {
+        title: `Browserbase + Stagehand SDK`,
+        desc: `Изолированный облачный браузер Chromium, позволяющий ИИ-агенту выполнять живой поиск в интернете, кликать по сайтам, обходить CAPTCHA и записывать результаты в блокнот.`,
+        bullets: [
+          `Stagehand SDK управляет браузером через LLM-инструкции (act, extract, observe) без хрупких CSS-селекторов Playwright.`,
+          `Live Preview в чате с кнопкой перехвата управления «Take Control» / «Back to Me» для 2FA или ручного логина.`,
+          `Лимит 32 хода, автозакрытие сессии после 2 минут простоя, запись видео сессии в панели Browserbase.`
+        ],
+        tags: [`BROWSERBASE_API_KEY`, `BROWSERBASE_PROJECT_ID`, `Stagehand SDK`]
+      },
+      voice: {
+        title: `Fish Audio API + Шлюз AI-моделей`,
+        desc: `Модуль распознавания речи в реальном времени для лекций и встреч, а также мультимодельный AI-роутер (Haiku, Sonnet, GPT-4o, Gemini, DeepSeek, Grok).`,
+        bullets: [
+          `Fish Audio транскрибирует речевые сегменты при паузах с автоопределением языка.`,
+          `Сегментный подход выбран вместо непрерывного WebSocket-стриминга ради экономии ($0.36/час) и лёгкости клиента.`,
+          `Быстрые модели (Haiku / Luna Pro) подходят для заметок, мощные (Sonnet / GPT-4o) — для сложных диаграмм и Stagehand.`
+        ],
+        tags: [`FISH_AUDIO_API_KEY`, `AI_BASE_URL`, `AI_API_KEY`]
+      },
+      devops: {
+        title: `Claude Code, CodeRabbit и Vercel Deploy`,
+        desc: `Инженерный контур разработки: пошаговая генерация кода в VS Code по главам, автоматический аудит каждого Pull Request, сканирование безопасности и автодеплой.`,
+        bullets: [
+          `Каждая из 15 фич разрабатывается в отдельной Git-ветке от main.`,
+          `CodeRabbit генерирует Walkthrough, Sequence Diagrams, построчное объяснение в Change Stack и промпты для фикса багов.`,
+          `CodeRabbit Secure сканирует весь репозиторий (GitHub/GitLab/Azure DevOps/Bitbucket) на уязвимости перед релизом.`,
+          `Vercel автоматически собирает и публикует проект после мёржа в main.`
+        ],
+        tags: [`Claude Code`, `CodeRabbit Secure`, `Git PR Flow`, `Vercel`]
+      }
+    };
+
+    const ARCH_FLOWS = {
+      overview: {
+        label: `Режим: Обзор всех узлов системы`,
+        edges: [`edge-client-next`, `edge-next-cloudhike`, `edge-next-browser`, `edge-client-voice`, `edge-next-ai`, `edge-jobs-next`, `edge-dev-ci`],
+        nodes: [`client`, `nextjs`, `cloudhike`, `browserbase`, `voice`, `devops`],
+        steps: [
+          `Пользователь работает на векторном холсте (Web / iPad / PWA), а изменения сохраняются через Drizzle ORM в CloudHike Postgres и S3.`,
+          `ИИ-агент в Next.js маршрутизирует задачи: генерация схем и анализ PDF идут в LLM, поиск в сети — в Browserbase, голос — в Fish Audio.`,
+          `Регулярные задания запускаются через CloudHike Jobs, а качество кода контролирует CodeRabbit перед деплоем на Vercel.`
+        ]
+      },
+      browser: {
+        label: `Поток: Веб-исследование через Browserbase + Stagehand`,
+        edges: [`edge-client-next`, `edge-next-browser`, `edge-next-cloudhike`],
+        nodes: [`client`, `nextjs`, `browserbase`, `cloudhike`],
+        steps: [
+          `1. Пользователь вводит тему (например, «тренды Hacker News») в панели ИИ-агента.`,
+          `2. Агент открывает сессию Browserbase (макс. 32 шага) и через Stagehand act/extract обходит сайты и CAPTCHA.`,
+          `3. В UI идёт Live Preview; при необходимости авторизации пользователь нажимает «Take Control», затем возвращает управление.`,
+          `4. Итоговая выжимка преобразуется в блоки page_elements на текущей странице и сохраняется в PostgreSQL.`
+        ]
+      },
+      voice: {
+        label: `Поток: Голосовые заметки в реальном времени (Fish Audio)`,
+        edges: [`edge-client-voice`, `edge-client-next`, `edge-next-cloudhike`],
+        nodes: [`client`, `voice`, `nextjs`, `cloudhike`],
+        steps: [
+          `1. На лекции или встрече включается запись микрофона.`,
+          `2. При короткой паузе в речи аудио-фрагмент отправляется в Fish Audio API (вместо затратного WebSocket).`,
+          `3. Сервис определяет язык и возвращает текст; ИИ-агент размещает его на странице рукописным шрифтом.`
+        ]
+      },
+      jobs: {
+        label: `Поток: Автономные задачи по расписанию (CloudHike Jobs)`,
+        edges: [`edge-jobs-next`, `edge-next-browser`, `edge-next-cloudhike`],
+        nodes: [`cloudhike`, `nextjs`, `browserbase`],
+        steps: [
+          `1. Пользователь задаёт тему и время (например, будни 08:00) в вкладке Scheduled Tasks (таблица scheduled_tasks).`,
+          `2. В заданный час CloudHike Jobs отправляет POST-вебхук на JOB_TARGET_URL (локально через Cloudflare Tunnel/ngrok, в проде — Vercel).`,
+          `3. Агент самостоятельно запускает Browserbase, собирает новости и создаёт новый блокнот/страницу к утру.`
+        ]
+      },
+      byob: {
+        label: `Поток: BYOB (CloudHike Connect) и CI/CD CodeRabbit`,
+        edges: [`edge-dev-ci`, `edge-next-cloudhike`],
+        nodes: [`devops`, `nextjs`, `cloudhike`],
+        steps: [
+          `1. Разработка: Claude Code создаёт фичу в новой ветке -> PR -> CodeRabbit проверяет баги, строит Change Stack и скан безопасности -> Merge -> Vercel.`,
+          `2. Для конечного пользователя (BYOB): клик «Connect with CloudHike» по OAuth разворачивает личные Postgres, S3, Auth и Jobs и мигрирует блокноты без лимитов.`
+        ]
+      }
+    };
+
+    // =========================================================================
+    // DATA: 18 SERVICES & TOOLS
+    // =========================================================================
+    const STACK_ITEMS = [
+      {
+        name: `Next.js (App Router)`,
+        category: `frontend`,
+        catLabel: `Frontend и Canvas`,
+        role: `Основной full-stack React-фреймворк: SSR, React Server Components, Route Handlers API и динамические маршруты страниц /notebook/[id].`,
+        env: `NEXT_PUBLIC_APP_URL`,
+        notes: `Инициализирован через Fast Next.js Boilerplate.`
+      },
+      {
+        name: `Fast Next.js Boilerplate`,
+        category: `frontend`,
+        catLabel: `Frontend и Canvas`,
+        role: `CLI-генератор стартового проекта с готовым выбором CSS-библиотеки, базы данных и Git-репозитория.`,
+        env: `npx create-fast-next`,
+        notes: `Выбраны Shadcn UI и PostgreSQL + Drizzle ORM.`
+      },
+      {
+        name: `Shadcn UI & Tailwind CSS`,
+        category: `frontend`,
+        catLabel: `Frontend и Canvas`,
+        role: `Библиотека доступных UI-примитивов (диалоги, дровер ИИ-чата, выпадающие меню, тосты) и утилитарная стилизация.`,
+        env: `components.json`,
+        notes: `Поставляется в папке components/ui сразу из бойлерплейта.`
+      },
+      {
+        name: `HTML5 Canvas & Smart Ink`,
+        category: `frontend`,
+        catLabel: `Frontend и Canvas`,
+        role: `Векторный движок рисования: 3D-инструменты (перо, карандаш, мел, маркер, ластик), перетаскиваемая панель, Smart Ink (выравнивание фигур при удержании, зачеркивание).`,
+        env: `page_elements`,
+        notes: `Хранит координаты и стили в JSON, а не плоский растр.`
+      },
+      {
+        name: `Drizzle ORM`,
+        category: `backend`,
+        catLabel: `Backend и БД (CloudHike)`,
+        role: `Типобезопасная схема таблиц PostgreSQL в db/schema.ts и синхронизация миграций в один вызов.`,
+        env: `drizzle.config.ts · npm run db:push`,
+        notes: `Управляет 5 таблицами: user, notebook, pages, page_elements, scheduled_tasks.`
+      },
+      {
+        name: `CloudHike Postgres`,
+        category: `backend`,
+        catLabel: `Backend и БД (CloudHike)`,
+        role: `Облачный PostgreSQL 16 со встроенной Data Studio, SQL-редактором и раздельными средами Development / Production.`,
+        env: `DATABASE_URL`,
+        notes: `Разворачивается в 1 клик на панели CloudHike.`
+      },
+      {
+        name: `CloudHike Auth`,
+        category: `backend`,
+        catLabel: `Backend и БД (CloudHike)`,
+        role: `Сервер аутентификации с поддержкой Email/Password (с верификацией) и Google OAuth; сохраняет профиль в таблицу user.`,
+        env: `AUTH_URL · AUTH_PUBLISHABLE_KEY · AUTH_SECRET_KEY`,
+        notes: `Требует указания актуального Redirect URL для dev/prod.`
+      },
+      {
+        name: `CloudHike Storage (S3)`,
+        category: `backend`,
+        catLabel: `Backend и БД (CloudHike)`,
+        role: `S3-совместимое объектное хранилище (бакет covers) для пользовательских обложек блокнотов и загруженных изображений/файлов.`,
+        env: `S3_ENDPOINT · S3_REGION · S3_BUCKET · S3_ACCESS_KEY_ID`,
+        notes: `Приватный бакет с изоляцией доступа на проект.`
+      },
+      {
+        name: `CloudHike Jobs`,
+        category: `backend`,
+        catLabel: `Backend и БД (CloudHike)`,
+        role: `Планировщик регулярных фоновых задач (cron), вызывающий API-эндпоинт приложения для автономного сбора данных ИИ-агентом.`,
+        env: `JOB_TARGET_URL · CLOUDHIKE_JOBS_KEY`,
+        notes: `В локальной разработке требует туннель (Cloudflare/ngrok).`
+      },
+      {
+        name: `CloudHike Email`,
+        category: `backend`,
+        catLabel: `Backend и БД (CloudHike)`,
+        role: `Транзакционная рассылка email-приглашений при совместном доступе к блокнотам с аналитикой доставки.`,
+        env: `EMAIL_API_KEY`,
+        notes: `Для предотвращения попадания в спам подключается собственный DNS-домен.`
+      },
+      {
+        name: `CloudHike AI Models`,
+        category: `ai`,
+        catLabel: `ИИ-агенты и Код-ревью`,
+        role: `Унифицированный API-шлюз к 100+ моделям (Claude Haiku/Sonnet, GPT-4o, Gemini, DeepSeek, Grok, бесплатная Luna Pro).`,
+        env: `AI_BASE_URL · AI_API_KEY`,
+        notes: `Позволяет переключать модели в чате под скорость или сложность диаграмм.`
+      },
+      {
+        name: `CloudHike Connect (BYOB)`,
+        category: `backend`,
+        catLabel: `Backend и БД (CloudHike)`,
+        role: `OAuth-интеграция «Bring Your Own Backend»: в 1 клик разворачивает базу, хранилище и задачи в аккаунте пользователя и мигрирует блокноты.`,
+        env: `CLOUDHIKE_CONNECT_CLIENT_ID · CLIENT_SECRET`,
+        notes: `Снимает лимиты платформы на количество блокнотов и AI-генераций.`
+      },
+      {
+        name: `Claude Code`,
+        category: `ai`,
+        catLabel: `ИИ-агенты и Код-ревью`,
+        role: `Основной ИИ-агент разработки внутри VS Code, реализовавший проект по 15 последовательным промптам (альтернативы: Codex, Anti-gravity).`,
+        env: `VS Code Extension`,
+        notes: `Дополнялся локальными skills для генерации диаграмм.`
+      },
+      {
+        name: `CodeRabbit & CodeRabbit Secure`,
+        category: `ai`,
+        catLabel: `ИИ-агенты и Код-ревью`,
+        role: `Автоматическое ревью каждого PR: walkthrough, sequence-диаграммы, построчный разбор в Change Stack, поиск багов и полное сканирование безопасности.`,
+        env: `GitHub / GitLab / Azure DevOps / Bitbucket`,
+        notes: `Выдаёт готовые промпты для быстрого исправления замечаний.`
+      },
+      {
+        name: `Browserbase`,
+        category: `browser_voice`,
+        catLabel: `Облачный браузер и Голос`,
+        role: `Управляемый облачный Chromium-браузер с изоляцией сессий, решением CAPTCHA, видеозаписью действий и Live Preview.`,
+        env: `BROWSERBASE_API_KEY · BROWSERBASE_PROJECT_ID`,
+        notes: `Лимит 32 шага, автозакрытие через 2 мин простоя.`
+      },
+      {
+        name: `Stagehand SDK`,
+        category: `browser_voice`,
+        catLabel: `Облачный браузер и Голос`,
+        role: `AI-надстройка над браузером от Browserbase: команды act, extract, observe на естественном языке вместо жёстких селекторов Playwright.`,
+        env: `@browserbasehq/stagehand`,
+        notes: `Устойчив к изменению вёрстки целевых сайтов.`
+      },
+      {
+        name: `Fish Audio API`,
+        category: `browser_voice`,
+        catLabel: `Облачный браузер и Голос`,
+        role: `Высокоточное распознавание речи (Speech-to-Text) для живых голосовых заметок с автоопределением языка.`,
+        env: `FISH_AUDIO_API_KEY`,
+        notes: `Сегментная отправка при паузах заменяет дорогой WebSocket (~$0.36/час).`
+      },
+      {
+        name: `Vercel, Stripe & Cloudflare Tunnel`,
+        category: `infra`,
+        catLabel: `Деплой, Биллинг и Туннели`,
+        role: `Vercel отвечает за автодеплой из GitHub; Stripe — за подписки; cloudflared / ngrok — за проброс localhost к CloudHike Jobs.`,
+        env: `STRIPE_SECRET_KEY · JOB_TARGET_URL`,
+        notes: `Перед деплоем обязательна локальная проверка npm run build.`
+      }
+    ];
+
+    // =========================================================================
+    // DATA: ALL 15 SYSTEM PROMPTS
+    // =========================================================================
+    const PROMPTS_DATA = [
+      {
+        id: 1,
+        phase: `foundation`,
+        title: `Auth & DB Setup (Авторизация и БД)`,
+        branch: `auth-and-db-setup`,
+        services: [`CloudHike Postgres`, `CloudHike Auth`, `Drizzle ORM`],
+        purpose: `Создание экранов входа и регистрации (Email/Password + верификация и Google OAuth) и сохранение профилей пользователей в PostgreSQL.`,
+        steps: [
+          `Развернуть Postgres и Auth в CloudHike (режим Development), скопировать ключи в .env.local.`,
+          `Включить провайдер Google и добавить локальный Redirect URL в панели CloudHike Auth.`,
+          `Передать промпт в Claude Code, затем проверить миграцию через npm run db:push.`
+        ],
+        promptText: `We want to add a sign in and signup screen and email password and Google authentication also save the user information to the database whenever the new user join.`
+      },
+      {
+        id: 2,
+        phase: `foundation`,
+        title: `Notebook Shelf Layout (Полка блокнотов)`,
+        branch: `notebook-shelf-layout`,
+        services: [`Next.js`, `Shadcn UI`, `Tailwind CSS`],
+        purpose: `Вёрстка главного дашборда: шапка с логотипом, поиском, кнопкой создания блокнота, меню профиля (Settings, Billing, Sign out), сетка блокнотов и Empty State.`,
+        steps: [
+          `Сверстать макет полки блокнотов с приветствием пользователя.`,
+          `Добавить уточняющий промпт для новых пользователей, чтобы убрать заглушки.`
+        ],
+        promptText: `Основная задача: сверстать стартовый экран полки блокнотов (шапка с поиском и аватаром-меню, приветствие, сетка блокнотов и кнопка создания).\n\nУточняющий фикс-промпт автора:\n"for new user add empty state to create new notebook instead of showing any placeholder data"`
+      },
+      {
+        id: 3,
+        phase: `foundation`,
+        title: `Create New Notebook (Создание блокнота и S3)`,
+        branch: `create-new-notebook`,
+        services: [`CloudHike Storage (S3)`, `PostgreSQL`, `Drizzle ORM`],
+        purpose: `Модальное окно создания блокнота: ввод названия, выбор из 16 встроенных обложек или загрузка своей в S3 (бакет covers), выбор из 15 шаблонов страниц.`,
+        steps: [
+          `Развернуть сервис Storage в CloudHike и добавить S3_* ключи в .env.local.`,
+          `Реализовать форму создания и таблицу notebook в schema.ts.`
+        ],
+        promptText: `Реализовать модальное окно создания нового блокнота: ввод названия, превью обложки, выбор из 16 встроенных дизайнов или загрузка собственного изображения в CloudHike Storage (S3 бакет covers), выбор из 15 шаблонов страниц (Blank, Lined, Grid, Dotted, Daily/Weekly/Monthly Planner, Cornell и др.) с сохранением записи в таблицу notebook в БД.`
+      },
+      {
+        id: 4,
+        phase: `foundation`,
+        title: `Fix & Notebook Operations (Операции с блокнотами)`,
+        branch: `create-new-notebook (fix)`,
+        services: [`Next.js`, `Drizzle ORM`, `Shadcn UI`],
+        purpose: `Исправление падения модального окна при выборе цветных шаблонов и добавление меню «три точки» на обложках для переименования и удаления блокнота.`,
+        steps: [
+          `Исправить рендер цветных шаблонов в модальном окне.`,
+          `Добавить подтверждение удаления и inline-переименование в базе данных.`
+        ],
+        promptText: `"when we select colorful template then dialogue crashes show blank white screen fix this issue also add an option to delete notebook or rename notebook after it create add three dot icon and then on click show this option"`
+      },
+      {
+        id: 5,
+        phase: `canvas`,
+        title: `Notebook Workspace Layout (Рабочая область)`,
+        branch: `notebook-workspace-layout`,
+        services: [`Next.js Dynamic Routes`, `Shadcn UI`],
+        purpose: `Каркас рабочего пространства по динамическому маршруту /notebook/[id]: верхняя панель инструментов, сворачиваемая левая панель превью страниц, зум и нижняя док-панель.`,
+        steps: [
+          `Создать роут app/notebook/[id]/page.tsx и таблицу pages.`,
+          `Добавить переключение шаблонов на лету для каждой страницы.`
+        ],
+        promptText: `Создать макет рабочей области блокнота по динамическому маршруту /notebook/[id]: верхняя панель (выделение, текст, стикеры, загрузка изображений/файлов, зум, добавление страницы, кнопка AI Agent и Share), сворачиваемая левая боковая панель с превью и сменой шаблонов страниц, центральный холст и нижняя панель инструментов рисования.`
+      },
+      {
+        id: 6,
+        phase: `canvas`,
+        title: `Top Toolbar & Canvas Elements (Панель и векторные блоки)`,
+        branch: `top-toolbar-config`,
+        services: [`HTML5 Canvas`, `Drizzle ORM`, `CloudHike Storage (S3)`],
+        purpose: `Оживление всех элементов холста (Select, Hand, Lasso, текст с плавающей панелью стиля, стикеры 6 цветов, фигуры, таблицы, код, LaTeX, превью ссылок/YouTube, загрузка файлов в S3) и автосохранение в page_elements.`,
+        steps: [
+          `Создать таблицы pages и page_elements с координатами x, y, width, height, content, style.`,
+          `Реализовать автосохранение и буфер обмена (Undo/Redo, Copy/Paste).`
+        ],
+        promptText: `Реализовать полную функциональность верхней панели и векторных элементов холста: Select, Hand, Lasso, текстовые блоки с форматированием и z-index (на передний/задний план, дублирование), стикеры в 6 цветах, фигуры, таблицы (+строки/колонки), блоки кода с подсветкой синтаксиса, формулы LaTeX, предпросмотр ссылок и YouTube-видео, загрузку изображений/документов в CloudHike S3 и автосохранение каждого элемента в таблицу page_elements.`
+      },
+      {
+        id: 7,
+        phase: `canvas`,
+        title: `3D Drawing Tools & Movable Dock (3D-кисти и Smart Ink)`,
+        branch: `drawing-tools`,
+        services: [`HTML5 Canvas`, `Smart Ink`],
+        purpose: `Замена плоских иконок на 3D-инструменты рисования (перо, карандаш, мел, маркер, ластик по пикселям или всему штриху), палитры и возможность перетаскивать панель влево, вниз или вправо.`,
+        steps: [
+          `Реализовать уникальную физику штриха для каждого инструмента и поп-апы размера/цвета.`,
+          `Добавить перетаскивание док-панели с автоориентацией (горизонтально / вертикально).`
+        ],
+        promptText: `Заменить базовую панель рисования на 3D-инструменты (Pen, Pencil, Chalk, Marker, Eraser с режимами Pixel/Stroke, Shapes, Undo/Redo) с выбором толщины, цвета и шорткатами (P, N, F, B, M, H, E, L, V, T).\n\nДополнительный промпт автора на перетаскивание:\n"let's add option to move drawing tools floating section on left side or right side vertically whenever user want by just dragging to the specific right and left side area"`
+      },
+      {
+        id: 8,
+        phase: `agents`,
+        title: `AI Agent Chat, PDF & Diagrams (ИИ-чат и скетчинг)`,
+        branch: `ai-agent-chat`,
+        services: [`CloudHike AI Models`, `HTML5 Canvas`, `PDF Parser`],
+        purpose: `Выдвижная панель AI-агента: анализ загруженных PDF, потоковое рисование цветных диаграмм, выравнивание заметок над линейками шаблона, рукописный шрифт и многостраничный перенос.`,
+        steps: [
+          `Подключить CloudHike AI Models (AI_BASE_URL, AI_API_KEY) с переключением Haiku / Sonnet.`,
+          `Применить 3 уточняющих промпта для выравнивания по шаблону, потоковых диаграмм и рукописного шрифта.`
+        ],
+        promptText: `1) Выравнивание под шаблон:\n"when we add text from AI chart to notebook page make sure it will align with the current pages template design... for line template page make sure it will show text above the line"\n\n2) Потоковые цветные диаграммы:\n"AI agent not drawing any diagrams on pages based on user request make sure to draw our colorful/explainable diagrams on user request inside notebook page and response should be streaming live response"\n\n3) Многостраничность, навыки скетчинга и рукописный шрифт:\n"make sure when diagram or any notes added to notebook page if it extend then make sure continue on new page and don't cut the diagrams... don't just draw flowchart style diagram make sure nice explanation illustration with proper colors... add new skills for generating diagrams or notes... add handwritten font for notes which we are adding using AI and default font is handwritten font for text add option to change text font"`
+      },
+      {
+        id: 9,
+        phase: `agents`,
+        title: `AI Cursor "Explain & Ask" (Интерактивный курсор)`,
+        branch: `ai-cursor-with-ai-agent`,
+        services: [`CloudHike AI Models`, `Canvas Selection`],
+        purpose: `Инструмент выделения любого фрагмента текста или схемы на холсте с двумя быстрыми действиями: «Explain» (ответ появляется на стикере рядом) и «Ask AI» (отправка контекста в чат).`,
+        steps: [
+          `Связать инструмент AI-курсора с выделением области page_elements.`,
+          `Реализовать генерацию поясняющего стикера с индикатором загрузки.`
+        ],
+        promptText: `Реализовать инструмент AI Cursor: при выделении любого текста, параграфа или диаграммы на странице появляется плавающее меню с кнопками "Explain" (автоматически создаёт цветной стикер с понятным объяснением прямо рядом с выделенным фрагментом) и "Ask AI" (передаёт выделенный контекст в боковую панель чата AI-агента для уточняющих вопросов и рисования схем).`
+      },
+      {
+        id: 10,
+        phase: `agents`,
+        title: `Voice Note Taker (Голосовые заметки)`,
+        branch: `voice-note-taker`,
+        services: [`Fish Audio API`, `MediaRecorder`, `Canvas`],
+        purpose: `Диктовка заметок в реальном времени на лекциях: запись аудио, отправка фрагментов при паузах в Fish Audio Speech-to-Text и вывод текста на страницу с автоопределением языка.`,
+        steps: [
+          `Получить FISH_AUDIO_API_KEY в панели разработчика Fish Audio.`,
+          `Настроить сегментную отправку аудио для оптимизации стоимости (~$0.36/час).`
+        ],
+        promptText: `Интегрировать Fish Audio API (FISH_AUDIO_API_KEY) для функции голосовых заметок (Voice Notes): кнопка записи в верхней панели захватывает речь с микрофона, при естественной паузе отправляет аудиосегмент на сервер для транскрибации с автоопределением языка (или выбранным вручную языком) и автоматически добавляет распознанный текст на текущую страницу блокнота.`
+      },
+      {
+        id: 11,
+        phase: `agents`,
+        title: `Cloud Browser (Browserbase + Stagehand SDK)`,
+        branch: `cloud-browser-using-browserbase`,
+        services: [`Browserbase`, `Stagehand SDK`, `Generative UI`],
+        purpose: `Живые веб-исследования ИИ-агентом в облачном Chromium: навигация, решение CAPTCHA, Live Preview в чате, кнопка «Take Control» и запись результатов в шаблон страницы.`,
+        steps: [
+          `Добавить BROWSERBASE_API_KEY в .env.local и подключить @browserbasehq/stagehand.`,
+          `Настроить лимит 32 шага и автозакрытие сессии через 2 минуты простоя.`
+        ],
+        promptText: `Подключить облачный браузер Browserbase со Stagehand SDK для автономного веб-ресёрча агента: цикл Think-Plan-Act (до 32 шагов), поддержка решения CAPTCHA, трансляция Live Preview в чате с кнопкой перехвата управления "Take Control" (для ручного логина) и "Back to Me", автозакрытие при простое 2 минуты и прямая запись собранных фактов в структуру текущего шаблона страницы.`
+      },
+      {
+        id: 12,
+        phase: `agents`,
+        title: `Scheduled AI Tasks (Фоновый бот по расписанию)`,
+        branch: `scheduler-bot`,
+        services: [`CloudHike Jobs`, `Cloudflare Tunnel / ngrok`, `Browserbase`],
+        purpose: `Вкладка Scheduled Tasks на дашборде: диалог настройки регулярных задач через форму или ИИ-бота, запуск по cron через CloudHike Jobs, ручной «Run now», пауза и Run History.`,
+        steps: [
+          `Развернуть CloudHike Jobs и добавить таблицу scheduled_tasks.`,
+          `Для локальных тестов пробросить localhost через cloudflared tunnel в JOB_TARGET_URL.`
+        ],
+        promptText: `Добавить вкладку Scheduled Tasks и планировщик на базе CloudHike Jobs: создание регулярных заданий (через форму или встроенного AI-помощника, например "ежедневный AI-дайджест в 8:00 AM"), выбор существующего или нового блокнота, опция включения Browserbase, кнопки Run now / Pause / Edit / Delete, а также лог истории запусков (Run History) и проброс webhook на JOB_TARGET_URL.`
+      },
+      {
+        id: 13,
+        phase: `release`,
+        title: `Export & Share (Экспорт и Email-приглашения)`,
+        branch: `export-and-share`,
+        services: [`CloudHike Email`, `PDF/PNG/ZIP Export`],
+        purpose: `Экспорт всего блокнота или выбранной страницы в PDF, PNG или ZIP, настройка публичных ссылок (только просмотр или редактирование) и отправка приглашений по email.`,
+        steps: [
+          `Реализовать модальные окна Export и Share с правами View/Edit.`,
+          `Развернуть CloudHike Email, принять политику рассылок и передать фикс-промпт.`
+        ],
+        promptText: `Реализовать экспорт блокнота (весь документ или текущая страница в форматах PDF, PNG, ZIP) и систему совместного доступа (публичная ссылка с правами Can view / Can edit и приглашение по email).\n\nУточняющий промпт после деплоя сервиса:\n"I already deployed cloud hike email service and added environment keys use that one"`
+      },
+      {
+        id: 14,
+        phase: `release`,
+        title: `Connect Your Own Backend (CloudHike Connect BYOB)`,
+        branch: `connect-to-cloudhike-own-server`,
+        services: [`CloudHike Connect`, `OAuth 2.0`, `PostgreSQL`, `S3`],
+        purpose: `Кнопка «Connect with CloudHike» в шапке: OAuth-авторизация разворачивает в аккаунте пользователя собственные Postgres, Storage, Auth и Jobs, мигрирует блокноты и снимает лимиты.`,
+        steps: [
+          `Зарегистрировать Connected App в настройках CloudHike и прописать Client ID/Secret.`,
+          `Настроить автоматическую миграцию существующих блокнотов и форму ввода личного Browserbase ключа.`
+        ],
+        promptText: `Добавить функцию CloudHike Connect (Bring Your Own Backend): кнопка в шапке открывает описание преимуществ, выполняет OAuth-авторизацию пользователя в CloudHike, автоматически разворачивает его личные Postgres, S3 Storage, Auth и Jobs, запрашивает опциональный ключ Browserbase, переносит существующие блокноты в новую БД и переключает все последующие операции на личный бэкенд.\n\nУточнение стиля кнопки:\n"for connect to cloud hike button use this badge"`
+      },
+      {
+        id: 15,
+        phase: `release`,
+        title: `Settings, Billing & Deploy (Настройки, Stripe и Vercel)`,
+        branch: `settings-and-payment · final-changes`,
+        services: [`Stripe`, `Vercel`, `CodeRabbit Secure`],
+        purpose: `Страница настроек (профиль, тема Light/Dark, уведомления, статус CloudHike Connect), тарифные планы Stripe (Free / Monthly $5 / Yearly $39.99), локальная сборка и продакшен-деплой.`,
+        steps: [
+          `Настроить экран Settings и интеграцию Stripe (секрет, вебхуки, ID тарифов).`,
+          `Проверить npm run build, прогнать CodeRabbit Secure Scan, задеплоить на Vercel и выполнить db:push на prod БД.`
+        ],
+        promptText: `Реализовать раздел Settings (имя пользователя, переключение тем Light/Dark, уведомления, статистика использования страниц, статус CloudHike Connect) и страницу Plan & Billing с тарифными планами Free ($0 — 2 блокнота, 5 AI-генераций), Monthly ($5/мес — 20 страниц) и Yearly ($39.99/год — 30 страниц) через платёжный шлюз Stripe с поддержкой вебхуков.`
+      }
+    ];
+
+    // =========================================================================
+    // DATA: POSTGRESQL / DRIZZLE ORM TABLES
+    // =========================================================================
+    const DB_TABLES = {
+      user: {
+        name: `user`,
+        desc: `Хранит учётные записи зарегистрированных пользователей, привязанные к CloudHike Auth (Google OAuth или Email/Password).`,
+        relations: [`user 1 : N notebook`, `user 1 : N scheduled_tasks`],
+        columns: [
+          { name: `id`, type: `text / uuid`, key: `PK`, desc: `Уникальный идентификатор пользователя` },
+          { name: `name`, type: `text`, key: `—`, desc: `Отображаемое имя пользователя` },
+          { name: `email`, type: `text`, key: `UNIQUE`, desc: `Email-адрес учётной записи` },
+          { name: `image`, type: `text`, key: `—`, desc: `URL аватара профиля` },
+          { name: `provider`, type: `text`, key: `—`, desc: `Провайдер входа (google или email/password)` },
+          { name: `createdAt`, type: `timestamp`, key: `DEFAULT now()`, desc: `Дата и время регистрации` }
+        ],
+        drizzle: `export const user = pgTable("user", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  image: text("image"),
+  provider: text("provider").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});`
+      },
+      notebook: {
+        name: `notebook`,
+        desc: `Хранит созданные пользователем блокноты, путь к обложке в S3 и выбранный шаблон по умолчанию для новых страниц.`,
+        relations: [`notebook N : 1 user`, `notebook 1 : N pages`],
+        columns: [
+          { name: `id`, type: `text / uuid`, key: `PK`, desc: `Уникальный идентификатор блокнота` },
+          { name: `title`, type: `text`, key: `—`, desc: `Название блокнота` },
+          { name: `cover`, type: `text`, key: `—`, desc: `ID встроенной обложки или URL изображения в S3` },
+          { name: `templateId`, type: `text`, key: `—`, desc: `Шаблон по умолчанию для новых страниц` },
+          { name: `userId`, type: `text / uuid`, key: `FK → user.id`, desc: `Владелец блокнота (каскадное удаление)` }
+        ],
+        drizzle: `export const notebook = pgTable("notebook", {
+  id: text("id").primaryKey(),
+  title: text("title").notNull(),
+  cover: text("cover").notNull(),
+  templateId: text("template_id").notNull(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+});`
+      },
+      pages: {
+        name: `pages`,
+        desc: `Хранит отдельные страницы внутри блокнота; каждая страница может переопределять индивидуальный шаблон фона.`,
+        relations: [`pages N : 1 notebook`, `pages 1 : N page_elements`],
+        columns: [
+          { name: `id`, type: `text / uuid`, key: `PK`, desc: `Уникальный идентификатор страницы` },
+          { name: `notebookId`, type: `text / uuid`, key: `FK → notebook.id`, desc: `Ссылка на родительский блокнот` },
+          { name: `pageNumber`, type: `integer`, key: `—`, desc: `Порядковый номер страницы в блокноте` },
+          { name: `templateId`, type: `text`, key: `—`, desc: `Индивидуальный шаблон (Cornell, Lined, Grid, Dotted)` }
+        ],
+        drizzle: `export const pages = pgTable("pages", {
+  id: text("id").primaryKey(),
+  notebookId: text("notebook_id")
+    .notNull()
+    .references(() => notebook.id, { onDelete: "cascade" }),
+  pageNumber: integer("page_number").notNull(),
+  templateId: text("template_id").notNull(),
+});`
+      },
+      page_elements: {
+        name: `page_elements`,
+        desc: `Ключевая таблица векторного холста: хранит каждый интерактивный объект (текст, стикер, рисунок, блок кода, LaTeX, ссылку, таблицу) с точными координатами и стилями.`,
+        relations: [`page_elements N : 1 pages`],
+        columns: [
+          { name: `id`, type: `text / uuid`, key: `PK`, desc: `Уникальный идентификатор элемента холста` },
+          { name: `pageId`, type: `text / uuid`, key: `FK → pages.id`, desc: `Страница, на которой расположен элемент` },
+          { name: `type`, type: `text`, key: `—`, desc: `Тип: text, sticky, shape, table, image, code, equation, link, drawing` },
+          { name: `x`, type: `real / integer`, key: `—`, desc: `Координата элемента по оси X на холсте` },
+          { name: `y`, type: `real / integer`, key: `—`, desc: `Координата элемента по оси Y на холсте` },
+          { name: `width`, type: `real / integer`, key: `—`, desc: `Ширина элемента` },
+          { name: `height`, type: `real / integer`, key: `—`, desc: `Высота элемента` },
+          { name: `content`, type: `json / text`, key: `—`, desc: `Данные (текст, S3 URL, массив штрихов, ячейки таблицы, LaTeX)` },
+          { name: `style`, type: `json / text`, key: `—`, desc: `Стили (цвет фона/штриха, шрифт, толщина линии, z-index)` }
+        ],
+        drizzle: `export const pageElements = pgTable("page_elements", {
+  id: text("id").primaryKey(),
+  pageId: text("page_id")
+    .notNull()
+    .references(() => pages.id, { onDelete: "cascade" }),
+  type: text("type").notNull(),
+  x: real("x").notNull(),
+  y: real("y").notNull(),
+  width: real("width").notNull(),
+  height: real("height").notNull(),
+  content: jsonb("content").notNull(),
+  style: jsonb("style").notNull(),
+});`
+      },
+      scheduled_tasks: {
+        name: `scheduled_tasks`,
+        desc: `Хранит настройки регулярных фоновых исследований ИИ-агента, выполняемых сервисом CloudHike Jobs по расписанию.`,
+        relations: [`scheduled_tasks N : 1 user`],
+        columns: [
+          { name: `id`, type: `text / uuid`, key: `PK`, desc: `Уникальный идентификатор задачи` },
+          { name: `userId`, type: `text / uuid`, key: `FK → user.id`, desc: `Владелец фонового задания` },
+          { name: `prompt`, type: `text`, key: `—`, desc: `Тема исследования или инструкция для ИИ-агента` },
+          { name: `schedule`, type: `text`, key: `—`, desc: `Расписание запуска (например, будни в 08:00 AM)` },
+          { name: `targetUrl`, type: `text`, key: `—`, desc: `Публичный URL вебхука (Cloudflare Tunnel или продакшен-домен)` },
+          { name: `status`, type: `text`, key: `—`, desc: `Состояние задачи: active, paused, completed` }
+        ],
+        drizzle: `export const scheduledTasks = pgTable("scheduled_tasks", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  prompt: text("prompt").notNull(),
+  schedule: text("schedule").notNull(),
+  targetUrl: text("target_url").notNull(),
+  status: text("status").default("active").notNull(),
+});`
+      }
+    };
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let appState = {
+      selectedArchNode: `client`,
+      selectedArchFlow: `overview`,
+      stackView: `table`,
+      selectedPromptId: 1,
+      completedPrompts: [],
+      selectedDbTable: `user`,
+      activeLabTab: `canvas`,
+      canvasElements: [
+        {
+          id: `el_demo_1`,
+          pageId: `page_1`,
+          type: `text`,
+          x: 28,
+          y: 26,
+          width: 240,
+          height: 36,
+          content: { text: `Фотосинтез: 6CO₂ + 6H₂O → C₆H₁₂O₆` },
+          style: { font: `Handwriting`, colorToken: `--on-surface`, size: 16 }
+        },
+        {
+          id: `el_demo_2`,
+          pageId: `page_1`,
+          type: `sticky`,
+          x: 320,
+          y: 34,
+          width: 210,
+          height: 82,
+          content: { text: `AI Explain: реакция идёт в хлоропластах при участии света.` },
+          style: { bgToken: `--primary-container`, borderToken: `--primary` }
+        }
+      ]
+    };
+
+    let browserSimStep = 0;
+    let browserTakeControl = false;
+
+    const BROWSER_STEPS = [
+      { title: `1. Think (Анализ задачи)`, detail: `Агент определяет, что данные за последние 24 часа отсутствуют в локальном контексте, и инициирует Browserbase.` },
+      { title: `2. Create Session`, detail: `Создаётся изолированная облачная Chromium-сессия (таймаут простоя 2 мин, лимит 32 шага).` },
+      { title: `3. Plan & Act (Stagehand)`, detail: `stagehand.act() переходит на целевой портал, обходит CAPTCHA и прокручивает ленту.` },
+      { title: `4. Extract & Write`, detail: `stagehand.extract() извлекает структуру JSON и записывает блоки в page_elements; сессия закрывается.` }
+    ];
+
+    // =========================================================================
+    // PERSISTENCE HELPERS (notebookAppApi)
+    // =========================================================================
+    async function persistState() {
+      const statusEl = document.getElementById(`save-status-text`);
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+          if (statusEl) statusEl.textContent = `Сохранено в сессии`;
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `Локальная сессия`;
+      }
+    }
+
+    // =========================================================================
+    // NAVIGATION
+    // =========================================================================
+    function jumpToSection(secId, btn) {
+      document.querySelectorAll(`.nav-btn`).forEach(b => b.classList.remove(`is-active`));
+      if (btn) btn.classList.add(`is-active`);
+      const target = document.getElementById(secId);
+      if (target) target.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    // =========================================================================
+    // SECTION 1: ARCHITECTURE INTERACTIONS
+    // =========================================================================
+    function selectArchNode(nodeId) {
+      appState.selectedArchNode = nodeId;
+      document.querySelectorAll(`.arch-node`).forEach(el => el.classList.remove(`is-selected`));
+      const target = document.getElementById(`node-${nodeId}`);
+      if (target) target.classList.add(`is-selected`);
+
+      const data = ARCH_NODES[nodeId];
+      if (!data) return;
+
+      const titleEl = document.getElementById(`inspector-title`);
+      const descEl = document.getElementById(`inspector-desc`);
+      const bulletsEl = document.getElementById(`inspector-bullets`);
+      const tagsEl = document.getElementById(`inspector-tags`);
+
+      if (titleEl) titleEl.textContent = data.title;
+      if (descEl) descEl.textContent = data.desc;
+      if (bulletsEl) {
+        bulletsEl.innerHTML = data.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join(``);
+      }
+      if (tagsEl) {
+        tagsEl.innerHTML = data.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join(``);
+      }
+      persistState();
+    }
+
+    function setArchFlow(flowKey, btn) {
+      appState.selectedArchFlow = flowKey;
+      const parent = btn ? btn.parentElement : null;
+      if (parent) {
+        parent.querySelectorAll(`.tab-btn`).forEach(b => b.classList.remove(`is-active`));
+      }
+      if (btn) btn.classList.add(`is-active`);
+
+      const flow = ARCH_FLOWS[flowKey];
+      if (!flow) return;
+
+      const labelEl = document.getElementById(`arch-flow-label`);
+      if (labelEl) labelEl.textContent = flow.label;
+
+      document.querySelectorAll(`.arch-edge`).forEach(e => {
+        const isOn = flow.edges.includes(e.id);
+        e.classList.toggle(`is-highlighted`, flowKey !== `overview` && isOn);
+        e.classList.toggle(`is-dimmed`, flowKey !== `overview` && !isOn);
+      });
+
+      document.querySelectorAll(`.arch-node`).forEach(n => {
+        const key = n.id.replace(`node-`, ``);
+        const isOn = flow.nodes.includes(key);
+        n.classList.toggle(`is-dimmed`, flowKey !== `overview` && !isOn);
+      });
+
+      const stepsEl = document.getElementById(`arch-flow-steps`);
+      if (stepsEl) {
+        stepsEl.innerHTML = flow.steps.map(s => `<div class="flow-step-item">${escapeHtml(s)}</div>`).join(``);
+      }
+      persistState();
+    }
+
+    // =========================================================================
+    // SECTION 2: SERVICES & STACK EXPLORER
+    // =========================================================================
+    function setStackView(mode) {
+      appState.stackView = mode;
+      const tableWrap = document.getElementById(`stack-table-wrap`);
+      const cardsWrap = document.getElementById(`stack-cards-wrap`);
+      const btnTable = document.getElementById(`btn-view-table`);
+      const btnCards = document.getElementById(`btn-view-cards`);
+
+      if (tableWrap) tableWrap.classList.toggle(`hidden`, mode !== `table`);
+      if (cardsWrap) cardsWrap.classList.toggle(`hidden`, mode !== `cards`);
+      if (btnTable) btnTable.classList.toggle(`is-active`, mode === `table`);
+      if (btnCards) btnCards.classList.toggle(`is-active`, mode === `cards`);
+      persistState();
+    }
+
+    function renderStack() {
+      const searchEl = document.getElementById(`stack-search`);
+      const catEl = document.getElementById(`stack-category`);
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : ``;
+      const cat = catEl ? catEl.value : `all`;
+
+      const filtered = STACK_ITEMS.filter(item => {
+        const matchCat = cat === `all` || item.category === cat;
+        const hay = `${item.name} ${item.catLabel} ${item.role} ${item.env} ${item.notes}`.toLowerCase();
+        const matchQuery = !query || hay.includes(query);
+        return matchCat && matchQuery;
+      });
+
+      const countEl = document.getElementById(`stack-count-label`);
+      if (countEl) countEl.textContent = `Показано: ${filtered.length} из ${STACK_ITEMS.length}`;
+
+      const emptyEl = document.getElementById(`stack-empty`);
+      if (emptyEl) emptyEl.classList.toggle(`hidden`, filtered.length > 0);
+
+      const tbody = document.getElementById(`stack-table-body`);
+      if (tbody) {
+        tbody.innerHTML = filtered.map(item => `
+          <tr>
+            <td><strong>${escapeHtml(item.name)}</strong></td>
+            <td><span class="tag tag-neutral">${escapeHtml(item.catLabel)}</span></td>
+            <td>${escapeHtml(item.role)}</td>
+            <td><span class="mono">${escapeHtml(item.env)}</span></td>
+            <td class="muted">${escapeHtml(item.notes)}</td>
+          </tr>
+        `).join(``);
+      }
+
+      const cardsWrap = document.getElementById(`stack-cards-wrap`);
+      if (cardsWrap) {
+        cardsWrap.innerHTML = filtered.map(item => `
+          <div class="stack-card">
+            <div class="stack-card-head">
+              <h3 class="subhead">${escapeHtml(item.name)}</h3>
+              <span class="tag">${escapeHtml(item.catLabel)}</span>
+            </div>
+            <p style="margin: 0; font-size: 0.875rem;">${escapeHtml(item.role)}</p>
+            <div class="layer" style="padding: var(--space-sm);">
+              <span class="label">API / Переменные</span>
+              <span class="mono">${escapeHtml(item.env)}</span>
+            </div>
+            <span class="muted">${escapeHtml(item.notes)}</span>
+          </div>
+        `).join(``);
+      }
+    }
+
+    // =========================================================================
+    // SECTION 3: 15 SYSTEM PROMPTS CATALOG
+    // =========================================================================
+    function renderPromptsList() {
+      const searchEl = document.getElementById(`prompt-search`);
+      const phaseEl = document.getElementById(`prompt-phase`);
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : ``;
+      const phase = phaseEl ? phaseEl.value : `all`;
+
+      const filtered = PROMPTS_DATA.filter(p => {
+        const matchPhase = phase === `all` || p.phase === phase;
+        const hay = `${p.title} ${p.branch} ${p.purpose} ${p.promptText} ${p.services.join(` `)}`.toLowerCase();
+        const matchQuery = !query || hay.includes(query);
+        return matchPhase && matchQuery;
+      });
+
+      const listEl = document.getElementById(`prompts-list`);
+      if (listEl) {
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div style="padding: var(--space-md);" class="muted">Промпты по вашему запросу не найдены.</div>`;
+        } else {
+          listEl.innerHTML = filtered.map(p => {
+            const isChecked = appState.completedPrompts.includes(p.id);
+            const isActive = appState.selectedPromptId === p.id;
+            const num = String(p.id).padStart(2, `0`);
+            return `
+              <div class="prompt-row ${isActive ? `is-active` : ``}" onclick="selectPrompt(${p.id})">
+                <input type="checkbox" class="prompt-check" aria-label="Отметить шаг ${num}" ${isChecked ? `checked` : ``} onclick="event.stopPropagation(); togglePromptDone(${p.id})">
+                <div>
+                  <div style="font-size: 0.875rem; font-weight: 600;">${num}. ${escapeHtml(p.title)}</div>
+                  <div class="mono muted">${escapeHtml(p.branch)}</div>
+                </div>
+                <span class="prompt-num">${isChecked ? `Готово` : `Шаг ${num}`}</span>
+              </div>
+            `;
+          }).join(``);
+        }
+      }
+      renderPromptDetail();
+      updatePromptProgressUI();
+    }
+
+    function selectPrompt(id) {
+      appState.selectedPromptId = id;
+      renderPromptsList();
+      persistState();
+    }
+
+    function togglePromptDone(id) {
+      const idx = appState.completedPrompts.indexOf(id);
+      if (idx === -1) {
+        appState.completedPrompts.push(id);
+      } else {
+        appState.completedPrompts.splice(idx, 1);
+      }
+      renderPromptsList();
+      persistState();
+    }
+
+    function resetPromptProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Подтвердить сброс`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Сбросить прогресс`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Сбросить прогресс`;
+      appState.completedPrompts = [];
+      renderPromptsList();
+      persistState();
+    }
+
+    function updatePromptProgressUI() {
+      const done = appState.completedPrompts.length;
+      const pct = Math.round((done / PROMPTS_DATA.length) * 100);
+      const kpiEl = document.getElementById(`kpi-prompts-done`);
+      const textEl = document.getElementById(`prompt-progress-text`);
+      const fillEl = document.getElementById(`prompt-progress-fill`);
+      if (kpiEl) kpiEl.textContent = `${done} / ${PROMPTS_DATA.length}`;
+      if (textEl) textEl.textContent = `Изучено: ${done} из ${PROMPTS_DATA.length}`;
+      if (fillEl) fillEl.style.width = `${pct}%`;
+    }
+
+    function renderPromptDetail() {
+      const detailEl = document.getElementById(`prompt-detail`);
+      if (!detailEl) return;
+      const p = PROMPTS_DATA.find(item => item.id === appState.selectedPromptId) || PROMPTS_DATA[0];
+      const num = String(p.id).padStart(2, `0`);
+      const isDone = appState.completedPrompts.includes(p.id);
+
+      detailEl.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-md); flex-wrap: wrap;">
+          <div>
+            <span class="label">Промпт ${num} из 15 · Ветка: ${escapeHtml(p.branch)}</span>
+            <h3 class="subhead" style="margin-top: 4px;">${escapeHtml(p.title)}</h3>
+          </div>
+          <button type="button" class="btn ${isDone ? `btn-secondary` : `btn-primary`} btn-sm" onclick="togglePromptDone(${p.id})">
+            ${isDone ? `Снять отметку` : `Отметить выполненным`}
+          </button>
+        </div>
+
+        <p style="margin: 0; font-size: 0.9375rem;">${escapeHtml(p.purpose)}</p>
+
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);">
+          ${p.services.map(s => `<span class="tag">${escapeHtml(s)}</span>`).join(``)}
+        </div>
+
+        <div>
+          <span class="label" style="margin-bottom: var(--space-xs);">Пошаговый порядок выполнения</span>
+          <ol style="margin: 0; padding-left: 1.25rem; display: grid; gap: 4px; font-size: 0.875rem;">
+            ${p.steps.map(st => `<li>${escapeHtml(st)}</li>`).join(``)}
+          </ol>
+        </div>
+
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
+            <span class="label">Системный промпт для Claude Code</span>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="copyTextValue(${p.id}, this)">Копировать текст</button>
+          </div>
+          <div class="prompt-quote">${escapeHtml(p.promptText)}</div>
+        </div>
+      `;
+    }
+
+    function copyTextValue(promptId, btn) {
+      const p = PROMPTS_DATA.find(x => x.id === promptId);
+      if (!p) return;
+      copyToClipboard(p.promptText, btn, `Копировать текст`);
+    }
+
+    // =========================================================================
+    // SECTION 4: POSTGRESQL / DRIZZLE ORM ER DIAGRAM
+    // =========================================================================
+    function selectDbTable(tableKey) {
+      appState.selectedDbTable = tableKey;
+      document.querySelectorAll(`.er-table-node`).forEach(el => el.classList.remove(`is-selected`));
+      const activeNode = document.getElementById(`er-node-${tableKey}`);
+      if (activeNode) activeNode.classList.add(`is-selected`);
+
+      const relMap = {
+        user: [`rel-user-notebook`, `rel-user-tasks`],
+        notebook: [`rel-user-notebook`, `rel-notebook-pages`],
+        pages: [`rel-notebook-pages`, `rel-pages-elements`],
+        page_elements: [`rel-pages-elements`],
+        scheduled_tasks: [`rel-user-tasks`]
+      };
+      const activeRels = relMap[tableKey] || [];
+      document.querySelectorAll(`.er-rel-line`).forEach(line => {
+        line.classList.toggle(`is-active`, activeRels.includes(line.id));
+      });
+
+      const t = DB_TABLES[tableKey];
+      const insp = document.getElementById(`db-inspector`);
+      if (!t || !insp) return;
+
+      insp.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-sm); flex-wrap: wrap;">
+          <div>
+            <span class="label">Спецификация таблицы PostgreSQL</span>
+            <h3 class="subhead mono" style="margin-top: 4px; font-size: 1.25rem;">${escapeHtml(t.name)}</h3>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);">
+            ${t.relations.map(r => `<span class="tag">${escapeHtml(r)}</span>`).join(``)}
+          </div>
+        </div>
+        <p style="margin: 0; font-size: 0.875rem;">${escapeHtml(t.desc)}</p>
+        <div class="table-wrap" style="background: var(--background);">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Поле (Column)</th>
+                <th>Тип данных</th>
+                <th>Ключ</th>
+                <th>Описание</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${t.columns.map(c => `
+                <tr>
+                  <td class="mono"><strong>${escapeHtml(c.name)}</strong></td>
+                  <td class="mono">${escapeHtml(c.type)}</td>
+                  <td class="mono">${escapeHtml(c.key)}</td>
+                  <td>${escapeHtml(c.desc)}</td>
+                </tr>
+              `).join(``)}
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
+            <span class="label">Определение Drizzle ORM (db/schema.ts)</span>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="copyStaticCode('drizzle-snippet', this)">Копировать</button>
+          </div>
+          <pre class="code-well" id="drizzle-snippet">${escapeHtml(t.drizzle)}</pre>
+        </div>
+      `;
+      persistState();
+    }
+
+    function exportDrizzleSchema() {
+      const header = `import { pgTable, text, integer, real, timestamp, jsonb } from "drizzle-orm/pg-core";\n\n`;
+      const fullSchema = header + Object.values(DB_TABLES).map(t => t.drizzle).join(`\n\n`) + `\n`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: fullSchema,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `inkfolio-schema.ts`
+        });
+      } else {
+        const blob = new Blob([fullSchema], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = `inkfolio-schema.ts`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    // =========================================================================
+    // SECTION 5: PRACTICAL MODULES & CANVAS SANDBOX
+    // =========================================================================
+    function setLabTab(tabKey, btn) {
+      appState.activeLabTab = tabKey;
+      const parent = btn ? btn.parentElement : null;
+      if (parent) {
+        parent.querySelectorAll(`.tab-btn`).forEach(b => b.classList.remove(`is-active`));
+      }
+      if (btn) btn.classList.add(`is-active`);
+
+      [`canvas`, `browserbase`, `jobs`, `voice`].forEach(k => {
+        const el = document.getElementById(`lab-${k}`);
+        if (el) el.classList.toggle(`hidden`, k !== tabKey);
+      });
+
+      if (tabKey === `canvas`) {
+        redrawSandbox();
+      }
+      persistState();
+    }
+
+    // --- Canvas Sandbox (Vector page_elements + Smart Ink) ---
+    let isDrawing = false;
+    let currentStroke = [];
+    let activeCanvasTool = `pen`;
+
+    function setCanvasTool(tool) {
+      activeCanvasTool = tool;
+      const penBtn = document.getElementById(`tool-pen`);
+      if (penBtn) penBtn.classList.toggle(`is-active`, tool === `pen`);
+    }
+
+    function getCssToken(tokenName) {
+      return getComputedStyle(document.documentElement).getPropertyValue(tokenName).trim();
+    }
+
+    function initCanvasSandbox() {
+      const canvas = document.getElementById(`sandbox-canvas`);
+      if (!canvas) return;
+
+      canvas.addEventListener(`pointerdown`, function(e) {
+        if (activeCanvasTool !== `pen`) return;
+        isDrawing = true;
+        const pt = getCanvasPoint(canvas, e);
+        currentStroke = [pt];
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener(`pointermove`, function(e) {
+        if (!isDrawing) return;
+        const pt = getCanvasPoint(canvas, e);
+        currentStroke.push(pt);
+        redrawSandbox();
+        const ctx = canvas.getContext(`2d`);
+        if (ctx && currentStroke.length > 1) {
+          drawStrokePath(ctx, currentStroke, getCssToken(`--primary`));
+        }
+      });
+
+      canvas.addEventListener(`pointerup`, function() {
+        if (!isDrawing) return;
+        isDrawing = false;
+        if (currentStroke.length > 3) {
+          finalizeSmartInkStroke(currentStroke);
+        }
+        currentStroke = [];
+        redrawSandbox();
+        renderCanvasJson();
+        persistState();
+      });
+
+      redrawSandbox();
+      renderCanvasJson();
+    }
+
+    function getCanvasPoint(canvas, e) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: Math.round((e.clientX - rect.left) * scaleX),
+        y: Math.round((e.clientY - rect.top) * scaleY)
+      };
+    }
+
+    function finalizeSmartInkStroke(pts) {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      pts.forEach(p => {
+        if (p.x < minX) minX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y > maxY) maxY = p.y;
+      });
+      const w = Math.max(12, maxX - minX);
+      const h = Math.max(12, maxY - minY);
+      const first = pts[0];
+      const last = pts[pts.length - 1];
+      const distEnd = Math.hypot(last.x - first.x, last.y - first.y);
+      const isClosed = distEnd < Math.max(28, Math.min(w, h) * 0.45) && w > 24 && h > 24;
+
+      const id = `el_${Date.now().toString(36).slice(-5)}`;
+      if (isClosed) {
+        const aspect = w / h;
+        const shapeKind = aspect > 0.72 && aspect < 1.38 ? `circle` : `rect`;
+        appState.canvasElements.push({
+          id: id,
+          pageId: `page_1`,
+          type: `shape`,
+          x: minX,
+          y: minY,
+          width: w,
+          height: h,
+          content: { shape: shapeKind, smartInkSnapped: true },
+          style: { strokeToken: `--primary`, strokeWidth: 2 }
+        });
+      } else {
+        // Sample points to keep payload lightweight
+        const sampled = pts.filter((_, i) => i % 2 === 0 || i === pts.length - 1);
+        appState.canvasElements.push({
+          id: id,
+          pageId: `page_1`,
+          type: `drawing`,
+          x: minX,
+          y: minY,
+          width: w,
+          height: h,
+          content: { pointsCount: sampled.length, sample: sampled.slice(0, 8) },
+          style: { tool: `pen`, strokeToken: `--on-surface`, strokeWidth: 2 }
+        });
+      }
+    }
+
+    function addCanvasPreset(kind) {
+      const idx = appState.canvasElements.length;
+      const offsetX = 28 + (idx * 34) % 300;
+      const offsetY = 95 + (idx * 28) % 150;
+      const id = `el_${Date.now().toString(36).slice(-5)}`;
+
+      if (kind === `sticky`) {
+        appState.canvasElements.push({
+          id: id,
+          pageId: `page_1`,
+          type: `sticky`,
+          x: offsetX,
+          y: offsetY,
+          width: 190,
+          height: 74,
+          content: { text: `Стикер: ключевой вывод лекции` },
+          style: { bgToken: `--tertiary-container`, borderToken: `--tertiary` }
+        });
+      } else if (kind === `text`) {
+        appState.canvasElements.push({
+          id: id,
+          pageId: `page_1`,
+          type: `text`,
+          x: 28,
+          y: offsetY,
+          width: 250,
+          height: 34,
+          content: { text: `Заметка над линейкой шаблона` },
+          style: { font: `Handwriting`, colorToken: `--on-surface`, size: 15 }
+        });
+      } else if (kind === `diagram`) {
+        appState.canvasElements.push({
+          id: id,
+          pageId: `page_1`,
+          type: `shape`,
+          x: offsetX,
+          y: offsetY,
+          width: 170,
+          height: 64,
+          content: { shape: `rect`, label: `AI Блок → Next.js API` },
+          style: { strokeToken: `--data-2`, strokeWidth: 2 }
+        });
+      }
+
+      redrawSandbox();
+      renderCanvasJson();
+      persistState();
+    }
+
+    function clearCanvasSandbox() {
+      appState.canvasElements = [];
+      redrawSandbox();
+      renderCanvasJson();
+      persistState();
+    }
+
+    function drawStrokePath(ctx, pts, color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.lineCap = `round`;
+      ctx.lineJoin = `round`;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) {
+        ctx.lineTo(pts[i].x, pts[i].y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function redrawSandbox() {
+      const canvas = document.getElementById(`sandbox-canvas`);
+      if (!canvas) return;
+      const ctx = canvas.getContext(`2d`);
+      if (!ctx) return;
+
+      const tplEl = document.getElementById(`canvas-template`);
+      const tpl = tplEl ? tplEl.value : `lined`;
+
+      const cBg = getCssToken(`--background`);
+      const cRule = getCssToken(`--outline-variant`);
+      const cOutline = getCssToken(`--outline`);
+      const cErr = getCssToken(`--error`);
+      const cText = getCssToken(`--on-surface`);
+      const cPrimary = getCssToken(`--primary`);
+      const cPrimaryBg = getCssToken(`--primary-container`);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = cBg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Template background
+      if (tpl === `lined`) {
+        ctx.strokeStyle = cRule;
+        ctx.lineWidth = 1;
+        for (let y = 32; y < canvas.height; y += 28) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(canvas.width, y);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = cErr;
+        ctx.beginPath();
+        ctx.moveTo(22, 0);
+        ctx.lineTo(22, canvas.height);
+        ctx.stroke();
+      } else if (tpl === `grid`) {
+        ctx.strokeStyle = cRule;
+        ctx.lineWidth = 1;
+        for (let x = 24; x < canvas.width; x += 24) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, canvas.height);
+          ctx.stroke();
+        }
+        for (let y = 24; y < canvas.height; y += 24) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(canvas.width, y);
+          ctx.stroke();
+        }
+      } else if (tpl === `dotted`) {
+        ctx.fillStyle = cOutline;
+        for (let x = 20; x < canvas.width; x += 22) {
+          for (let y = 20; y < canvas.height; y += 22) {
+            ctx.fillRect(x, y, 2, 2);
+          }
+        }
+      }
+
+      // Render stored vector page_elements
+      appState.canvasElements.forEach(el => {
+        ctx.save();
+        if (el.type === `sticky`) {
+          ctx.fillStyle = (el.style && el.style.bgToken) ? getCssToken(el.style.bgToken) : cPrimaryBg;
+          ctx.strokeStyle = (el.style && el.style.borderToken) ? getCssToken(el.style.borderToken) : cPrimary;
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(el.x, el.y, el.width, el.height);
+          ctx.strokeRect(el.x, el.y, el.width, el.height);
+          ctx.fillStyle = cText;
+          ctx.font = `12px IBM Plex Sans, sans-serif`;
+          wrapText(ctx, (el.content && el.content.text) || ``, el.x + 10, el.y + 20, el.width - 20, 16);
+        } else if (el.type === `text`) {
+          ctx.fillStyle = cText;
+          ctx.font = `italic 15px IBM Plex Sans, sans-serif`;
+          ctx.fillText((el.content && el.content.text) || ``, el.x, el.y + 18);
+        } else if (el.type === `shape`) {
+          ctx.strokeStyle = (el.style && el.style.strokeToken) ? getCssToken(el.style.strokeToken) : cPrimary;
+          ctx.lineWidth = 2;
+          if (el.content && el.content.shape === `circle`) {
+            ctx.beginPath();
+            ctx.ellipse(el.x + el.width / 2, el.y + el.height / 2, el.width / 2, el.height / 2, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            ctx.strokeRect(el.x, el.y, el.width, el.height);
+          }
+          if (el.content && el.content.label) {
+            ctx.fillStyle = cText;
+            ctx.font = `12px IBM Plex Mono, monospace`;
+            ctx.fillText(el.content.label, el.x + 10, el.y + el.height / 2 + 4);
+          }
+        } else if (el.type === `drawing` && el.content && Array.isArray(el.content.sample)) {
+          const pts = el.content.sample;
+          if (pts.length > 1) {
+            drawStrokePath(ctx, pts, cText);
+          }
+        }
+        ctx.restore();
+      });
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(` `);
+      let line = ``;
+      let currY = y;
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line + words[i] + ` `;
+        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+          ctx.fillText(line, x, currY);
+          line = words[i] + ` `;
+          currY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, currY);
+    }
+
+    function renderCanvasJson() {
+      const outEl = document.getElementById(`canvas-json-out`);
+      const countEl = document.getElementById(`canvas-el-count`);
+      if (countEl) countEl.textContent = `${appState.canvasElements.length} элементов`;
+      if (outEl) {
+        outEl.textContent = JSON.stringify(appState.canvasElements, null, 2);
+      }
+    }
+
+    // --- Browserbase Sim ---
+    function renderBrowserSim() {
+      const wrap = document.getElementById(`browser-sim-steps`);
+      const tcBtn = document.getElementById(`take-control-btn`);
+      if (tcBtn) {
+        tcBtn.textContent = browserTakeControl ? `Back to Me (вернуть ИИ)` : `Take Control`;
+      }
+      if (!wrap) return;
+      wrap.innerHTML = BROWSER_STEPS.map((st, i) => {
+        const active = i === browserSimStep;
+        return `
+          <div class="sim-step ${active ? `is-current` : ``}">
+            <div>
+              <strong>${escapeHtml(st.title)}</strong>
+              <div class="muted">${escapeHtml(st.detail)}</div>
+            </div>
+            <span class="tag ${active ? `tag-ok` : `tag-neutral`}">${active ? (browserTakeControl ? `Ручной контроль` : `Активно`) : (i < browserSimStep ? `Готово` : `Ожидание`)}</span>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function advanceBrowserSim() {
+      browserSimStep = (browserSimStep + 1) % BROWSER_STEPS.length;
+      renderBrowserSim();
+    }
+
+    function toggleTakeControl() {
+      browserTakeControl = !browserTakeControl;
+      renderBrowserSim();
+    }
+
+    // --- Jobs Configurator ---
+    function updateJobPreview() {
+      const topicEl = document.getElementById(`job-topic`);
+      const cronEl = document.getElementById(`job-cron`);
+      const envEl = document.getElementById(`job-env`);
+      const browserEl = document.getElementById(`job-browser`);
+      const codeEl = document.getElementById(`job-config-code`);
+      const targetDisp = document.getElementById(`job-target-display`);
+
+      const topic = topicEl ? topicEl.value : `AI тренды`;
+      const cron = cronEl ? cronEl.value : `0 8 * * 1-5`;
+      const isTunnel = envEl ? envEl.value === `tunnel` : true;
+      const useBrowser = browserEl ? browserEl.value === `true` : true;
+
+      const targetUrl = isTunnel
+        ? `https://tunnel-demo.example.com/api/jobs/run`
+        : `https://inkfolio-prod.example.com/api/jobs/run`;
+
+      if (targetDisp) targetDisp.textContent = targetUrl;
+
+      const text = isTunnel
+        ? `# 1. Запуск туннеля для локальной отладки\nnpx cloudflared tunnel --url http://localhost:3000\n\n# 2. Переменные в .env.local\nNEXT_PUBLIC_APP_URL=https://tunnel-demo.example.com\nJOB_TARGET_URL=${targetUrl}\n\n# 3. Запись в scheduled_tasks (Drizzle)\n{\n  "prompt": "${topic}",\n  "schedule": "${cron}",\n  "targetUrl": "${targetUrl}",\n  "enableBrowserbase": ${useBrowser},\n  "status": "active"\n}`
+        : `# 1. Продакшен-переменные в Vercel\nNEXT_PUBLIC_APP_URL=https://inkfolio-prod.example.com\nJOB_TARGET_URL=${targetUrl}\n\n# 2. Запись в scheduled_tasks (Drizzle)\n{\n  "prompt": "${topic}",\n  "schedule": "${cron}",\n  "targetUrl": "${targetUrl}",\n  "enableBrowserbase": ${useBrowser},\n  "status": "active"\n}`;
+
+      if (codeEl) codeEl.textContent = text;
+    }
+
+    // =========================================================================
+    // UTILITIES
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function copyStaticCode(elId, btn) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      copyToClipboard(el.textContent, btn, `Копировать`);
+    }
+
+    function copyToClipboard(text, btn, defaultLabel) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          if (btn) {
+            btn.textContent = `Скопировано`;
+            setTimeout(() => { btn.textContent = defaultLabel; }, 1800);
+          }
+        }).catch(() => {
+          if (btn) btn.textContent = `Готово к ручному копированию`;
+        });
+      }
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.selectedArchNode && ARCH_NODES[saved.selectedArchNode]) {
+              appState.selectedArchNode = saved.selectedArchNode;
+            }
+            if (saved.selectedArchFlow && ARCH_FLOWS[saved.selectedArchFlow]) {
+              appState.selectedArchFlow = saved.selectedArchFlow;
+            }
+            if (saved.stackView) {
+              appState.stackView = saved.stackView;
+            }
+            if (typeof saved.selectedPromptId === `number`) {
+              appState.selectedPromptId = saved.selectedPromptId;
+            }
+            if (Array.isArray(saved.completedPrompts)) {
+              appState.completedPrompts = saved.completedPrompts;
+            }
+            if (saved.selectedDbTable && DB_TABLES[saved.selectedDbTable]) {
+              appState.selectedDbTable = saved.selectedDbTable;
+            }
+            if (saved.activeLabTab) {
+              appState.activeLabTab = saved.activeLabTab;
+            }
+            if (Array.isArray(saved.canvasElements)) {
+              appState.canvasElements = saved.canvasElements;
+            }
+          }
+        }
+      } catch (e) {
+        // Fallback silently to default state
+      }
+
+      selectArchNode(appState.selectedArchNode);
+      const flowBtns = document.querySelectorAll(`#sec-arch .tab-btn`);
+      const flowKeys = [`overview`, `browser`, `voice`, `jobs`, `byob`];
+      const fIdx = flowKeys.indexOf(appState.selectedArchFlow);
+      setArchFlow(appState.selectedArchFlow, fIdx >= 0 ? flowBtns[fIdx] : flowBtns[0]);
+
+      renderStack();
+      setStackView(appState.stackView);
+
+      renderPromptsList();
+      selectDbTable(appState.selectedDbTable);
+
+      const labBtns = document.querySelectorAll(`#sec-labs .tab-btn`);
+      const labKeys = [`canvas`, `browserbase`, `jobs`, `voice`];
+      const lIdx = labKeys.indexOf(appState.activeLabTab);
+      setLabTab(appState.activeLabTab, lIdx >= 0 ? labBtns[lIdx] : labBtns[0]);
+
+      initCanvasSandbox();
+      renderBrowserSim();
+      updateJobPreview();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
