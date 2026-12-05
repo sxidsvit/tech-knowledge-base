@@ -4,4 +4,4 @@
 
 - 📄 [Подробня техническая документация (PDF)](./docs/AI_Agentic_Notebook.pdf)
 
-- 🌐 [AI Agentic Notebook — Интерактивный архитектурный гид и панель проекта](https://sxidsvit.github.io/tech-knowledge-base/ai-agentic-notebook/docs/AI_Agentic_Notebook.html)
+- 🌐 [Интерактивный архитектурный гид и панель проекта](https://sxidsvit.github.io/tech-knowledge-base/ai-agentic-notebook/docs/AI_Agentic_Notebook.html)
