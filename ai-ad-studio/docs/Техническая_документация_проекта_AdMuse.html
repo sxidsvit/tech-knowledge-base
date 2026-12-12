@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdMuse — Интерактивная техническая документация</title>
+  <!-- Подключение Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Подключение шрифтов Inter и JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Иконки Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cream: '#FAF8F5',
+            ink: '#1A1A1A',
+            accent: '#FACC15',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Кастомный скроллбар для бокового меню и блоков кода */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.7);
+    }
+    .nav-link.active {
+      background-color: rgba(250, 204, 21, 0.2);
+      color: #1A1A1A;
+      border-left: 3px solid #EAB308;
+      font-weight: 600;
+    }
+    .dark .nav-link.active {
+      background-color: rgba(250, 204, 21, 0.15);
+      color: #FACC15;
+      border-left: 3px solid #FACC15;
+    }
+  </style>
+</head>
+<body class="bg-cream text-ink dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-yellow-300 selection:text-ink transition-colors duration-200">
+
+  <!-- Мобильная шапка -->
+  <header class="lg:hidden sticky top-0 z-40 bg-cream/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-stone-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-yellow-400 flex items-center justify-center text-ink font-extrabold shadow-sm">
+        A
+      </div>
+      <span class="font-bold text-lg tracking-tight">AdMuse Docs</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="themeToggleMobile" class="p-2 rounded-xl bg-stone-200/70 dark:bg-slate-800 text-stone-700 dark:text-slate-200 hover:bg-stone-300 dark:hover:bg-slate-700 transition" aria-label="Переключить тему">
+        <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+        <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-yellow-400"></i>
+      </button>
+      <button id="mobileMenuBtn" class="p-2 rounded-xl bg-stone-200/70 dark:bg-slate-800 text-stone-700 dark:text-slate-200" aria-label="Меню">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Оверлей мобильного меню -->
+  <div id="mobileOverlay" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden backdrop-blur-xs"></div>
+
+  <div class="max-w-[1440px] mx-auto flex min-h-screen">
+    <!-- Боковая панель навигации (Sidebar) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 shrink-0 bg-[#F4F1EA] dark:bg-slate-900 border-r border-stone-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+      <!-- Логотип и переключатель темы -->
+      <div class="p-5 border-b border-stone-200 dark:border-slate-800 flex items-center justify-between">
+        <a href="#sec-1" class="flex items-center gap-3 group">
+          <div class="w-9 h-9 rounded-xl bg-yellow-400 flex items-center justify-center text-ink font-extrabold text-lg shadow-sm group-hover:scale-105 transition-transform">
+            A
+          </div>
+          <div>
+            <div class="font-bold text-base leading-tight">AdMuse</div>
+            <div class="text-xs text-stone-500 dark:text-slate-400">System Architecture</div>
+          </div>
+        </a>
+        <button id="themeToggleDesktop" class="hidden lg:flex p-2 rounded-xl bg-white dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-stone-700 dark:text-slate-200 hover:border-yellow-400 transition" title="Сменить тему">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-yellow-400"></i>
+        </button>
+        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-stone-500 hover:bg-stone-200 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Быстрый поиск по документу -->
+      <div class="p-4 border-b border-stone-200 dark:border-slate-800">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400"></i>
+          <input type="text" id="globalSearch" placeholder="Поиск по разделам..." class="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-800 border border-stone-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-400 transition" />
+        </div>
+      </div>
+
+      <!-- Оглавление -->
+      <nav id="tocNav" class="flex-1 overflow-y-auto p-3 space-y-1 text-sm">
+        <a href="#sec-1" class="nav-link block px-3 py-2 rounded-r-xl text-stone-700 dark:text-slate-300 hover:bg-stone-200/60 dark:hover:bg-slate-800/60 transition">
+          1. Назначение приложения
+        </a>
+        <a href="#sec-2" class="nav-link block px-3 py-2 rounded-r-xl text-stone-700 dark:text-slate-300 hover:bg-stone-200/60 dark:hover:bg-slate-800/60 transition">
+          2. Архитектура и структура
+        </a>
+        <a href="#sec-3" class="nav-link block px-3 py-2 rounded-r-xl text-stone-700 dark:text-slate-300 hover:bg-stone-200/60 dark:hover:bg-slate-800/60 transition">
+          3. Сервисы и библиотеки
+        </a>
+        <a href="#sec-4" class="nav-link block px-3 py-2 rounded-r-xl text-stone-700 dark:text-slate-300 hover:bg-stone-200/60 dark:hover:bg-slate-800/60 transition">
+          4. Сессии, контекст и транзакции
+        </a>
+        <div class="pl-4 space-y-1 border-l border-stone-200 dark:border-slate-800 ml-3">
+          <a href="#sec-4-1" class="nav-link block px-3 py-1.5 rounded-r-lg text-xs text-stone-600 dark:text-slate-400 hover:text-ink dark:hover:text-white transition">4.1. Сессия (Clerk + Cookies)</a>
+          <a href="#sec-4-2" class="nav-link block px-3 py-1.5 rounded-r-lg text-xs text-stone-600 dark:text-slate-400 hover:text-ink dark:hover:text-white transition">4.2. getSessionContext()</a>
+          <a href="#sec-4-3" class="nav-link block px-3 py-1.5 rounded-r-lg text-xs text-stone-600 dark:text-slate-400 hover:text-ink dark:hover:text-white transition">4.3. Объект транзакции tx</a>
+          <a href="#sec-4-4" class="nav-link block px-3 py-1.5 rounded-r-lg text-xs text-stone-600 dark:text-slate-400 hover:text-ink dark:hover:text-white transition">4.4. Примеры кода</a>
+        </div>
+        <a href="#sec-5" class="nav-link block px-3 py-2 rounded-r-xl text-stone-700 dark:text-slate-300 hover:bg-stone-200/60 dark:hover:bg-slate-800/60 transition">
+          5. Настройка и схема БД
+        </a>
+        <a href="#sec-6" class="nav-link block px-3 py-2 rounded-r-xl text-stone-700 dark:text-slate-300 hover:bg-stone-200/60 dark:hover:bg-slate-800/60 transition">
+          6. Решения в проектировании БД
+        </a>
+        <div class="pl-4 space-y-1 border-l border-stone-200 dark:border-slate-800 ml-3">
+          <a href="#sec-6-1" class="nav-link block px-3 py-1.5 rounded-r-lg text-xs text-stone-600 dark:text-slate-400 hover:text-ink dark:hover:text-white transition">6.1. Логика workspace_id</a>
+          <a href="#sec-6-2" class="nav-link block px-3 py-1.5 rounded-r-lg text-xs text-stone-600 dark:text-slate-400 hover:text-ink dark:hover:text-white transition">6.2. Дерево версий Asset</a>
+          <a href="#sec-6-3" class="nav-link block px-3 py-1.5 rounded-r-lg text-xs text-stone-600 dark:text-slate-400 hover:text-ink dark:hover:text-white transition">6.3. Конечный автомат (FSM)</a>
+          <a href="#sec-6-4" class="nav-link block px-3 py-1.5 rounded-r-lg text-xs text-stone-600 dark:text-slate-400 hover:text-ink dark:hover:text-white transition">6.4. Идемпотентность API</a>
+          <a href="#sec-6-5" class="nav-link block px-3 py-1.5 rounded-r-lg text-xs text-stone-600 dark:text-slate-400 hover:text-ink dark:hover:text-white transition">6.5. Ключи и составные индексы</a>
+        </div>
+        <a href="#sec-7" class="nav-link block px-3 py-2 rounded-r-xl text-stone-700 dark:text-slate-300 hover:bg-stone-200/60 dark:hover:bg-slate-800/60 transition">
+          7. Cloudinary: Signed Upload & URL
+        </a>
+        <a href="#sec-8" class="nav-link block px-3 py-2 rounded-r-xl text-stone-700 dark:text-slate-300 hover:bg-stone-200/60 dark:hover:bg-slate-800/60 transition">
+          8. Каталог промптов (Этапы 01–15)
+        </a>
+      </nav>
+
+      <!-- Подвал сайдбара -->
+      <div class="p-4 border-t border-stone-200 dark:border-slate-800 text-xs text-stone-500 dark:text-slate-400 flex items-center justify-between">
+        <span>Next.js 16 • Prisma 8</span>
+        <span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 font-medium">v1.0</span>
+      </div>
+    </aside>
+
+    <!-- Основной контент -->
+    <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-8 lg:py-12 max-w-5xl mx-auto">
+      
+      <!-- Hero Блок -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-stone-200 dark:border-slate-800 shadow-xs mb-10 relative overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-64 h-64 bg-yellow-300/20 dark:bg-yellow-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-100 dark:bg-yellow-950/60 text-yellow-800 dark:text-yellow-300 text-xs font-semibold mb-4">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          System Design & Agentic Engineering
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-4">
+          Техническая документация проекта <span class="underline decoration-yellow-400 decoration-4 underline-offset-4">AdMuse</span>
+        </h1>
+        <p class="text-base sm:text-lg text-stone-600 dark:text-slate-300 max-w-3xl leading-relaxed mb-6">
+          Полное руководство по архитектуре, проектированию базы данных PostgreSQL, механизмам безопасности, идемпотентности биллинга, защите медиафайлов в Cloudinary и оркестрации AI-агентов.
+        </p>
+        <div class="flex flex-wrap gap-2 text-xs font-medium">
+          <span class="px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700">Next.js 16 (App Router)</span>
+          <span class="px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700">PostgreSQL + Prisma ORM 8</span>
+          <span class="px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700">Clerk Auth & Billing</span>
+          <span class="px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700">Cloudinary AI & Signed URLs</span>
+        </div>
+      </div>
+
+      <!-- РАЗДЕЛ 1 -->
+      <section id="sec-1" class="doc-section scroll-mt-20 mb-14">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="w-8 h-8 rounded-xl bg-yellow-400 text-ink font-bold flex items-center justify-center text-sm">01</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Назначение приложения</h2>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-slate-800 space-y-5">
+          <p class="text-stone-700 dark:text-slate-300 leading-relaxed">
+            <strong>AdMuse</strong> — это AI-студия для создания профессиональных рекламных креативов из обычных фотографий товаров. Приложение превращает «сырой» снимок продукта (например, флакон духов, кроссовки или наушники) в готовый маркетинговый материал, адаптированный под разные площадки.
+          </p>
+          <h3 class="text-lg font-semibold pt-2">Ключевые возможности продукта:</h3>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-cream dark:bg-slate-800/60 border border-stone-200/80 dark:border-slate-700/80">
+              <div class="flex items-center gap-2 font-semibold mb-1.5 text-ink dark:text-white">
+                <i data-lucide="wand-2" class="w-4 h-4 text-yellow-500"></i>
+                Генерация рекламных концептов
+              </div>
+              <p class="text-sm text-stone-600 dark:text-slate-300">
+                Пользователь загружает фото товара, описывает желаемую сцену (или оставляет промпт пустым) и получает от 2 до 4 вариантов рекламы с сохранением геометрии и логотипа товара.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-cream dark:bg-slate-800/60 border border-stone-200/80 dark:border-slate-700/80">
+              <div class="flex items-center gap-2 font-semibold mb-1.5 text-ink dark:text-white">
+                <i data-lucide="git-branch" class="w-4 h-4 text-emerald-500"></i>
+                Итеративное редактирование
+              </div>
+              <p class="text-sm text-stone-600 dark:text-slate-300">
+                Изменение деталей в чате, замена фона (<code>Background</code>), удаление объектов (<code>Remove</code>) или расширение кадра (<code>Generative Fill</code>). Каждая правка создает новую версию без перезаписи оригинала.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-cream dark:bg-slate-800/60 border border-stone-200/80 dark:border-slate-700/80">
+              <div class="flex items-center gap-2 font-semibold mb-1.5 text-ink dark:text-white">
+                <i data-lucide="maximize-2" class="w-4 h-4 text-blue-500"></i>
+                Финализация и ресайз
+              </div>
+              <p class="text-sm text-stone-600 dark:text-slate-300">
+                Наложение рекламного заголовка (<code>Headline</code>) поверх изображения, умное кадрирование под форматы соцсетей (<code>1:1</code>, <code>4:5</code>, <code>16:9</code>) и скачивание в HD.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-cream dark:bg-slate-800/60 border border-stone-200/80 dark:border-slate-700/80">
+              <div class="flex items-center gap-2 font-semibold mb-1.5 text-ink dark:text-white">
+                <i data-lucide="users" class="w-4 h-4 text-purple-500"></i>
+                Команды и биллинг
+              </div>
+              <p class="text-sm text-stone-600 dark:text-slate-300">
+                Поддержка личных пространств (<code>Personal</code>) и команд (<code>Organizations</code>), тарифные планы (<code>Free</code>, <code>Pro</code>, <code>Team</code>) с защитой от двойных списаний.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- РАЗДЕЛ 2 -->
+      <section id="sec-2" class="doc-section scroll-mt-20 mb-14">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="w-8 h-8 rounded-xl bg-yellow-400 text-ink font-bold flex items-center justify-center text-sm">02</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Архитектура и структура проекта</h2>
+        </div>
+
+        <!-- Инфографика 1 -->
+        <figure class="mb-6 bg-white dark:bg-slate-900 rounded-2xl p-3 border border-stone-200 dark:border-slate-800 shadow-xs">
+          <div class="relative group cursor-zoom-in overflow-hidden rounded-xl" onclick="openLightbox('https://i.postimg.cc/brNTG5cm/Project-architecture-and-structure.jpg', 'Архитектура и структура проекта AdMuse')">
+            <img src="https://i.postimg.cc/brNTG5cm/Project-architecture-and-structure.jpg" alt="Архитектура и структура проекта AdMuse" class="w-full h-auto rounded-xl object-cover group-hover:scale-[1.01] transition-transform duration-300" onerror="this.src='https://placehold.co/1280x720/1e293b/facc15?text=Архитектура+и+структура+проекта+AdMuse'" />
+            <div class="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-3 py-1.5 rounded-lg backdrop-blur-xs flex items-center gap-1.5 opacity-90 group-hover:opacity-100">
+              <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i> Увеличить схему
+            </div>
+          </div>
+          <figcaption class="text-xs text-center text-stone-500 dark:text-slate-400 mt-2.5">
+            Рис. 1. Общая архитектура приложения AdMuse и взаимодействие слоев (нажмите на схему для увеличения)
+          </figcaption>
+        </figure>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-slate-800 space-y-6">
+          <p class="text-stone-700 dark:text-slate-300 leading-relaxed">
+            Приложение построено на базе <strong>Next.js 16 (App Router)</strong> с использованием подхода <strong>Agentic Engineering</strong> (управление разработкой через строго типизированные контракты, файл памяти <code>AGENTS.md</code> и пошаговые планы в папке <code>prompts/</code>).
+          </p>
+
+          <div>
+            <h3 class="text-lg font-semibold mb-3">Принцип разделения ответственности (Who Owns What):</h3>
+            <div class="grid sm:grid-cols-3 gap-3">
+              <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/40">
+                <div class="font-bold text-indigo-600 dark:text-indigo-400 mb-1">1. Clerk</div>
+                <p class="text-sm text-stone-600 dark:text-slate-300">Владеет идентификацией пользователей, сессиями, организациями (командами) и подписками (биллингом).</p>
+              </div>
+              <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/40">
+                <div class="font-bold text-sky-600 dark:text-sky-400 mb-1">2. Cloudinary</div>
+                <p class="text-sm text-stone-600 dark:text-slate-300">Отвечает за хранение приватных исходников, AI-генерацию, редактирование, ресайз и быструю доставку через CDN.</p>
+              </div>
+              <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/40">
+                <div class="font-bold text-emerald-600 dark:text-emerald-400 mb-1">3. PostgreSQL (Prisma 8)</div>
+                <p class="text-sm text-stone-600 dark:text-slate-300">Хранит чаты, сообщения, историю версий ассетов, состояния фоновых задач и учет потраченных кредитов.</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-semibold mb-3">Файловая структура приложения:</h3>
+            <div class="code-block relative rounded-2xl bg-slate-900 text-slate-100 p-4 sm:p-5 font-mono text-xs sm:text-sm overflow-x-auto border border-slate-800">
+              <button class="copy-btn absolute top-3 right-3 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1.5 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span>Копировать</span>
+              </button>
+<pre><code>admuse/
+├── app/                          # Маршрутизация Next.js App Router
+│   ├── (auth)/                   # Страницы входа (sign-in) и регистрации (sign-up)
+│   ├── chats/[chatId]/           # Динамический маршрут конкретного рекламного чата
+│   ├── pricing/                  # Публичная страница тарифов (Free, Pro, Team)
+│   ├── profile/                  # Профиль пользователя, статистика лимитов и удаление аккаунта
+│   ├── design-system/            # Dev-страница со всеми UI-токенами и компонентами
+│   ├── api/                      # Эндпоинты (например, для поллинга статусов генерации)
+│   ├── globals.css               # Единый источник истины для дизайн-токенов (цвета, шрифты, радиусы)
+│   └── page.tsx                  # Главный экран студии (пустое состояние / новый чат)
+├── components/                   # Переиспользуемые UI-компоненты дизайн-системы
+├── docs/
+│   └── data-model.md             # Архитектурная спецификация БД, связей и индексов
+├── lib/
+│   ├── data/                     # Слой доступа к данным (контракт между UI и БД)
+│   ├── cloudinary/               # Логика генерации подписей, загрузки и AI-трансформаций
+│   └── auth/                     # Хелперы проверки сессии (getSessionContext, requireUserId)
+├── prisma/
+│   ├── schema.prisma             # Контракт базы данных (модели, индексы, связи)
+│   ├── migrations/               # История SQL-миграций (включая начальную init)
+│   ├── db.ts                     # Синглтон-инстанс Prisma Client
+│   └── seed.ts                   # Скрипт наполнения БД демонстрационными чатами
+├── prompts/                      # Планы фич (01-design-system.md ... 14-profile.md) и template.md
+├── proxy.ts                      # Edge-перехватчик запросов (аналог middleware.ts в Next.js 16)
+├── AGENTS.md                     # Файл памяти и инвариантов системы для AI-агентов
+└── prisma.config.ts              # Конфигурация Prisma ORM 8</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- РАЗДЕЛ 3 -->
+      <section id="sec-3" class="doc-section scroll-mt-20 mb-14">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="w-8 h-8 rounded-xl bg-yellow-400 text-ink font-bold flex items-center justify-center text-sm">03</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Используемые сервисы и библиотеки</h2>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-stone-100 dark:bg-slate-800/80 border-b border-stone-200 dark:border-slate-700 text-stone-700 dark:text-slate-200">
+                  <th class="py-3.5 px-4 font-semibold">Категория</th>
+                  <th class="py-3.5 px-4 font-semibold">Технология / Сервис</th>
+                  <th class="py-3.5 px-4 font-semibold">Назначение в проекте</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-200 dark:divide-slate-800">
+                <tr class="hover:bg-stone-50 dark:hover:bg-slate-800/40">
+                  <td class="py-3.5 px-4 font-medium">Фреймворк</td>
+                  <td class="py-3.5 px-4 font-semibold text-ink dark:text-white">Next.js 16 <span class="text-xs font-normal text-stone-500">(App Router, Turbopack)</span></td>
+                  <td class="py-3.5 px-4 text-stone-600 dark:text-slate-300">Full-stack основа: рендеринг UI, Server Actions, функция <code>after()</code> для фоновых задач.</td>
+                </tr>
+                <tr class="hover:bg-stone-50 dark:hover:bg-slate-800/40">
+                  <td class="py-3.5 px-4 font-medium">Язык и стили</td>
+                  <td class="py-3.5 px-4 font-semibold text-ink dark:text-white">TypeScript, Tailwind CSS, Lucide React</td>
+                  <td class="py-3.5 px-4 text-stone-600 dark:text-slate-300">Строгая типизация, атомарная стилизация на основе CSS-токенов, векторные иконки.</td>
+                </tr>
+                <tr class="hover:bg-stone-50 dark:hover:bg-slate-800/40">
+                  <td class="py-3.5 px-4 font-medium">Аутентификация и Биллинг</td>
+                  <td class="py-3.5 px-4 font-semibold text-ink dark:text-white">Clerk <span class="text-xs font-normal text-stone-500">(<code>@clerk/nextjs</code>)</span></td>
+                  <td class="py-3.5 px-4 text-stone-600 dark:text-slate-300">Регистрация, OAuth (Google), управление командами (<code>Organizations</code>) и прием платежей через Stripe (<code>Clerk Billing</code>).</td>
+                </tr>
+                <tr class="hover:bg-stone-50 dark:hover:bg-slate-800/40">
+                  <td class="py-3.5 px-4 font-medium">Медиа и AI-генерация</td>
+                  <td class="py-3.5 px-4 font-semibold text-ink dark:text-white">Cloudinary <span class="text-xs font-normal text-stone-500">(<code>cloudinary</code>, <code>next-cloudinary</code>)</span></td>
+                  <td class="py-3.5 px-4 text-stone-600 dark:text-slate-300">Приватное хранилище, модели генерации (<code>GPT Image 2.5</code>), генеративное редактирование (<code>Background Replace</code>, <code>Object Remove</code>, <code>Generative Fill</code>), <code>AI Vision</code> для анализа фото.</td>
+                </tr>
+                <tr class="hover:bg-stone-50 dark:hover:bg-slate-800/40">
+                  <td class="py-3.5 px-4 font-medium">База данных и ORM</td>
+                  <td class="py-3.5 px-4 font-semibold text-ink dark:text-white">PostgreSQL & Prisma ORM 8</td>
+                  <td class="py-3.5 px-4 text-stone-600 dark:text-slate-300">Реляционное хранилище с жесткими ограничениями целостности, транзакциями и автогенерацией типов.</td>
+                </tr>
+                <tr class="hover:bg-stone-50 dark:hover:bg-slate-800/40">
+                  <td class="py-3.5 px-4 font-medium">AI-разработка</td>
+                  <td class="py-3.5 px-4 font-semibold text-ink dark:text-white">Claude Code, Skills, MCP</td>
+                  <td class="py-3.5 px-4 text-stone-600 dark:text-slate-300">Среда разработки с подключенными актуальными документациями и MCP-серверами для Clerk, Cloudinary и Prisma.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- РАЗДЕЛ 4 -->
+      <section id="sec-4" class="doc-section scroll-mt-20 mb-14">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="w-8 h-8 rounded-xl bg-yellow-400 text-ink font-bold flex items-center justify-center text-sm">04</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Механизм сессий, контекст и работа с транзакциями</h2>
+        </div>
+
+        <!-- Инфографика 2 -->
+        <figure class="mb-6 bg-white dark:bg-slate-900 rounded-2xl p-3 border border-stone-200 dark:border-slate-800 shadow-xs">
+          <div class="relative group cursor-zoom-in overflow-hidden rounded-xl" onclick="openLightbox('https://i.postimg.cc/Y0q34PKW/Session-mechanism.jpg', 'Механизм сессий, getSessionContext() и Multi-tenancy')">
+            <img src="https://i.postimg.cc/Y0q34PKW/Session-mechanism.jpg" alt="Механизм сессий и getSessionContext()" class="w-full h-auto rounded-xl object-cover group-hover:scale-[1.01] transition-transform duration-300" onerror="this.src='https://placehold.co/1280x720/1e293b/facc15?text=Механизм+сессий+и+getSessionContext'" />
+            <div class="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-3 py-1.5 rounded-lg backdrop-blur-xs flex items-center gap-1.5 opacity-90 group-hover:opacity-100">
+              <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i> Увеличить схему
+            </div>
+          </div>
+          <figcaption class="text-xs text-center text-stone-500 dark:text-slate-400 mt-2.5">
+            Рис. 2. Жизненный цикл сессии Clerk через HttpOnly куку <code>__session</code> и вычисление контекста рабочего пространства
+          </figcaption>
+        </figure>
+
+        <div class="space-y-6">
+          <!-- 4.1 -->
+          <div id="sec-4-1" class="scroll-mt-24 bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-slate-800">
+            <h3 class="text-xl font-bold mb-3">4.1. Как создается и передается сессия (Clerk + Cookies)</h3>
+            <p class="text-stone-700 dark:text-slate-300 mb-4">
+              В AdMuse собственная таблица сессий в PostgreSQL <strong>не создается</strong> — управление жизненным циклом сессии полностью делегировано сервису <strong>Clerk</strong>.
+            </p>
+            <ol class="list-decimal list-inside space-y-2.5 text-sm sm:text-base text-stone-700 dark:text-slate-300">
+              <li><strong>Создание сессии:</strong> Когда пользователь входит по email/паролю или через Google OAuth, Clerk проверяет учетные данные на своей стороне и выпускает короткоживущий криптографически подписанный токен сессии (JWT).</li>
+              <li><strong>Хранение в браузере (Cookies):</strong> Clerk SDK устанавливает в браузер пользователя защищенную <code>HttpOnly</code> куку <code>__session</code>. Использование <code>HttpOnly</code> защищает токен от кражи через XSS-атаки (JavaScript на странице не может прочитать эту куку).</li>
+              <li><strong>Передача при каждом запросе:</strong> При любом переходе по страницам, вызове Server Action или API-запросе (например, при поллинге статусов каждые 2 секунды) браузер автоматически прикрепляет куку <code>__session</code> к HTTP-заголовкам.</li>
+              <li><strong>Переключение контекста команды:</strong> Когда пользователь в меню выбирает команду (Clerk Organization), Clerk обновляет активный <code>org_id</code> внутри токена сессии. Никакие ID пользователя или команды никогда не передаются в теле запроса (<code>body</code>) или параметрах URL.</li>
+              <li><strong>Верификация на сервере:</strong> На уровне Edge (<code>proxy.ts</code>) и внутри серверных функций (<code>auth()</code> из <code>@clerk/nextjs/server</code>) сервер валидирует криптографическую подпись JWT-токена из куки с помощью публичного ключа Clerk локально в памяти за доли миллисекунды.</li>
+            </ol>
+          </div>
+
+          <!-- 4.2 -->
+          <div id="sec-4-2" class="scroll-mt-24 bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-xl font-bold">4.2. Как и где используется <code>getSessionContext()</code></h3>
+            <p class="text-stone-700 dark:text-slate-300 text-sm sm:text-base">
+              Функция <code>getSessionContext()</code> (и ее строгий вариант <code>requireUserId()</code>) — это единая точка входа для проверки прав доступа на сервере. Она используется <strong>в самом начале (первой строкой) каждого Server Action, API Route и Server Component</strong>, который читает или изменяет пользовательские данные.
+            </p>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400 mb-2">lib/auth/session.ts</div>
+                <div class="code-block relative rounded-2xl bg-slate-900 text-slate-100 p-4 font-mono text-xs overflow-x-auto">
+                  <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                    <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+                  </button>
+<pre><code>import { auth } from '@clerk/nextjs/server';
+
+export async function getSessionContext() {
+  // Извлекаем данные из куки __session
+  const { userId, orgId } = await auth();
+  
+  if (!userId) {
+    throw new Error('Unauthorized');
+  }
+
+  // Если выбрана команда -> orgId,
+  // иначе личный аккаунт -> userId
+  const workspaceId = orgId ?? userId;
+
+  return { 
+    userId,
+    workspaceId,
+    isTeam: Boolean(orgId)
+  };
+}</code></pre>
+                </div>
+              </div>
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400 mb-2">lib/data/chats.ts</div>
+                <div class="code-block relative rounded-2xl bg-slate-900 text-slate-100 p-4 font-mono text-xs overflow-x-auto">
+                  <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                    <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+                  </button>
+<pre><code>import { db } from '@/prisma/db';
+import { getSessionContext } from '@/lib/auth/session';
+
+export async function getChatById(chatId: string) {
+  // 1. Берем workspaceId только из сессии!
+  const { workspaceId } = await getSessionContext();
+
+  // 2. Фильтруем строго по workspaceId
+  return db.chat.findFirst({
+    where: {
+      id: chatId,
+      workspaceId, // Чужой чат вернет null (404)
+      deletedAt: null,
+    },
+    include: { messages: true, assets: true },
+  });
+}</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4.3 -->
+          <div id="sec-4-3" class="scroll-mt-24 bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-slate-800">
+            <h3 class="text-xl font-bold mb-3">4.3. Что содержится в объекте транзакции <code>tx</code> в Prisma</h3>
+            <p class="text-stone-700 dark:text-slate-300 text-sm sm:text-base mb-4">
+              При вызове <code>await db.$transaction(async (tx) =&gt; { ... })</code> Prisma передает в коллбэк объект <strong><code>tx</code> (Transactional Prisma Client)</strong>:
+            </p>
+            <ul class="space-y-2.5 text-sm sm:text-base text-stone-700 dark:text-slate-300">
+              <li class="flex items-start gap-2.5">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500 shrink-0 mt-0.5"></i>
+                <span><strong>Изолированное соединение:</strong> Prisma берет одно физическое соединение из пула PostgreSQL, отправляет SQL-команду <code>BEGIN</code> и привязывает его к объекту <code>tx</code>.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500 shrink-0 mt-0.5"></i>
+                <span><strong>Полный API моделей:</strong> По методам <code>tx</code> идентичен клиенту <code>db</code> (<code>tx.user</code>, <code>tx.chat</code>, <code>tx.message</code>, <code>tx.generation</code>, <code>tx.usage</code>), кроме методов управления транзакциями (<code>$transaction</code>, <code>$connect</code>).</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500 shrink-0 mt-0.5"></i>
+                <span><strong>Атомарность и откат:</strong> Если на любом шаге внутри коллбэка произойдет ошибка, PostgreSQL выполнит <code>ROLLBACK</code> и отменит все предыдущие шаги.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i>
+                <span><strong>Важное правило:</strong> Если внутри <code>$transaction</code> случайно обратиться к глобальному <code>db</code> вместо <code>tx</code>, запрос пойдет по другому соединению вне транзакции, что может вызвать Deadlock.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- 4.4 -->
+          <div id="sec-4-4" class="scroll-mt-24 bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-xl font-bold">4.4. Подключение БД, защита маршрутов и атомарная транзакция</h3>
+            
+            <!-- Табы для переключения примеров кода -->
+            <div class="flex flex-wrap gap-2 border-b border-stone-200 dark:border-slate-800 pb-3" role="tablist">
+              <button class="code-tab active px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-yellow-400 text-ink transition" data-target="tab-tx">app/actions/generate.ts (Транзакция)</button>
+              <button class="code-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-slate-800 text-stone-600 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-slate-700 transition" data-target="tab-db">prisma/db.ts (Синглтон)</button>
+              <button class="code-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-slate-800 text-stone-600 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-slate-700 transition" data-target="tab-proxy">proxy.ts (Edge Guard)</button>
+            </div>
+
+            <div id="tab-tx" class="code-tab-panel code-block relative rounded-2xl bg-slate-900 text-slate-100 p-4 sm:p-5 font-mono text-xs overflow-x-auto">
+              <button class="copy-btn absolute top-3 right-3 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1.5 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span>Копировать</span>
+              </button>
+<pre><code>'use server';
+
+import { after } from 'next/server';
+import { db } from '@/prisma/db';
+import { getSessionContext } from '@/lib/auth/session';
+import { runCloudinaryGenerationJob } from '@/lib/cloudinary/jobs';
+
+export async function createAdGeneration(params: {
+  chatId: string;
+  prompt: string;
+  requestId: string; // Уникальный UUID, генерируемый клиентом при клике
+  variationsCount: number;
+}) {
+  const { userId, workspaceId } = await getSessionContext();
+
+  // 1. КОРОТКАЯ ТРАНЗАКЦИЯ (длится миллисекунды, без сетевых запросов!)
+  const result = await db.$transaction(async (tx) => {
+    // Проверка идемпотентности через объект tx
+    const existingJobs = await tx.generation.findMany({
+      where: { requestId: { startsWith: params.requestId } },
+    });
+    if (existingJobs.length > 0) {
+      return { jobs: existingJobs, alreadyExisted: true };
+    }
+
+    // Атомарное списание кредитов с проверкой лимита в одном SQL-запросе
+    const updatedUsage = await tx.usage.updateMany({
+      where: {
+        workspaceId,
+        generationsUsed: { lte: 200 - params.variationsCount },
+      },
+      data: {
+        generationsUsed: { increment: params.variationsCount },
+      },
+    });
+
+    if (updatedUsage.count === 0) {
+      throw new Error('Лимит генераций исчерпан');
+    }
+
+    // Создаем сообщение пользователя
+    const message = await tx.message.create({
+      data: {
+        chatId: params.chatId,
+        workspaceId,
+        userId,
+        promptText: params.prompt,
+      },
+    });
+
+    // Создаем задачи со статусом 'queued'
+    const jobs = await Promise.all(
+      Array.from({ length: params.variationsCount }).map((_, slotIndex) =>
+        tx.generation.create({
+          data: {
+            chatId: params.chatId,
+            messageId: message.id,
+            slot: slotIndex,
+            status: 'queued',
+            requestId: `${params.requestId}_${slotIndex}`,
+          },
+        })
+      )
+    );
+
+    return { jobs, alreadyExisted: false };
+  });
+
+  // 2. ФОНОВАЯ РАБОТА ПОСЛЕ ОТПРАВКИ ОТВЕТА КЛИЕНТУ
+  if (!result.alreadyExisted) {
+    after(async () => {
+      await Promise.all(
+        result.jobs.map((job) => runCloudinaryGenerationJob(job.id))
+      );
+    });
+  }
+
+  return result.jobs;
+}</code></pre>
+            </div>
+
+            <div id="tab-db" class="code-tab-panel hidden code-block relative rounded-2xl bg-slate-900 text-slate-100 p-4 sm:p-5 font-mono text-xs overflow-x-auto">
+              <button class="copy-btn absolute top-3 right-3 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1.5 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span>Копировать</span>
+              </button>
+<pre><code>import { PrismaClient } from '@prisma/client';
+
+const globalForPrisma = globalThis as unknown as {
+  prisma: PrismaClient | undefined;
+};
+
+export const db =
+  globalForPrisma.prisma ??
+  new PrismaClient({
+    log: process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error'],
+  });
+
+if (process.env.NODE_ENV !== 'production') {
+  globalForPrisma.prisma = db;
+}</code></pre>
+            </div>
+
+            <div id="tab-proxy" class="code-tab-panel hidden code-block relative rounded-2xl bg-slate-900 text-slate-100 p-4 sm:p-5 font-mono text-xs overflow-x-auto">
+              <button class="copy-btn absolute top-3 right-3 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1.5 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span>Копировать</span>
+              </button>
+<pre><code>import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
+
+const isPublicRoute = createRouteMatcher([
+  '/pricing(.*)',
+  '/sign-in(.*)',
+  '/sign-up(.*)',
+]);
+
+export default clerkMiddleware(async (auth, req) => {
+  if (!isPublicRoute(req)) {
+    await auth.protect();
+  }
+});
+
+export const config = {
+  matcher: ['/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)'],
+};</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- РАЗДЕЛ 5 -->
+      <section id="sec-5" class="doc-section scroll-mt-20 mb-14">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="w-8 h-8 rounded-xl bg-yellow-400 text-ink font-bold flex items-center justify-center text-sm">05</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Настройка и структура базы данных</h2>
+        </div>
+
+        <!-- Инфографика 3 -->
+        <figure class="mb-6 bg-white dark:bg-slate-900 rounded-2xl p-3 border border-stone-200 dark:border-slate-800 shadow-xs">
+          <div class="relative group cursor-zoom-in overflow-hidden rounded-xl" onclick="openLightbox('https://i.postimg.cc/BbQg8z9C/database-schema.jpg', 'Схема базы данных AdMuse: PostgreSQL & Prisma ORM')">
+            <img src="https://i.postimg.cc/BbQg8z9C/database-schema.jpg" alt="Схема базы данных PostgreSQL и Prisma ORM" class="w-full h-auto rounded-xl object-cover group-hover:scale-[1.01] transition-transform duration-300" onerror="this.src='https://placehold.co/1280x720/1e293b/facc15?text=Схема+базы+данных+AdMuse'" />
+            <div class="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-3 py-1.5 rounded-lg backdrop-blur-xs flex items-center gap-1.5 opacity-90 group-hover:opacity-100">
+              <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i> Увеличить схему
+            </div>
+          </div>
+          <figcaption class="text-xs text-center text-stone-500 dark:text-slate-400 mt-2.5">
+            Рис. 3. Реляционная схема PostgreSQL: 6 ключевых таблиц, составные ключи и каскадное удаление
+          </figcaption>
+        </figure>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-slate-800 space-y-6">
+          <div>
+            <h3 class="text-lg font-semibold mb-2">Как настраивается БД:</h3>
+            <ol class="list-decimal list-inside space-y-1.5 text-sm sm:text-base text-stone-700 dark:text-slate-300">
+              <li>Создается облачный инстанс PostgreSQL через <code>npx create-db@latest</code>, строка подключения записывается в <code>.env</code> как <code>DATABASE_URL</code>.</li>
+              <li>В файле <code>prisma/schema.prisma</code> описываются модели, связи, каскадные удаления и составные ключи.</li>
+              <li>Запускается первая миграция <code>npx prisma migrate dev --name init</code>, генерирующая чистый SQL-код.</li>
+              <li>Запускается <code>npx prisma db seed</code> для наполнения БД стартовыми демонстрационными данными.</li>
+            </ol>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-semibold mb-3">6 ключевых таблиц системы:</h3>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div class="p-4 rounded-2xl bg-cream dark:bg-slate-800/50 border border-stone-200 dark:border-slate-700">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-mono font-bold text-base text-indigo-600 dark:text-indigo-400">User</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-md bg-stone-200 dark:bg-slate-700 font-mono">PK: clerk_id</span>
+                </div>
+                <p class="text-xs text-stone-600 dark:text-slate-300 mb-2">Синхронизация аккаунта Clerk для привязки авторства сообщений и владения личными данными.</p>
+                <div class="text-[11px] font-mono text-stone-500 dark:text-slate-400">clerk_id (String)</div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-cream dark:bg-slate-800/50 border border-stone-200 dark:border-slate-700">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-mono font-bold text-base text-purple-600 dark:text-purple-400">Chat</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-md bg-stone-200 dark:bg-slate-700 font-mono">PK: id (UUID)</span>
+                </div>
+                <p class="text-xs text-stone-600 dark:text-slate-300 mb-2">Контейнер рекламной кампании. Поддерживает мягкое удаление через <code>deleted_at</code>.</p>
+                <div class="text-[11px] font-mono text-stone-500 dark:text-slate-400">workspace_id, user_id, title, deleted_at</div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-cream dark:bg-slate-800/50 border border-stone-200 dark:border-slate-700">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-mono font-bold text-base text-amber-600 dark:text-amber-400">Message</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-md bg-stone-200 dark:bg-slate-700 font-mono">PK: id (UUID)</span>
+                </div>
+                <p class="text-xs text-stone-600 dark:text-slate-300 mb-2">История запросов в чате с фиксацией конкретного автора (<code>user_id</code>) и рабочего пространства.</p>
+                <div class="text-[11px] font-mono text-stone-500 dark:text-slate-400">chat_id, workspace_id, user_id, prompt_text</div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-cream dark:bg-slate-800/50 border border-stone-200 dark:border-slate-700">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-mono font-bold text-base text-sky-600 dark:text-sky-400">Asset</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-md bg-stone-200 dark:bg-slate-700 font-mono">PK: id (UUID)</span>
+                </div>
+                <p class="text-xs text-stone-600 dark:text-slate-300 mb-2">Ссылки на изображения в Cloudinary, метаданные AI Vision и дерево версий через <code>parent_asset_id</code>.</p>
+                <div class="text-[11px] font-mono text-stone-500 dark:text-slate-400">parent_asset_id, kind, version, headline</div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-cream dark:bg-slate-800/50 border border-stone-200 dark:border-slate-700">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-mono font-bold text-base text-rose-600 dark:text-rose-400">Generation</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-md bg-stone-200 dark:bg-slate-700 font-mono">Unique: request_id</span>
+                </div>
+                <p class="text-xs text-stone-600 dark:text-slate-300 mb-2">Конечный автомат фоновых задач генерации и защита от двойного списания кредитов.</p>
+                <div class="text-[11px] font-mono text-stone-500 dark:text-slate-400">slot, status, request_id, cloudinary_task_id</div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-cream dark:bg-slate-800/50 border border-stone-200 dark:border-slate-700">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-mono font-bold text-base text-emerald-600 dark:text-emerald-400">Usage</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-md bg-stone-200 dark:bg-slate-700 font-mono">PK: workspace + period</span>
+                </div>
+                <p class="text-xs text-stone-600 dark:text-slate-300 mb-2">Бухгалтерская книга учета потраченных кредитов в рамках расчетного периода подписки.</p>
+                <div class="text-[11px] font-mono text-stone-500 dark:text-slate-400">workspace_id, period_start, generations_used</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- РАЗДЕЛ 6 -->
+      <section id="sec-6" class="doc-section scroll-mt-20 mb-14">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="w-8 h-8 rounded-xl bg-yellow-400 text-ink font-bold flex items-center justify-center text-sm">06</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Глубокий разбор архитектурных решений в БД</h2>
+        </div>
+
+        <div class="space-y-8">
+          <!-- 6.1 -->
+          <div id="sec-6-1" class="scroll-mt-24 bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-slate-800">
+            <h3 class="text-xl font-bold mb-3">6.1. Как <code>workspace_id</code> определяет владельца (личный чат или командный)?</h3>
+            <p class="text-stone-700 dark:text-slate-300 text-sm sm:text-base mb-4">
+              В системе Clerk идентификаторы пользователей и организаций имеют <strong>разные уникальные префиксы</strong>:
+            </p>
+            <div class="grid sm:grid-cols-2 gap-4 mb-4">
+              <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900">
+                <div class="font-mono font-bold text-indigo-700 dark:text-indigo-400 text-sm mb-1">workspace_id = "user_2x9K8P7mN..."</div>
+                <p class="text-xs sm:text-sm text-stone-700 dark:text-slate-300">Личный чат пользователя (<code>Personal</code>). Доступен только самому владельцу аккаунта.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900">
+                <div class="font-mono font-bold text-emerald-700 dark:text-emerald-400 text-sm mb-1">workspace_id = "org_2y4L1Q9zR..."</div>
+                <p class="text-xs sm:text-sm text-stone-700 dark:text-slate-300">Командный чат (<code>Organization</code>). Виден всем участникам команды, при этом <code>user_id</code> фиксирует конкретного автора сообщения.</p>
+              </div>
+            </div>
+            <p class="text-sm text-stone-600 dark:text-slate-400">
+              Таким образом, по самому значению <code>workspace_id</code> и по совпадению с текущим <code>workspaceId</code> из сессии система однозначно определяет владельца без дублирования таблиц.
+            </p>
+          </div>
+
+          <!-- 6.2 -->
+          <div id="sec-6-2" class="scroll-mt-24 bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-slate-800 space-y-5">
+            <h3 class="text-xl font-bold">6.2. Как поле <code>parent_asset_id</code> строит дерево версий в таблице <code>Asset</code>?</h3>
+            
+            <!-- Инфографика 4 -->
+            <figure class="bg-cream dark:bg-slate-950 rounded-2xl p-2.5 border border-stone-200 dark:border-slate-800">
+              <div class="relative group cursor-zoom-in overflow-hidden rounded-xl" onclick="openLightbox('https://i.postimg.cc/3RZ1xT6G/Creative-Version-Tree.jpg', 'Дерево версий креативов: parent_asset_id и Generative Edits')">
+                <img src="https://i.postimg.cc/3RZ1xT6G/Creative-Version-Tree.jpg" alt="Дерево версий креативов в AdMuse" class="w-full h-auto rounded-xl object-cover group-hover:scale-[1.01] transition-transform duration-300" onerror="this.src='https://placehold.co/1280x720/1e293b/facc15?text=Дерево+версий+креативов'" />
+                <div class="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-3 py-1.5 rounded-lg backdrop-blur-xs flex items-center gap-1.5 opacity-90 group-hover:opacity-100">
+                  <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i> Увеличить схему
+                </div>
+              </div>
+              <figcaption class="text-xs text-center text-stone-500 dark:text-slate-400 mt-2">
+                Рис. 4. Самоссылка <code>parent_asset_id</code> позволяет ветвить версии как в Git без перезаписи исходных пикселей
+              </figcaption>
+            </figure>
+
+            <p class="text-stone-700 dark:text-slate-300 text-sm sm:text-base">
+              В таблице <code>Asset</code> реализована <strong>самоссылка (Self-Relation)</strong>: колонка <code>parent_asset_id</code> является внешним ключом, который ссылается на колонку <code>id</code> <strong>этой же таблицы <code>Asset</code></strong>.
+            </p>
+            <ol class="list-decimal list-inside space-y-2 text-sm sm:text-base text-stone-700 dark:text-slate-300">
+              <li><strong>Загрузка исходника:</strong> Создается запись <code>Asset #1</code> (<code>kind: 'upload'</code>, <code>parent_asset_id: null</code>, <code>version: 0</code>).</li>
+              <li><strong>Первая генерация (<code>v1</code>):</strong> Создаются <code>Asset #2</code> и <code>Asset #3</code> (<code>kind: 'generated'</code>, <code>parent_asset_id: Asset #1</code>, <code>version: 1</code>).</li>
+              <li><strong>Редактирование (<code>v2</code>):</strong> Пользователь делает этикетку золотой на <code>Asset #2</code>. Создается <code>Asset #4</code> (<code>kind: 'edited'</code>, <code>parent_asset_id: Asset #2</code>, <code>version: 2</code>).</li>
+              <li><strong>Откат назад и ветвление (<code>v3</code>):</strong> Пользователь возвращается к <code>Asset #2</code> и меняет фон на мраморный стол. Создается <code>Asset #5</code> (<code>parent_asset_id: Asset #2</code>, <code>version: 3</code>). От <code>Asset #2</code> теперь отходят две независимые ветки.</li>
+            </ol>
+          </div>
+
+          <!-- 6.3 -->
+          <div id="sec-6-3" class="scroll-mt-24 bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-slate-800 space-y-5">
+            <h3 class="text-xl font-bold">6.3. Конечный автомат (State Machine) в таблице <code>Generation</code></h3>
+
+            <!-- Инфографика 5 -->
+            <figure class="bg-cream dark:bg-slate-950 rounded-2xl p-2.5 border border-stone-200 dark:border-slate-800">
+              <div class="relative group cursor-zoom-in overflow-hidden rounded-xl" onclick="openLightbox('https://i.postimg.cc/zBk7GrMn/Transaction-Generation-and-Separation-Terminal.jpg', 'Конечный автомат генераций и разделение транзакций')">
+                <img src="https://i.postimg.cc/zBk7GrMn/Transaction-Generation-and-Separation-Terminal.jpg" alt="Конечный автомат генераций" class="w-full h-auto rounded-xl object-cover group-hover:scale-[1.01] transition-transform duration-300" onerror="this.src='https://placehold.co/1280x720/1e293b/facc15?text=Конечный+автомат+генераций'" />
+                <div class="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-3 py-1.5 rounded-lg backdrop-blur-xs flex items-center gap-1.5 opacity-90 group-hover:opacity-100">
+                  <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i> Увеличить схему
+                </div>
+              </div>
+              <figcaption class="text-xs text-center text-stone-500 dark:text-slate-400 mt-2">
+                Рис. 5. Однонаправленные переходы состояний (<code>queued → running → succeeded | failed</code>) и разделение транзакций БД и AI API
+              </figcaption>
+            </figure>
+
+            <p class="text-stone-700 dark:text-slate-300 text-sm sm:text-base">
+              <strong>Почему это называется конечным автоматом?</strong> В информатике конечный автомат (Finite State Machine) — это модель с конечным списком состояний, где переходы строго регламентированы и направлены только вперед: <code>queued</code> &rarr; <code>running</code> &rarr; <code>succeeded</code> <strong>ИЛИ</strong> <code>failed</code>.
+            </p>
+
+            <div class="code-block relative rounded-2xl bg-slate-900 text-slate-100 p-4 font-mono text-xs overflow-x-auto">
+              <button class="copy-btn absolute top-3 right-3 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1.5 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span>Копировать</span>
+              </button>
+<pre><code>// Воркер пытается атомарно «захватить» задачу из 'queued' в 'running'
+const claimed = await db.generation.updateMany({
+  where: {
+    id: jobId,
+    status: 'queued', // КРИТИЧНО: переход разрешен ТОЛЬКО из состояния 'queued'
+  },
+  data: {
+    status: 'running',
+  },
+});
+
+// Если count === 0, другой процесс уже захватил задачу — выходим без повторного вызова AI!
+if (claimed.count === 0) {
+  return;
+}</code></pre>
+            </div>
+          </div>
+
+          <!-- 6.4 -->
+          <div id="sec-6-4" class="scroll-mt-24 bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-slate-800 space-y-5">
+            <h3 class="text-xl font-bold">6.4. Идемпотентность API и защита от повторных списаний</h3>
+
+            <!-- Инфографика 6 (Новая!) -->
+            <figure class="bg-cream dark:bg-slate-950 rounded-2xl p-2.5 border border-stone-200 dark:border-slate-800">
+              <div class="relative group cursor-zoom-in overflow-hidden rounded-xl" onclick="openLightbox('https://i.postimg.cc/8CmMhbbn/Idempotentnost\'-API-i-zasita-spisanij.png', 'Идемпотентность API и защита от повторных списаний')">
+                <img src="https://i.postimg.cc/8CmMhbbn/Idempotentnost'-API-i-zasita-spisanij.png" alt="Идемпотентность API и защита от повторных списаний" class="w-full h-auto rounded-xl object-cover group-hover:scale-[1.01] transition-transform duration-300" onerror="this.src='https://placehold.co/1280x720/1e293b/facc15?text=Идемпотентность+API+и+защита+от+списаний'" />
+                <div class="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-3 py-1.5 rounded-lg backdrop-blur-xs flex items-center gap-1.5 opacity-90 group-hover:opacity-100">
+                  <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i> Увеличить схему
+                </div>
+              </div>
+              <figcaption class="text-xs text-center text-stone-500 dark:text-slate-400 mt-2">
+                Рис. 6. Механика идемпотентности по ключу <code>request_id</code>, блокировка двойных кликов и авто-возврат кредитов при сбое AI
+              </figcaption>
+            </figure>
+
+            <p class="text-stone-700 dark:text-slate-300 text-sm sm:text-base">
+              Простая блокировка кнопки на фронтенде (<code>disabled={isLoading}</code>) защищает только одну вкладку в одном браузере. Если пользователь дважды кликнет по кнопке или отправит запрос параллельно из двух вкладок, без серверной защиты система дважды вызовет платный AI API и дважды спишет кредиты.
+            </p>
+            <ul class="space-y-2.5 text-sm sm:text-base text-stone-700 dark:text-slate-300">
+              <li><strong>1. Клиентский ключ идемпотентности (<code>request_id</code>):</strong> Браузер генерирует уникальный UUID при клике и передает его на сервер.</li>
+              <li><strong>2. Уникальное ограничение в PostgreSQL:</strong> В таблице <code>Generation</code> поле <code>request_id</code> имеет жесткий индекс <code>UNIQUE</code> (<code>{requestId}_0</code>, <code>{requestId}_1</code>).</li>
+              <li><strong>3. Атомарная проверка и списание:</strong> Первичный запрос создает задачи и списывает кредиты в короткой транзакции. Повторный запрос с тем же <code>request_id</code> находит существующую запись, <strong>не запускает</strong> AI API и списывает <strong>0 кредитов</strong>.</li>
+              <li><strong>4. Автоматический возврат при сбое:</strong> При ошибке генерации со стороны Cloudinary задача переходит в <code>failed</code>, а списанный кредит автоматически возвращается на баланс <code>Usage</code>.</li>
+            </ul>
+          </div>
+
+          <!-- 6.5 -->
+          <div id="sec-6-5" class="scroll-mt-24 bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-xl font-bold">6.5. Foreign Keys, составные ключи и составные индексы</h3>
+            <ul class="space-y-3 text-sm sm:text-base text-stone-700 dark:text-slate-300">
+              <li><strong>Внешние ключи и <code>ON DELETE CASCADE</code>:</strong> Гарантируют ссылочную целостность и автоматически удаляют все личные чаты, сообщения и ассеты при удалении личного аккаунта пользователя, оставляя командные чаты нетронутыми.</li>
+              <li><strong>Составные внешние ключи (<code>Composite Foreign Keys</code>):</strong> В таблице <code>Message</code> ключ <code>(chat_id, workspace_id)</code> ссылается на <code>(id, workspace_id)</code> в <code>Chat</code> — PostgreSQL на уровне ядра отклонит вставку сообщения, если <code>workspace_id</code> не совпадает с владельцем чата.</li>
+              <li><strong>Составной частичный индекс для мгновенного поиска чатов:</strong></li>
+            </ul>
+            <div class="code-block relative rounded-2xl bg-slate-900 text-slate-100 p-4 font-mono text-xs overflow-x-auto">
+              <button class="copy-btn absolute top-3 right-3 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1.5 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span>Копировать</span>
+              </button>
+<pre><code>// В prisma/schema.prisma задан частичный B-Tree индекс:
+// @@index([workspaceId, updatedAt(sort: Desc)], where: { deletedAt: null })
+
+// Запрос на получение 50 последних чатов в сайдбаре выполняется за ~1-2 мс (Index Only Scan),
+// даже если в таблице накопилось 24+ миллиона записей:
+const recentChats = await db.chat.findMany({
+  where: { workspaceId: 'org_2y4L1Q9zR', deletedAt: null },
+  orderBy: { updatedAt: 'desc' },
+  take: 50,
+});</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- РАЗДЕЛ 7 -->
+      <section id="sec-7" class="doc-section scroll-mt-20 mb-14">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="w-8 h-8 rounded-xl bg-yellow-400 text-ink font-bold flex items-center justify-center text-sm">07</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Работа с медиафайлами: Signed Upload и Signed URL</h2>
+        </div>
+
+        <!-- Инфографика 7 -->
+        <figure class="mb-6 bg-white dark:bg-slate-900 rounded-2xl p-3 border border-stone-200 dark:border-slate-800 shadow-xs">
+          <div class="relative group cursor-zoom-in overflow-hidden rounded-xl" onclick="openLightbox('https://i.postimg.cc/ZnKc9Qt8/Secure-loading-and-signing-URL-generation.jpg', 'Безопасный Upload и генерация Signed URL в Cloudinary')">
+            <img src="https://i.postimg.cc/ZnKc9Qt8/Secure-loading-and-signing-URL-generation.jpg" alt="Безопасный Upload и генерация Signed URL в Cloudinary" class="w-full h-auto rounded-xl object-cover group-hover:scale-[1.01] transition-transform duration-300" onerror="this.src='https://placehold.co/1280x720/1e293b/facc15?text=Безопасный+Upload+и+Signed+URL'" />
+            <div class="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-3 py-1.5 rounded-lg backdrop-blur-xs flex items-center gap-1.5 opacity-90 group-hover:opacity-100">
+              <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i> Увеличить схему
+            </div>
+          </div>
+          <figcaption class="text-xs text-center text-stone-500 dark:text-slate-400 mt-2.5">
+            Рис. 7. Прямая загрузка в изолированную папку <code>uploads/{workspaceId}</code> и генерация подписанных ссылок (<code>s--...--</code>)
+          </figcaption>
+        </figure>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-slate-800 space-y-6">
+          <div class="p-4 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-900 text-sm text-sky-900 dark:text-sky-200">
+            <strong>Примечание по стеку:</strong> В проекте AdMuse для работы с изображениями и AI-генерации используется сервис <strong>Cloudinary</strong> (а не Cloudflare). Защита медиафайлов реализована через <strong>Signed Uploads</strong> и <strong>Signed Delivery URLs</strong> (<code>type: 'authenticated'</code> + <code>Strict Transformations</code>).
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-cream dark:bg-slate-800/50 border border-stone-200 dark:border-slate-700">
+              <div class="font-bold text-sm mb-1">1. Strict Transformations</div>
+              <p class="text-xs text-stone-600 dark:text-slate-300">Cloudinary отклоняет любые URL с измененными параметрами эффектов без криптографической подписи <code>API_SECRET</code>.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-cream dark:bg-slate-800/50 border border-stone-200 dark:border-slate-700">
+              <div class="font-bold text-sm mb-1">2. type: 'authenticated'</div>
+              <p class="text-xs text-stone-600 dark:text-slate-300">Закрывает прямой публичный доступ к исходникам. Браузер получает временную подписанную ссылку только после проверки <code>workspaceId</code>.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-cream dark:bg-slate-800/50 border border-stone-200 dark:border-slate-700">
+              <div class="font-bold text-sm mb-1">3. Signed Direct Upload</div>
+              <p class="text-xs text-stone-600 dark:text-slate-300">Загрузка тяжелых фото (до 10 МБ) напрямую из браузера в изолированную папку <code>uploads/{workspaceId}/{uuid}</code>.</p>
+            </div>
+          </div>
+
+          <!-- Табы кода Cloudinary -->
+          <div>
+            <div class="flex flex-wrap gap-2 border-b border-stone-200 dark:border-slate-800 pb-3 mb-4" role="tablist">
+              <button class="cld-tab active px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-yellow-400 text-ink transition" data-target="cld-1">1. Подпись Upload (app/actions/upload.ts)</button>
+              <button class="cld-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-slate-800 text-stone-600 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-slate-700 transition" data-target="cld-2">2. Верификация (lib/cloudinary/verify.ts)</button>
+              <button class="cld-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-slate-800 text-stone-600 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-slate-700 transition" data-target="cld-3">3. Signed URL & Ресайз (lib/cloudinary/urls.ts)</button>
+            </div>
+
+            <div id="cld-1" class="cld-tab-panel code-block relative rounded-2xl bg-slate-900 text-slate-100 p-4 sm:p-5 font-mono text-xs overflow-x-auto">
+              <button class="copy-btn absolute top-3 right-3 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1.5 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span>Копировать</span>
+              </button>
+<pre><code>'use server';
+
+import { v2 as cloudinary } from 'cloudinary';
+import { getSessionContext } from '@/lib/auth/session';
+import crypto from 'crypto';
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
+export async function getSignedUploadParams() {
+  const { workspaceId } = await getSessionContext();
+  
+  const timestamp = Math.round(new Date().getTime() / 1000);
+  // Изолируем файл в папке текущего workspace
+  const publicId = `uploads/${workspaceId}/${crypto.randomUUID()}`;
+
+  const paramsToSign = {
+    timestamp,
+    public_id: publicId,
+    type: 'authenticated', // Делаем файл строго приватным
+    overwrite: false,
+  };
+
+  // Генерируем криптографическую подпись на основе API_SECRET
+  const signature = cloudinary.utils.api_sign_request(
+    paramsToSign,
+    process.env.CLOUDINARY_API_SECRET!
+  );
+
+  return {
+    signature,
+    timestamp,
+    publicId,
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME!,
+    apiKey: process.env.CLOUDINARY_API_KEY!,
+  };
+}</code></pre>
+            </div>
+
+            <div id="cld-2" class="cld-tab-panel hidden code-block relative rounded-2xl bg-slate-900 text-slate-100 p-4 sm:p-5 font-mono text-xs overflow-x-auto">
+              <button class="copy-btn absolute top-3 right-3 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1.5 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span>Копировать</span>
+              </button>
+<pre><code>import { v2 as cloudinary } from 'cloudinary';
+
+export async function verifyUploadedAsset(publicId: string, expectedWorkspaceId: string) {
+  // 1. Быстрая проверка изоляции папок (защита от подмены ID чужого файла)
+  const expectedPrefix = `uploads/${expectedWorkspaceId}/`;
+  if (!publicId.startsWith(expectedPrefix)) {
+    throw new Error('Access Denied: попытка использовать чужой файл');
+  }
+
+  // 2. Прямой запрос к Cloudinary для проверки существования, типа и размера файла
+  const resource = await cloudinary.api.resource(publicId, {
+    type: 'authenticated',
+  });
+
+  if (resource.resource_type !== 'image' || resource.bytes > 10 * 1024 * 1024) {
+    throw new Error('Некорректный формат или превышен размер файла (макс. 10 МБ)');
+  }
+
+  return resource;
+}</code></pre>
+            </div>
+
+            <div id="cld-3" class="cld-tab-panel hidden code-block relative rounded-2xl bg-slate-900 text-slate-100 p-4 sm:p-5 font-mono text-xs overflow-x-auto">
+              <button class="copy-btn absolute top-3 right-3 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1.5 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span>Копировать</span>
+              </button>
+<pre><code>import { v2 as cloudinary } from 'cloudinary';
+
+export function getSignedAdUrl(options: {
+  publicId: string;
+  aspectRatio?: '1:1' | '4:5' | '16:9';
+  headline?: string;
+}) {
+  const transformations: any[] = [];
+
+  if (options.aspectRatio === '4:5') {
+    transformations.push({ aspect_ratio: '4:5', crop: 'fill', gravity: 'auto' });
+  } else if (options.aspectRatio === '16:9') {
+    // Генеративное расширение фона (выполняется 1 раз и кэшируется в CDN)
+    transformations.push({ aspect_ratio: '16:9', crop: 'pad', background: 'gen_fill' });
+  }
+
+  if (options.headline) {
+    transformations.push({
+      overlay: {
+        font_family: 'Montserrat',
+        font_size: 48,
+        font_weight: 'bold',
+        text: options.headline,
+      },
+      color: '#1A1A1A',
+      background: '#FAF8F5',
+      gravity: 'south',
+      y: 40,
+    });
+  }
+
+  // Генерация подписанного URL (s--...--)
+  return cloudinary.url(options.publicId, {
+    type: 'authenticated',
+    sign_url: true, // Включает криптографическую подпись URL
+    secure: true,
+    transformation: transformations,
+  });
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- РАЗДЕЛ 8: КАТАЛОГ ПРОМПТОВ -->
+      <section id="sec-8" class="doc-section scroll-mt-20 mb-14">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-yellow-400 text-ink font-bold flex items-center justify-center text-sm">08</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Полный каталог промптов разработки</h2>
+          </div>
+          <!-- Фильтр промптов -->
+          <div class="relative w-full sm:w-64">
+            <i data-lucide="filter" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400"></i>
+            <input type="text" id="promptFilter" placeholder="Фильтр промптов (напр. Clerk, БД)..." class="w-full pl-9 pr-3 py-2 text-xs bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-400 transition" />
+          </div>
+        </div>
+
+        <div id="promptsContainer" class="space-y-4">
+          <!-- Этап 01 -->
+          <div class="prompt-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-yellow-700 dark:text-yellow-400 bg-yellow-100 dark:bg-yellow-950/60 px-2.5 py-1 rounded-lg">Этап 01 • Инициализация</span>
+              <span class="text-xs text-stone-500 dark:text-slate-400">Изучение структуры проекта</span>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Explain every file and folder in this project, and what each one is for.</pre>
+            </div>
+          </div>
+
+          <!-- Этап 02 -->
+          <div class="prompt-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-yellow-700 dark:text-yellow-400 bg-yellow-100 dark:bg-yellow-950/60 px-2.5 py-1 rounded-lg">Этап 02 • Память агента</span>
+              <span class="text-xs text-stone-500 dark:text-slate-400">Создание файла AGENTS.md</span>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Here are my notes for a new project. &lt;paste your notes&gt;
+Turn them into an AGENTS.md.
+Keep it short and only include things you cannot work out by reading the code.
+If anything is unclear, ask me first.</pre>
+            </div>
+          </div>
+
+          <!-- Этап 03 -->
+          <div class="prompt-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-yellow-700 dark:text-yellow-400 bg-yellow-100 dark:bg-yellow-950/60 px-2.5 py-1 rounded-lg">Этап 03 • Дизайн-система</span>
+              <span class="text-xs text-stone-500 dark:text-slate-400">Attach: design-system.png</span>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Build the design system exactly as shown in the attached image. Turn every color, font, size, radius and glow into theme tokens, and every element into a reusable component with its states.
+Then add a page that shows them all, in development only, so we can compare it with the image on desktop and phone.</pre>
+            </div>
+            <div class="text-xs text-stone-500 dark:text-slate-400">Демо-промпт для проверки отката изменений (<code>Esc + Esc</code> / <code>/rewind</code>): <code>make every panel corner square</code></div>
+          </div>
+
+          <!-- Этап 04 -->
+          <div class="prompt-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-yellow-700 dark:text-yellow-400 bg-yellow-100 dark:bg-yellow-950/60 px-2.5 py-1 rounded-lg">Этап 04 • UI Студии</span>
+              <span class="text-xs text-stone-500 dark:text-slate-400">Attach: studio.png</span>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Build the studio from the attached design using only our design system components. Include the chat sidebar with New chat, a conversation with variations, the preview, resize and download, and how an ad looks while waiting, generating, done or failed.
+The design shows one page, so build the empty state with product upload and prompt box from the same components and show me what you chose.
+Use sample data through a small data layer for now so we can swap in the real database later without touching the components, and make it work on phones.</pre>
+            </div>
+          </div>
+
+          <!-- Этап 05 -->
+          <div class="prompt-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-950/60 px-2.5 py-1 rounded-lg">Этап 05 • Аутентификация (Clerk)</span>
+              <span class="text-xs text-stone-500 dark:text-slate-400">Attach: auth-sign-in.png, auth-sign-up.png</span>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Add sign in and sign up with Clerk using the clerk skills. Build both pages from the attached designs with Clerk's own components styled with our tokens, with email and password and Continue with Google.
+Send signed out visitors to sign in on every page except pricing, check the user again inside every server action, and add an account menu at the bottom of the sidebar.</pre>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Show me every place a signed out request gets stopped, and prove what still protects the data if the first check is switched off.</pre>
+            </div>
+          </div>
+
+          <!-- Этап 06 -->
+          <div class="prompt-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-2.5 py-1 rounded-lg">Этап 06 • Архитектура БД (Plan Mode)</span>
+              <span class="text-xs text-stone-500 dark:text-slate-400">Проектирование docs/data-model.md</span>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Help me plan the database for AdMuse before we write any database code, and start from zero.
+First list everything the app needs to remember and suggest the tables, then go through them one at a time with their columns, how they connect and the rules they follow, asking me one or two simple questions at a time with your recommended answer.
+Leave the harder questions about versions, credits and deleting accounts until the basics are clear, then write it all up with a diagram but don't create any tables yet.</pre>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Tell me the weakest decision in this model, and what would make us regret it a year from now.</pre>
+            </div>
+          </div>
+
+          <!-- Этап 07 -->
+          <div class="prompt-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-2.5 py-1 rounded-lg">Этап 07 • Миграция БД (Prisma 8)</span>
+              <span class="text-xs text-stone-500 dark:text-slate-400">Создание таблиц и сидирование</span>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Create the database we planned using the prisma skills, exactly as written in our data model document, in one first migration.
+Then move the sample chats into it as development data for my account and read them from the database instead of the sample file, so each user only ever sees their own. If anything we planned doesn't fit Prisma, ask me before changing it.</pre>
+            </div>
+          </div>
+
+          <!-- Этап 08 -->
+          <div class="prompt-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300 bg-sky-100 dark:bg-sky-950/60 px-2.5 py-1 rounded-lg">Этап 08 • Приватный Upload (Cloudinary)</span>
+              <span class="text-xs text-stone-500 dark:text-slate-400">Signed Uploads & Signed URLs</span>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Connect Cloudinary using the cloudinary skills and make the product photo upload work. Upload straight from the browser to a private place in the user's folder that our server picks and signs, and when they press Generate, check with Cloudinary that the file really is this user's image before saving the chat with it. Show photos only through signed URLs, and add a script that proves unsigned and other users' requests are refused.</pre>
+            </div>
+          </div>
+
+          <!-- Этап 09 -->
+          <div class="prompt-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300 bg-sky-100 dark:bg-sky-950/60 px-2.5 py-1 rounded-lg">Этап 09 • Генерация рекламы (GPT Image 2.5)</span>
+              <span class="text-xs text-stone-500 dark:text-slate-400">Фоновые задачи и поллинг</span>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Generate real ads with Cloudinary's image generation using the cloudinary skills and the GPT Image 2.5 model.
+Whenever the user sends a prompt, in a new chat or in one they already have, make 2 variations from that chat's product photo, save each one as its own private image in Cloudinary, and show each one in the chat as it goes from waiting to generating to done or failed, with a way to retry the failed ones.</pre>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Walk me through one ad from Send to the image appearing, and show me what happens if the start request times out.</pre>
+            </div>
+          </div>
+
+          <!-- Этап 09-04 -->
+          <div class="prompt-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950/60 px-2.5 py-1 rounded-lg">Этап 09-04 • Умный арт-дирекшн (AI Vision)</span>
+              <span class="text-xs text-stone-500 dark:text-slate-400">Опциональное расширение</span>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Make every ad a real, art directed ad even when the user types nothing or only names a platform. Right after a product photo is uploaded, use Cloudinary AI Vision to read it once and store what the product is, what kind of product it is, and its colors and material, checked against a schema before we keep it. Build each prompt on the server as a creative brief for GPT Image 2.5 that asks it to find the strongest truth about this product, turn it into one simple and unexpected idea, and execute it as a finished ad with a designed headline, while keeping the product exactly as photographed including its own label and logo. Whatever the user typed always leads, platform names like Instagram only set where the ad runs, and words in quotes become the headline exactly. Give each variation its own creative territory and copy voice, never invent prices, claims or brand names, keep the headline and product inside the area every size keeps, and save the exact prompt and the template version with each image. If the read fails or isn't ready, ads still generate without it.</pre>
+            </div>
+          </div>
+
+          <!-- Этап 10 -->
+          <div class="prompt-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300 bg-sky-100 dark:bg-sky-950/60 px-2.5 py-1 rounded-lg">Этап 10 • Дерево версий (Edit, Background, Remove)</span>
+              <span class="text-xs text-stone-500 dark:text-slate-400">Неразрушающее редактирование</span>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Make the Edit, Background and Remove pills work on the selected ad using the cloudinary skills. Every edit saves a new version linked to the one it came from, so the user can go back to any version and keep editing from there.</pre>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Show me the version tree for this chat, and what changes in the database when I go back to an older version and edit it.</pre>
+            </div>
+          </div>
+
+          <!-- Этап 11 -->
+          <div class="prompt-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-950/60 px-2.5 py-1 rounded-lg">Этап 11 • Команды и Multi-tenancy</span>
+              <span class="text-xs text-stone-500 dark:text-slate-400">Clerk Organizations</span>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Add teams with Clerk Organizations using the clerk skills. From the account menu a user can create a team, invite people, accept invitations and switch between Personal and their teams.
+Everything they make belongs to whichever one is open in their session, teammates see and continue the team's chats with each prompt showing who sent it, and chats from anywhere else are not found. Keep everyone's existing chats as their Personal ones.</pre>
+            </div>
+          </div>
+
+          <!-- Этап 12 -->
+          <div class="prompt-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300 bg-sky-100 dark:bg-sky-950/60 px-2.5 py-1 rounded-lg">Этап 12 • Заголовки, ресайз и скачивание</span>
+              <span class="text-xs text-stone-500 dark:text-slate-400">URL-трансформации и Generative Fill</span>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Add a headline, resize and download to the preview using the cloudinary skills. Draw the headline on the image with a text overlay instead of saving a new file, make 4 by 5 a smart crop, and make 16 by 9 a generative fill that runs once and is reused after that. Give downloads a readable file name.</pre>
+            </div>
+          </div>
+
+          <!-- Этап 13 -->
+          <div class="prompt-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-950/60 px-2.5 py-1 rounded-lg">Этап 13 • Тарифы и биллинг (Clerk Billing)</span>
+              <span class="text-xs text-stone-500 dark:text-slate-400">Attach: pricing.png</span>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Build the pricing page from the attached design using our design system components. Show the Free plan with 10 generations a month and 2 variations, Pro at $19 a month with 200 generations, 4 variations, HD downloads and full chat history, and Team at $49 a month for up to 5 people sharing 600 generations with everything in Pro.
+Keep the plan details in one place so billing can use them later, make it work on phones, and don't connect payments yet.</pre>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Now connect real billing with Clerk Billing using the clerk billing skill, where a person buys Pro and a team admin buys Team.
+The Upgrade button opens Clerk's checkout, and limits and features come from the plan of whatever is open, Personal or a team, checked on the server every time. An unpaid team can invite people but not generate.
+Every paid action spends those monthly generations, gives them back when a job fails, and can never charge twice or go over the limit, even with a double click, a retry or five requests at once.
+Show the plan and generations left in the studio.</pre>
+            </div>
+          </div>
+
+          <!-- Этап 14 -->
+          <div class="prompt-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-yellow-700 dark:text-yellow-400 bg-yellow-100 dark:bg-yellow-950/60 px-2.5 py-1 rounded-lg">Этап 14 • Профиль и удаление аккаунта</span>
+              <span class="text-xs text-stone-500 dark:text-slate-400">Attach: profile.png</span>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Build the profile page from the attached design with the user's details from Clerk, their plan, this month's usage and when it resets, plus links to Clerk's account and subscription screens. Add delete chat and delete account.
+Deleting an account removes the user's Personal images, data and Clerk account in an order where a failed step can simply be tried again, with Clerk last.
+Chats they wrote in a team stay with the team, and a team's only admin can't delete their account.</pre>
+            </div>
+          </div>
+
+          <!-- Этап 15 -->
+          <div class="prompt-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 bg-stone-200 dark:bg-slate-800 px-2.5 py-1 rounded-lg">Этап 15 • Финализация AGENTS.md</span>
+              <span class="text-xs text-stone-500 dark:text-slate-400">Очистка памяти агента</span>
+            </div>
+            <div class="code-block relative rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs sm:text-sm">
+              <button class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span>Копировать</span>
+              </button>
+<pre class="whitespace-pre-wrap pr-24">Prune AGENTS.md to what's still true, under 170 lines, and show me the diff first.</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Подвал страницы -->
+      <footer class="border-t border-stone-200 dark:border-slate-800 pt-6 pb-12 text-center text-xs text-stone-500 dark:text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div>AdMuse Technical Documentation • Интерактивное руководство по системному дизайну</div>
+        <a href="#sec-1" class="inline-flex items-center gap-1 text-stone-700 dark:text-slate-300 hover:text-yellow-600 dark:hover:text-yellow-400 font-medium">
+          <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i> Наверх страницы
+        </a>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Полноэкранный Lightbox для просмотра инфографик -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 bg-black/90 hidden items-center justify-center p-4 sm:p-8 backdrop-blur-sm" onclick="closeLightbox()">
+    <button onclick="closeLightbox()" class="absolute top-4 right-4 sm:top-6 sm:right-6 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition" aria-label="Закрыть">
+      <i data-lucide="x" class="w-6 h-6"></i>
+    </button>
+    <div class="max-w-6xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+      <img id="lightboxImg" src="" alt="" class="max-h-[82vh] w-auto rounded-2xl shadow-2xl border border-white/10" />
+      <p id="lightboxCaption" class="text-white/90 text-sm sm:text-base font-medium mt-4 text-center"></p>
+    </div>
+  </div>
+
+  <script>
+    // Инициализация иконок Lucide
+    lucide.createIcons();
+
+    // 1. Переключение светлой/темной темы
+    const htmlEl = document.documentElement;
+    const themeBtns = [document.getElementById('themeToggleDesktop'), document.getElementById('themeToggleMobile')];
+    
+    function toggleTheme() {
+      htmlEl.classList.toggle('dark');
+      localStorage.setItem('admuse-docs-theme', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+    }
+
+    if (localStorage.getItem('admuse-docs-theme') === 'dark' || 
+       (!localStorage.getItem('admuse-docs-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      htmlEl.classList.add('dark');
+    }
+    themeBtns.forEach(btn => btn && btn.addEventListener('click', toggleTheme));
+
+    // 2. Мобильное боковое меню
+    const sidebar = document.getElementById('sidebar');
+    const mobileOverlay = document.getElementById('mobileOverlay');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+
+    function openSidebar() {
+      sidebar.classList.remove('-translate-x-full');
+      mobileOverlay.classList.remove('hidden');
+    }
+    function closeSidebar() {
+      sidebar.classList.add('-translate-x-full');
+      mobileOverlay.classList.add('hidden');
+    }
+    mobileMenuBtn.addEventListener('click', openSidebar);
+    closeSidebarBtn.addEventListener('click', closeSidebar);
+    mobileOverlay.addEventListener('click', closeSidebar);
+
+    // Закрывать меню на мобильных при клике на ссылку
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth < 1024) closeSidebar();
+      });
+    });
+
+    // 3. Копирование кода в буфер обмена (через document.execCommand для совместимости с iframe)
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const codeEl = btn.parentElement.querySelector('pre');
+        const text = codeEl.innerText;
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          const span = btn.querySelector('span');
+          const origText = span.innerText;
+          span.innerText = 'Скопировано!';
+          btn.classList.add('bg-emerald-600', 'text-white');
+          setTimeout(() => {
+            span.innerText = origText;
+            btn.classList.remove('bg-emerald-600', 'text-white');
+          }, 1800);
+        } catch (err) {
+          console.error('Ошибка копирования:', err);
+        }
+        document.body.removeChild(textarea);
+      });
+    });
+
+    // 4. Переключение вкладок с кодом (Раздел 4.4 и Раздел 7)
+    function setupTabs(tabSelector, panelSelector) {
+      const tabs = document.querySelectorAll(tabSelector);
+      const panels = document.querySelectorAll(panelSelector);
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => {
+            t.classList.remove('active', 'bg-yellow-400', 'text-ink');
+            t.classList.add('bg-stone-100', 'dark:bg-slate-800', 'text-stone-600', 'dark:text-slate-300');
+          });
+          tab.classList.add('active', 'bg-yellow-400', 'text-ink');
+          tab.classList.remove('bg-stone-100', 'dark:bg-slate-800', 'text-stone-600', 'dark:text-slate-300');
+
+          panels.forEach(p => p.classList.add('hidden'));
+          document.getElementById(tab.dataset.target).classList.remove('hidden');
+        });
+      });
+    }
+    setupTabs('.code-tab', '.code-tab-panel');
+    setupTabs('.cld-tab', '.cld-tab-panel');
+
+    // 5. Lightbox для увеличения инфографик
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+
+    function openLightbox(src, caption) {
+      lightboxImg.src = src;
+      lightboxCaption.innerText = caption;
+      lightboxModal.classList.remove('hidden');
+      lightboxModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+      lightboxModal.classList.add('hidden');
+      lightboxModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    // 6. Поиск по разделам и фильтрация промптов
+    const globalSearch = document.getElementById('globalSearch');
+    const sections = document.querySelectorAll('.doc-section');
+    globalSearch.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      sections.forEach(sec => {
+        if (!q || sec.innerText.toLowerCase().includes(q)) {
+          sec.classList.remove('hidden');
+        } else {
+          sec.classList.add('hidden');
+        }
+      });
+    });
+
+    const promptFilter = document.getElementById('promptFilter');
+    const promptCards = document.querySelectorAll('.prompt-card');
+    promptFilter.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      promptCards.forEach(card => {
+        if (!q || card.innerText.toLowerCase().includes(q)) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    });
+
+    // 7. Подсветка активного пункта оглавления при скролле (ScrollSpy)
+    const navLinks = document.querySelectorAll('.nav-link');
+    const observerTargets = document.querySelectorAll('section[id], div[id^="sec-"]');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          navLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+          });
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+
+    observerTargets.forEach(target => observer.observe(target));
+  </script>
+</body>
+</html>

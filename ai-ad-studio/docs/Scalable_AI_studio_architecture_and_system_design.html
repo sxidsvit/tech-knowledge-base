@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>AdMuse — Интерактивный технический отчет по архитектуре и системному дизайну</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic additions harmonized with Carbon */
+      --positive: #198038;
+      --positive-bg: #defbe6;
+      --warning: #8e6a00;
+      --warning-bg: #fcf4d6;
+      --error-bg: #fff1f1;
+      --focus: #0f62fe;
+
+      /* Code surface tokens */
+      --code-bg: #161616;
+      --code-fg: #f4f4f4;
+      --code-muted: #a8a8a8;
+      --code-accent: #78a9ff;
+      --code-green: #42be65;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Type scale (Narrative guardrails) */
+      --display-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.375rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.125rem);
+      --subhead-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --status-bar: 3px solid var(--primary);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Layout shell */
+    .report-shell {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: var(--space-xl);
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      align-items: start;
+    }
+    .report-shell * { min-width: 0; }
+
+    /* Left Sticky Navigation Rail */
+    .toc-rail {
+      position: sticky;
+      top: var(--space-lg);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-top: var(--indicator);
+    }
+    .toc-brand {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .toc-link {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-sm);
+      text-decoration: none;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      line-height: 1.35;
+      border-left: 2px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      min-height: 44px;
+    }
+    .toc-link:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .toc-link.is-active {
+      border-left: var(--indicator);
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .toc-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      flex-shrink: 0;
+      padding-top: 1px;
+    }
+    .toc-meta {
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--rule);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .toc-meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .toc-meta-val {
+      color: var(--on-surface);
+      font-weight: 500;
+    }
+
+    /* Mobile quick nav */
+    .mobile-toc {
+      display: none;
+      background: var(--surface-container);
+      padding: var(--space-md);
+      margin-bottom: var(--space-lg);
+      border-left: var(--indicator);
+    }
+    .mobile-toc-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .mobile-toc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.8125rem;
+      font-family: var(--font-label);
+      border: var(--rule);
+    }
+    .mobile-toc-chip:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Main Content Column */
+    .main-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xl);
+    }
+
+    /* Carbon Typography & Treatments */
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .headline-display {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.15;
+      letter-spacing: 0;
+      margin: var(--space-sm) 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+    .headline-display strong { font-weight: 600; }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.2;
+      margin: var(--space-xs) 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    .section-title strong { font-weight: 600; }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    .prose {
+      max-width: 68ch;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+    .prose-muted {
+      max-width: 68ch;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+    }
+
+    /* Hero Masthead */
+    .report-header {
+      padding-bottom: var(--space-xl);
+      border-bottom: var(--rule);
+    }
+    .header-kicker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .tag-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag-positive {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .tag-error {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    /* Key Metrics Grid (Asymmetric) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-radius: 0;
+      border-bottom: 2px solid var(--outline-variant);
+    }
+    .kpi-tile.is-primary {
+      border-bottom: var(--indicator);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-size: 1.875rem;
+      font-weight: 300;
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+    .kpi-helper {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Section Header */
+    .report-section {
+      padding-top: var(--space-sm);
+      scroll-margin-top: var(--space-lg);
+    }
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    /* Carbon Layers */
+    .layer {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      border-radius: 0;
+    }
+    .layer-tight {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-radius: 0;
+    }
+    .layer .layer, .layer .sub-layer {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+      border-radius: 0;
+    }
+    .layer-white {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .grid-asym {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Buttons (Carbon: square, 40/48px, left-aligned or compact) */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      font-size: 0.875rem;
+      font-weight: 400;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      text-align: left;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--primary), var(--on-surface) 25%);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-tab {
+      background: var(--background);
+      color: var(--on-surface-variant);
+      border: none;
+      border-bottom: 2px solid var(--outline-variant);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-weight: 400;
+    }
+    .btn-tab:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-tab.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+      background: var(--surface-container);
+    }
+    .btn-compact {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: var(--rule);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .btn-compact:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-compact.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Notifications / Callout strips */
+    .callout {
+      background: var(--surface-container);
+      border-left: var(--status-bar);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .callout-positive { border-left-color: var(--tertiary); }
+    .callout-error { border-left-color: var(--error); }
+    .callout-warning { border-left-color: var(--warning); }
+
+    /* Tables (Carbon zebra striping, no vertical rules) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-bottom: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+    .carbon-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      font-weight: 500;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      white-space: nowrap;
+    }
+    .carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+    .carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    .carbon-table tbody tr.is-selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .mono {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+    }
+    .num {
+      font-family: var(--font-label);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Code blocks */
+    .code-panel {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: var(--space-md);
+      overflow-x: auto;
+      position: relative;
+    }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--on-surface-variant);
+      gap: var(--space-sm);
+    }
+    .code-lang {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--code-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .copy-btn {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      background: transparent;
+      color: var(--code-fg);
+      border: 1px solid var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .copy-btn:hover {
+      background: var(--on-surface-variant);
+    }
+    .copy-btn.is-copied {
+      border-color: var(--code-green);
+      color: var(--code-green);
+    }
+    pre.code-pre {
+      margin: 0;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      white-space: pre;
+    }
+
+    /* Simulator Panels */
+    .sim-box {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      border-top: var(--indicator);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .sim-timeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .sim-step {
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      border-top: 2px solid var(--outline-variant);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .sim-step.is-tx { border-top-color: var(--primary); }
+    .sim-step.is-net { border-top-color: var(--data-2); }
+    .sim-step.is-ok { border-top-color: var(--tertiary); }
+    .sim-step.is-err { border-top-color: var(--error); }
+
+    /* Gate Flow */
+    .gate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .gate-card {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .gate-card.is-pass { border-left: 3px solid var(--tertiary); }
+    .gate-card.is-block { border-left: 3px solid var(--error); }
+
+    /* ER Diagram SVG container */
+    .er-wrap {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      overflow-x: auto;
+      min-height: 360px;
+    }
+    .er-node {
+      cursor: pointer;
+    }
+    .er-node rect.er-box {
+      fill: var(--surface-container);
+      stroke: var(--outline);
+      stroke-width: 1.5;
+      transition: fill var(--dur-micro) var(--ease-out), stroke var(--dur-micro) var(--ease-out);
+    }
+    .er-node:hover rect.er-box {
+      fill: var(--surface-container-high);
+      stroke: var(--primary);
+    }
+    .er-node.is-selected rect.er-box {
+      fill: var(--primary-container);
+      stroke: var(--primary);
+      stroke-width: 2;
+    }
+    .er-node rect.er-head {
+      fill: var(--on-surface);
+    }
+    .er-node.is-selected rect.er-head {
+      fill: var(--primary);
+    }
+    .er-title {
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 600;
+      fill: var(--on-primary);
+    }
+    .er-col {
+      font-family: var(--font-label);
+      font-size: 11px;
+      fill: var(--on-surface);
+    }
+    .er-col-muted {
+      font-family: var(--font-label);
+      font-size: 10px;
+      fill: var(--on-surface-variant);
+    }
+    .er-edge {
+      stroke: var(--outline);
+      stroke-width: 1.5;
+      fill: none;
+    }
+    .er-edge-strong {
+      stroke: var(--primary);
+      stroke-width: 2;
+      fill: none;
+      stroke-dasharray: 4 3;
+    }
+
+    /* Version tree nodes */
+    .vtree-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .v-node {
+      background: var(--background);
+      border: var(--rule);
+      border-top: 2px solid var(--outline-variant);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      text-align: left;
+      display: grid;
+      gap: var(--space-xs);
+      min-height: 44px;
+    }
+    .v-node:hover { background: var(--surface-container-high); }
+    .v-node.is-active {
+      border-top: var(--indicator);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Signed URL Dissector */
+    .url-bar {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      line-height: 1.8;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px;
+      word-break: break-all;
+    }
+    .url-seg {
+      background: transparent;
+      color: var(--code-fg);
+      border: 1px solid transparent;
+      border-bottom: 2px solid var(--code-muted);
+      padding: 2px 6px;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      cursor: pointer;
+      min-height: 36px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .url-seg:hover {
+      background: var(--on-surface-variant);
+    }
+    .url-seg.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-bottom-color: var(--on-primary);
+    }
+    .url-seg.is-tampered {
+      background: var(--error);
+      color: var(--on-error);
+      border-bottom-color: var(--on-error);
+    }
+    .url-sep {
+      color: var(--code-muted);
+      padding: 0 2px;
+      user-select: none;
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .carbon-input {
+      height: 40px;
+      background: var(--surface-container);
+      border: none;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-md);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      border-radius: 0;
+      width: 100%;
+    }
+    .carbon-input:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+
+    /* Prompt Catalog */
+    .prompt-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+    .prompt-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .prompt-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 2px solid var(--outline-variant);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .prompt-card:hover {
+      border-left-color: var(--primary);
+    }
+    .prompt-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .prompt-text-box {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: var(--on-surface);
+      white-space: pre-wrap;
+    }
+
+    /* List items with 1px hairline */
+    .hairline-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .hairline-list > li {
+      padding: var(--space-sm) 0;
+    }
+    .hairline-list > li + li {
+      border-top: var(--rule);
+    }
+
+    /* Footer */
+    .report-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-2xl);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 960px) {
+      .report-shell {
+        grid-template-columns: 1fr;
+        gap: var(--space-lg);
+      }
+      .toc-rail { display: none; }
+      .mobile-toc { display: block; }
+      .grid-asym { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .report-shell { padding: var(--space-md); }
+      .prompt-controls { grid-template-columns: 1fr; }
+      .btn { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="report-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="toc-rail" aria-label="Навигация по отчету">
+      <div class="toc-brand">
+        <span>ADMUSE // REPORT</span>
+        <span>V1.0</span>
+      </div>
+      <nav>
+        <ul class="toc-list">
+          <li><a class="toc-link is-active" href="#sec-scaling" data-sec="sec-scaling"><span class="toc-num">01</span><span>Инженерные принципы масштабирования</span></a></li>
+          <li><a class="toc-link" href="#sec-security" data-sec="sec-security"><span class="toc-num">02</span><span>Безопасность, Clerk и подписки</span></a></li>
+          <li><a class="toc-link" href="#sec-agents" data-sec="sec-agents"><span class="toc-num">03</span><span>Claude Code и Plan-Before-Build</span></a></li>
+          <li><a class="toc-link" href="#sec-database" data-sec="sec-database"><span class="toc-num">04</span><span>Архитектура БД PostgreSQL &amp; Prisma 8</span></a></li>
+          <li><a class="toc-link" href="#sec-signed-url" data-sec="sec-signed-url"><span class="toc-num">05</span><span>Signed URL, AI Vision и CDN</span></a></li>
+          <li><a class="toc-link" href="#sec-prompts" data-sec="sec-prompts"><span class="toc-num">06</span><span>Полный каталог промптов</span></a></li>
+        </ul>
+      </nav>
+      <div class="toc-meta">
+        <div class="toc-meta-row"><span>СТЕК</span><span class="toc-meta-val">Next.js 16 + Prisma 8</span></div>
+        <div class="toc-meta-row"><span>AUTH &amp; BILLING</span><span class="toc-meta-val">Clerk + Orgs</span></div>
+        <div class="toc-meta-row"><span>MEDIA &amp; AI</span><span class="toc-meta-val">Cloudinary + GPT 2.5</span></div>
+        <div class="toc-meta-row"><span>ТАБЛИЦ БД</span><span class="toc-meta-val">6 (Composite FK)</span></div>
+        <div class="toc-meta-row"><span>ИНВАРИАНТОВ</span><span class="toc-meta-val">10 правил</span></div>
+      </div>
+    </aside>
+
+    <!-- Main Narrative Column -->
+    <main class="main-column">
+      <!-- Mobile TOC -->
+      <div class="mobile-toc">
+        <span class="label">Разделы технического отчета</span>
+        <div class="mobile-toc-links">
+          <a class="mobile-toc-chip" href="#sec-scaling">01 · Масштабирование</a>
+          <a class="mobile-toc-chip" href="#sec-security">02 · Безопасность и Биллинг</a>
+          <a class="mobile-toc-chip" href="#sec-agents">03 · Claude Code</a>
+          <a class="mobile-toc-chip" href="#sec-database">04 · База данных</a>
+          <a class="mobile-toc-chip" href="#sec-signed-url">05 · Signed URL</a>
+          <a class="mobile-toc-chip" href="#sec-prompts">06 · Промпты</a>
+        </div>
+      </div>
+
+      <!-- Masthead / Executive Summary -->
+      <header class="report-header">
+        <div class="header-kicker">
+          <span class="tag">ТЕХНИЧЕСКАЯ ДОКУМЕНТАЦИЯ</span>
+          <span class="tag tag-neutral">СИСТЕМНЫЙ ДИЗАЙН</span>
+          <span class="tag tag-neutral">ADMUSE AI AD STUDIO</span>
+        </div>
+        <h1 class="headline-display"><strong>AdMuse:</strong> архитектура масштабируемой AI-студии и системный дизайн</h1>
+        <p class="prose">
+          AdMuse — это SaaS-платформа генерации и итеративного редактирования рекламных креативов на базе Next.js 16 (App Router), PostgreSQL с Prisma ORM 8, Clerk (аутентификация, организации и биллинг) и Cloudinary (приватное хранилище, AI Vision, GPT Image 2.5 и CDN-трансформации). Ключевой инженерный тезис проекта: AI-агент берет на себя написание кода, но устойчивость к двойным списаниям, гонкам запросов, утечкам между командами и росту до 100 000 пользователей обеспечивается серверными инвариантами и схемой данных.
+        </p>
+
+        <div class="kpi-grid">
+          <div class="kpi-tile is-primary">
+            <span class="label">Масштаб схемы</span>
+            <div class="kpi-value">6 таблиц</div>
+            <div class="kpi-helper">30 млн строк/мес при 100K пользователей; индекс сайдбара без Full Scan</div>
+          </div>
+          <div class="kpi-tile">
+            <span class="label">Идемпотентность</span>
+            <div class="kpi-value">1× списание</div>
+            <div class="kpi-helper">Уникальный request_id блокирует дубли при двойном клике и 5 гонках</div>
+          </div>
+          <div class="kpi-tile">
+            <span class="label">Пайплайн генерации</span>
+            <div class="kpi-value">20–60 сек</div>
+            <div class="kpi-helper">Асинхронные Job-задачи в after() без удержания транзакций БД</div>
+          </div>
+          <div class="kpi-tile">
+            <span class="label">Тарифные пулы</span>
+            <div class="kpi-value">10 / 200 / 600</div>
+            <div class="kpi-helper">Free ($0), Pro ($19) и общий пул Team ($49 на 5 участников)</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 1: SCALING & ENGINEERING PRINCIPLES                      -->
+      <!-- ================================================================ -->
+      <section id="sec-scaling" class="report-section">
+        <div class="section-head">
+          <span class="label">Раздел 01 · Инженерный фундамент</span>
+          <h2 class="section-title"><strong>Ключевые принципы масштабирования</strong> без переписывания UI и падений БД</h2>
+          <p class="prose-muted">
+            Когда пользователь дважды нажимает «Сгенерировать» или 100 активных студий каждые 2 секунды опрашивают статус задач, простая блокировка кнопки в браузере не спасает. Устойчивость строится на шести взаимосвязанных механизмах на сервере и в базе данных.
+          </p>
+        </div>
+
+        <div class="grid-3" style="margin-bottom: var(--space-lg);">
+          <div class="layer-tight">
+            <span class="label">01 · Контракты данных</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Single Source of Truth</h3>
+            <p class="prose-muted" style="margin-bottom: 0;">
+              Токены дизайна вынесены в <span class="mono">globals.css</span>, а UI-экраны работают через строгий слой контрактов (<span class="mono">types</span> + <span class="mono">lib/data/chats</span>). Переход от тестовых данных к SQL-запросам с пагинацией на 24 млн чатов и обязательным <span class="mono">userId</span> происходит внутри data layer без правок компонентов.
+            </p>
+          </div>
+          <div class="layer-tight">
+            <span class="label">02 · Идемпотентность</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Ключ request_id (UUID)</h3>
+            <p class="prose-muted" style="margin-bottom: 0;">
+              При отправке формы браузер создает <span class="mono">crypto.randomUUID()</span>. Повторный пакет от двойного клика или сетевого ретрая несёт тот же <span class="mono">request_id</span>. БД находит существующую запись в <span class="mono">Generation</span> и возвращает её без повторного списания и вызова GPT Image 2.5.
+            </p>
+          </div>
+          <div class="layer-tight">
+            <span class="label">03 · Разделение потоков</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Никаких транзакций поверх сети</h3>
+            <p class="prose-muted" style="margin-bottom: 0;">
+              Транзакция PostgreSQL удерживает блокировки и соединения, поэтому длится миллисекунды. Сетевые вызовы к Cloudinary (20–60 сек) выполняются строго между короткими транзакциями внутри <span class="mono">Next.js after()</span>.
+            </p>
+          </div>
+          <div class="layer-tight">
+            <span class="label">04 · Фоновые задачи</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Монотонный конечный автомат</h3>
+            <p class="prose-muted" style="margin-bottom: 0;">
+              Каждая концепция — отдельная строка <span class="mono">Generation</span> со статусом <span class="mono">cued → running → succeeded | failed</span>. Движение назад запрещено, фронтенд опрашивает статус раз в 2 сек (читая только Postgres), а зависшие после сбоя задачи поднимает <span class="mono">sweeper</span>.
+            </p>
+          </div>
+          <div class="layer-tight">
+            <span class="label">05 · Шлюзы защиты</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Edge Gate vs Data Gate</h3>
+            <p class="prose-muted" style="margin-bottom: 0;">
+              На уровне Edge (<span class="mono">proxy.ts</span> в Next.js 16) проверяется сессионная cookie с политикой allow-list (открыт только <span class="mono">/pricing</span>). В каждом Server Action первой строкой вызывается <span class="mono">requireUserId()</span>; чужие ресурсы возвращают <span class="mono">404 Not Found</span>.
+            </p>
+          </div>
+          <div class="layer-tight">
+            <span class="label">06 · CDN и Пулинг БД</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">URL как ключ кэша + Pooler</h3>
+            <p class="prose-muted" style="margin-bottom: 0;">
+              Каждый AI-результат сохраняется отдельным файлом, но нарезка <span class="mono">4x5</span> и текстовые заголовки вычисляются через Signed URL и кэшируются на CDN. Для БД при росте серверов используется Connection Pooler против ошибки <span class="mono">too many clients</span>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive Simulator 1: Idempotency & Async Transaction Split -->
+        <div class="sim-box" aria-live="polite">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-md);">
+            <div>
+              <span class="label">Интерактивный симулятор · Транзакции и Идемпотентность</span>
+              <h3 class="subhead" style="margin: var(--space-xs) 0 0 0;">Как сервер обрабатывает запросы к платному AI без блокировки БД</h3>
+            </div>
+            <div class="mono" id="sim1-balance-badge" style="padding: var(--space-xs) var(--space-sm); background: var(--background); border: var(--rule);">
+              БАЛАНС WORKSPACE: <strong id="sim1-credits">10</strong> КРЕДИТОВ · ПУЛ БД: <strong id="sim1-locks">0 мс удержания</strong>
+            </div>
+          </div>
+
+          <div class="btn-row" role="group" aria-label="Сценарии нагрузки">
+            <button type="button" class="btn btn-primary" onclick="runTxScenario('single')">1. Обычный клик (2 концепта)</button>
+            <button type="button" class="btn btn-secondary" onclick="runTxScenario('double')">2. Двойной клик (тот же request_id)</button>
+            <button type="button" class="btn btn-secondary" onclick="runTxScenario('race')">3. Гонка: 5 запросов при остатке 3</button>
+            <button type="button" class="btn btn-secondary" onclick="runTxScenario('fail')">4. Сбой Cloudinary AI → Возврат</button>
+          </div>
+
+          <div class="sim-timeline" id="sim1-timeline"></div>
+
+          <div class="callout" id="sim1-verdict">
+            <span class="label">Результат инварианта</span>
+            <div id="sim1-verdict-text">Выберите сценарий выше, чтобы проследить путь запроса через короткие транзакции PostgreSQL и асинхронный вызов Cloudinary.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 2: SECURITY, AUTHENTICATION & BILLING                    -->
+      <!-- ================================================================ -->
+      <section id="sec-security" class="report-section">
+        <div class="section-head">
+          <span class="label">Раздел 02 · Доступ и монетизация</span>
+          <h2 class="section-title"><strong>Безопасность, мультиарендность</strong> и атомарный биллинг на Clerk</h2>
+          <p class="prose-muted">
+            Кто вы (аутентификация) и что вам разрешено (авторизация) — два разных уровня проверки. Clerk отвечает за пароли, 2FA, Google OAuth, организации и подписки Stripe, а PostgreSQL хранит привязку чатов к воркспейсу и лимиты расчётного периода.
+          </p>
+        </div>
+
+        <div class="grid-asym" style="margin-bottom: var(--space-lg);">
+          <div class="layer">
+            <span class="label">Механизм сессии и Multi-Tenancy</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">От cookie к getSessionContext() и workspace_id</h3>
+            <ul class="hairline-list">
+              <li>
+                <strong>Хранение и передача сессии:</strong> Clerk хранит криптографически подписанный токен сессии в HTTP-cookie. На Edge (<span class="mono">proxy.ts</span>) и сервере токен верифицируется локально — даже при 50 req/sec от поллинга не создаются лишние сетевые запросы к Clerk.
+              </li>
+              <li>
+                <strong>Изоляция через <span class="mono">getSessionContext()</span>:</strong> Вспомогательная серверная функция извлекает <span class="mono">userId</span> и активный <span class="mono">orgId</span> <em>исключительно</em> из проверенной сессии. Идентификатор рабочего пространства никогда не берется из URL, формы или JSON-тела запроса.
+              </li>
+              <li>
+                <strong>Как определяется владелец в <span class="mono">Chat.workspace_id</span>:</strong> Если в сессии нет активной организации, используется личный идентификатор (<span class="mono">personal:{userId}</span>); при переключении на команду — <span class="mono">org:{orgId}</span>. В таблице <span class="mono">Message</span> при этом сохраняется <span class="mono">user_id</span> конкретного участника команды, чтобы интерфейс показывал, кто отправил промпт.
+              </li>
+              <li>
+                <strong>Настройки Clerk Organizations:</strong> Включён режим <em>Membership optional</em> (чтобы сохранялись личные аккаунты), лимит до 5 человек в команде, и отключено право админов удалять организацию напрямую в интерфейсе Clerk во избежание «осиротевших» приватных файлов.
+              </li>
+            </ul>
+          </div>
+
+          <div class="layer">
+            <span class="label">Удаление аккаунта и защита данных</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Идемпотентный каскад на /profile</h3>
+            <ul class="hairline-list">
+              <li>
+                <strong>Порядок шагов (Clerk — последним):</strong> Удаление аккаунта сначала стирает приватные личные изображения в Cloudinary, затем личные чаты и записи в PostgreSQL, и только в конце удаляет пользователя в Clerk. Если шаг оборвался по сети, пользователь остаётся авторизован и может безопасно повторить операцию.
+              </li>
+              <li>
+                <strong>Сохранность командных чатов:</strong> Чаты, созданные пользователем внутри команды (<span class="mono">org:*</span>), остаются в собственности команды.
+              </li>
+              <li>
+                <strong>Защита от блокировки команды:</strong> Единственный администратор команды не может удалить свой аккаунт, пока не передаст права другому участнику или не удалит команду.
+              </li>
+              <li>
+                <strong>Биллинговый период вместо UTC-месяца:</strong> Счётчик <span class="mono">Usage</span> привязан к реальному расчётному циклу Clerk Billing (<span class="mono">period</span>), что устраняет баг «двойного сброса 28-го и 1-го числа».
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Plans Table -->
+        <div class="table-wrap" style="margin-bottom: var(--space-lg);">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Тариф</th>
+                <th>Цена / мес</th>
+                <th>Покупатель и область</th>
+                <th class="num">Генераций / цикл</th>
+                <th class="num">Вариаций</th>
+                <th>Возможности и ограничения</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Free</strong></td>
+                <td class="mono">$0</td>
+                <td>Пользователь (Personal)</td>
+                <td class="num">10</td>
+                <td class="num">2</td>
+                <td>Базовый доступ; старые чаты и HD-скачивания ограничены при масштабировании</td>
+              </tr>
+              <tr>
+                <td><strong>Pro</strong></td>
+                <td class="mono">$19</td>
+                <td>Пользователь (Personal)</td>
+                <td class="num">200</td>
+                <td class="num">4</td>
+                <td>HD-скачивания, полная история чатов, до 4 концептов за один промпт</td>
+              </tr>
+              <tr class="is-selected">
+                <td><strong>Team</strong></td>
+                <td class="mono">$49</td>
+                <td>Админ команды (Clerk Org)</td>
+                <td class="num">600 (общий пул)</td>
+                <td class="num">4</td>
+                <td>До 5 участников делят общий пул 600 генераций; неоплаченная команда может приглашать, но не может генерировать</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Interactive Security Gate & Entitlements Tester -->
+        <div class="sim-box">
+          <div>
+            <span class="label">Интерактивный симулятор · Двухуровневый шлюз защиты и биллинг</span>
+            <h3 class="subhead" style="margin: var(--space-xs) 0 0 0;">Проверка доступа: Edge Gate (<span class="mono">proxy.ts</span>) → Data Gate (<span class="mono">requireUserId</span> + <span class="mono">workspace_id</span>)</h3>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <span class="field-label" style="margin-bottom: var(--space-xs); display: block;">1. Состояние сессии в Clerk</span>
+              <div class="btn-row" id="sec-persona-btns">
+                <button type="button" class="btn-compact is-active" onclick="setSecPersona('anon', this)">Signed Out</button>
+                <button type="button" class="btn-compact" onclick="setSecPersona('free', this)">Personal · Free (10/10)</button>
+                <button type="button" class="btn-compact" onclick="setSecPersona('pro', this)">Personal · Pro (197/200)</button>
+                <button type="button" class="btn-compact" onclick="setSecPersona('team_unpaid', this)">Team · Не оплачена</button>
+                <button type="button" class="btn-compact" onclick="setSecPersona('team_paid', this)">Team · Paid (580/600)</button>
+              </div>
+            </div>
+            <div>
+              <span class="field-label" style="margin-bottom: var(--space-xs); display: block;">2. Действие или маршрут</span>
+              <div class="btn-row" id="sec-action-btns">
+                <button type="button" class="btn-compact is-active" onclick="setSecAction('pricing', this)">GET /pricing</button>
+                <button type="button" class="btn-compact" onclick="setSecAction('own_chat', this)">GET /chats/own</button>
+                <button type="button" class="btn-compact" onclick="setSecAction('foreign_chat', this)">GET /chats/other-org</button>
+                <button type="button" class="btn-compact" onclick="setSecAction('generate', this)">POST generate (3 концепта)</button>
+                <button type="button" class="btn-compact" onclick="setSecAction('delete_acc', this)">DELETE /account (Единств. админ)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="gate-grid" id="sec-gate-output"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 3: CLAUDE CODE & SYSTEM DESIGN WORKFLOW                  -->
+      <!-- ================================================================ -->
+      <section id="sec-agents" class="report-section">
+        <div class="section-head">
+          <span class="label">Раздел 03 · Агентная инженерия</span>
+          <h2 class="section-title"><strong>Claude Code и системный дизайн:</strong> AGENTS.md, MCP и паттерн Plan-Before-Build</h2>
+          <p class="prose-muted">
+            При работе с AI-агентом главная опасность — устаревшие знания из обучающей выборки, деградация контекста (Context Rot после 400K токенов) и «тихие» архитектурные компромиссы. В AdMuse агент ограничен строгим циклом планирования и живыми инструментами.
+          </p>
+        </div>
+
+        <!-- Interactive Workflow & Knowledge Tabs -->
+        <div class="layer" style="margin-bottom: var(--space-lg);">
+          <div class="btn-row" style="border-bottom: var(--rule); margin-bottom: var(--space-md);" role="tablist">
+            <button type="button" class="btn btn-tab is-active" onclick="switchAgentTab('loop', this)">Цикл Plan-Before-Build (5 шагов)</button>
+            <button type="button" class="btn btn-tab" onclick="switchAgentTab('invariants', this)">10 инвариантов и Ownership</button>
+            <button type="button" class="btn btn-tab" onclick="switchAgentTab('tools', this)">Skills · MCP · Plugins · Context Rot</button>
+          </div>
+
+          <div id="agent-tab-content"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 4: DATABASE ARCHITECTURE                                 -->
+      <!-- ================================================================ -->
+      <section id="sec-database" class="report-section">
+        <div class="section-head">
+          <span class="label">Раздел 04 · Хранение данных</span>
+          <h2 class="section-title"><strong>Схема базы данных PostgreSQL и Prisma 8:</strong> 6 таблиц, составные ключи и дерево версий</h2>
+          <p class="prose-muted">
+            Код дешево переписать за вечер, но изменение структуры таблиц с живыми данными требует сложной миграции. Поэтому модель была спроектирована до написания кода (<span class="mono">docs/data-model.md</span>), проверена на уязвимость («слабейшее решение» с UTC-месяцем) и развёрнута одной миграцией <span class="mono">init</span> в Prisma ORM 8.
+          </p>
+        </div>
+
+        <!-- Interactive ER Diagram + Table Inspector -->
+        <div class="grid-asym" style="margin-bottom: var(--space-lg);">
+          <div class="er-wrap">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-sm);">
+              <span class="label">Интерактивная ER-диаграмма · Нажмите на таблицу</span>
+              <span class="mono" style="font-size: 0.75rem; color: var(--primary);">Синий пунктир = Составной FK (chat_id, workspace_id)</span>
+            </div>
+            <svg viewBox="0 0 760 400" width="100%" style="min-width: 620px; height: auto; display: block;" role="img" aria-label="Схема из 6 таблиц базы данных AdMuse">
+              <!-- Connections -->
+              <path class="er-edge" d="M 185 65 L 250 65" />
+              <path class="er-edge-strong" d="M 435 65 L 510 65" />
+              <path class="er-edge" d="M 625 140 L 625 205" />
+              <path class="er-edge" d="M 342 155 L 342 215" />
+              <path class="er-edge" d="M 510 265 L 445 265" />
+              <path class="er-edge" d="M 185 265 L 250 265" />
+              <!-- Self-reference loop on Asset -->
+              <path class="er-edge-strong" d="M 715 245 C 748 245, 748 310, 715 310" />
+
+              <!-- Table 1: User -->
+              <g class="er-node is-selected" data-tbl="User" onclick="selectDbTable('User')">
+                <rect class="er-box" x="15" y="25" width="170" height="105" />
+                <rect class="er-head" x="15" y="25" width="170" height="26" />
+                <text class="er-title" x="25" y="42">User</text>
+                <text class="er-col" x="25" y="68">PK id</text>
+                <text class="er-col" x="25" y="86">UQ clerk_id</text>
+                <text class="er-col-muted" x="25" y="104">created_at, deleted_at</text>
+              </g>
+
+              <!-- Table 2: Chat -->
+              <g class="er-node" data-tbl="Chat" onclick="selectDbTable('Chat')">
+                <rect class="er-box" x="250" y="25" width="185" height="130" />
+                <rect class="er-head" x="250" y="25" width="185" height="26" />
+                <text class="er-title" x="260" y="42">Chat</text>
+                <text class="er-col" x="260" y="68">PK (id, workspace_id)</text>
+                <text class="er-col" x="260" y="86">FK user_id → User</text>
+                <text class="er-col" x="260" y="104">title (first prompt)</text>
+                <text class="er-col-muted" x="260" y="122">IDX (user_id, updated_at)</text>
+                <text class="er-col-muted" x="260" y="140">WHERE deleted_at IS NULL</text>
+              </g>
+
+              <!-- Table 3: Message -->
+              <g class="er-node" data-tbl="Message" onclick="selectDbTable('Message')">
+                <rect class="er-box" x="510" y="25" width="205" height="115" />
+                <rect class="er-head" x="510" y="25" width="205" height="26" />
+                <text class="er-title" x="520" y="42">Message</text>
+                <text class="er-col" x="520" y="68">PK id</text>
+                <text class="er-col" x="520" y="86">FK (chat_id, workspace_id)</text>
+                <text class="er-col" x="520" y="104">FK user_id (автор в команде)</text>
+                <text class="er-col-muted" x="520" y="122">prompt_text (≤500), role</text>
+              </g>
+
+              <!-- Table 4: Usage -->
+              <g class="er-node" data-tbl="Usage" onclick="selectDbTable('Usage')">
+                <rect class="er-box" x="15" y="215" width="170" height="115" />
+                <rect class="er-head" x="15" y="215" width="170" height="26" />
+                <text class="er-title" x="25" y="232">Usage</text>
+                <text class="er-col" x="25" y="258">PK id</text>
+                <text class="er-col" x="25" y="276">UQ (workspace_id, period)</text>
+                <text class="er-col" x="25" y="294">generations_used</text>
+                <text class="er-col-muted" x="25" y="312">plan_limit (10/200/600)</text>
+              </g>
+
+              <!-- Table 5: Generation -->
+              <g class="er-node" data-tbl="Generation" onclick="selectDbTable('Generation')">
+                <rect class="er-box" x="250" y="215" width="195" height="150" />
+                <rect class="er-head" x="250" y="215" width="195" height="26" />
+                <text class="er-title" x="260" y="232">Generation (Job)</text>
+                <text class="er-col" x="260" y="258">PK id · slot (1..4)</text>
+                <text class="er-col" x="260" y="276">UQ request_id (идемпот.)</text>
+                <text class="er-col" x="260" y="294">status (FSM: cued..failed)</text>
+                <text class="er-col" x="260" y="312">cloudinary_task_id</text>
+                <text class="er-col-muted" x="260" y="330">sent_prompt, template_ver</text>
+                <text class="er-col-muted" x="260" y="348">credits_charged</text>
+              </g>
+
+              <!-- Table 6: Asset -->
+              <g class="er-node" data-tbl="Asset" onclick="selectDbTable('Asset')">
+                <rect class="er-box" x="510" y="205" width="205" height="160" />
+                <rect class="er-head" x="510" y="205" width="205" height="26" />
+                <text class="er-title" x="520" y="222">Asset</text>
+                <text class="er-col" x="520" y="248">PK id</text>
+                <text class="er-col" x="520" y="266">FK parent_asset_id (Tree)</text>
+                <text class="er-col" x="520" y="284">cloudinary_public_id</text>
+                <text class="er-col" x="520" y="302">kind (photo | ai_result)</text>
+                <text class="er-col-muted" x="520" y="320">version, headline_text (≤60)</text>
+                <text class="er-col-muted" x="520" y="338">ai_vision_json (schema)</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="layer" id="db-inspector-panel">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+
+        <!-- Version Tree Interactive Visualizer -->
+        <div class="sim-box" style="margin-bottom: var(--space-lg);">
+          <div>
+            <span class="label">Интерактивное дерево версий · Asset.parent_asset_id &amp; Неизменяемые пиксели</span>
+            <h3 class="subhead" style="margin: var(--space-xs) 0 0 0;">Ветвление правок (Edit / Background / Remove) без перезаписи исходников</h3>
+          </div>
+          <div class="vtree-grid" id="vtree-nodes"></div>
+          <div class="layer-white" id="vtree-detail"></div>
+        </div>
+
+        <!-- Code Tabs: Composite FK, Prisma 8, Transaction tx, Sidebar Index -->
+        <div class="layer-tight">
+          <div class="btn-row" style="margin-bottom: var(--space-sm);">
+            <button type="button" class="btn-compact is-active" onclick="switchDbCode('sql_fk', this)">SQL: Составной внешний ключ</button>
+            <button type="button" class="btn-compact" onclick="switchDbCode('prisma', this)">Prisma 8: Модель Chat/Message</button>
+            <button type="button" class="btn-compact" onclick="switchDbCode('tx', this)">Транзакция tx и Конечный автомат</button>
+            <button type="button" class="btn-compact" onclick="switchDbCode('index', this)">Индекс сайдбара (100M строк)</button>
+          </div>
+          <div class="code-panel">
+            <div class="code-head">
+              <span class="code-lang" id="db-code-lang">POSTGRESQL · DDL</span>
+              <button type="button" class="copy-btn" onclick="copyCodeBlock('db-code-pre', this)">Копировать код</button>
+            </div>
+            <pre class="code-pre" id="db-code-pre"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 5: SIGNED URL, AI VISION & CDN CACHING                   -->
+      <!-- ================================================================ -->
+      <section id="sec-signed-url" class="report-section">
+        <div class="section-head">
+          <span class="label">Раздел 05 · Медиа-пайплайн и криптография</span>
+          <h2 class="section-title"><strong>Анатомия Signed URL,</strong> Cloudinary AI Vision и CDN-кэширование</h2>
+          <p class="prose-muted">
+            Фотография ещё не вышедшего товара — коммерческая тайна. В AdMuse браузер загружает фото напрямую в приватную папку Cloudinary (минуя лимит 1 МБ у Server Actions), а каждый просмотр защищён криптографической подписью HMAC-SHA256 и режимом Strict Transformations.
+          </p>
+        </div>
+
+        <!-- Interactive Signed URL Dissector & Attack Lab -->
+        <div class="sim-box" style="margin-bottom: var(--space-lg);">
+          <div>
+            <span class="label">Интерактивный разбор и тест безопасности · Нажмите на сегмент URL или атаку</span>
+            <h3 class="subhead" style="margin: var(--space-xs) 0 0 0;">Структура защищённого адреса и реакция Cloudinary / CDN</h3>
+          </div>
+
+          <div class="url-bar" id="url-bar-container" aria-label="Сегменты Signed URL">
+            <span class="url-sep">HTTPS //</span>
+            <button type="button" class="url-seg is-active" data-seg="host" onclick="selectUrlSeg('host')">res.cloudinary.com/admuse/image</button>
+            <span class="url-sep">/</span>
+            <button type="button" class="url-seg" data-seg="type" onclick="selectUrlSeg('type')">authenticated</button>
+            <span class="url-sep">/</span>
+            <button type="button" class="url-seg" data-seg="sig" onclick="selectUrlSeg('sig')">s--a1b2c3d4--</button>
+            <span class="url-sep">/</span>
+            <button type="button" class="url-seg" data-seg="tx" onclick="selectUrlSeg('tx')">c_fill,w_1080,h_1350,l_text:Montserrat_48_bold:Glow</button>
+            <span class="url-sep">/</span>
+            <button type="button" class="url-seg" data-seg="path" onclick="selectUrlSeg('path')">uploads/user_2x9K8P/perfume.png</button>
+            <button type="button" class="url-seg" data-seg="exp" onclick="selectUrlSeg('exp')">?exp=1735683600</button>
+          </div>
+
+          <div class="layer-white" id="url-seg-detail"></div>
+
+          <div>
+            <span class="field-label" style="margin-bottom: var(--space-xs); display: block;">Симуляция запроса к CDN и проверки подписи</span>
+            <div class="btn-row">
+              <button type="button" class="btn-compact is-active" onclick="simUrlAttack('miss', this)">1-й запрос (CDN Cache Miss)</button>
+              <button type="button" class="btn-compact" onclick="simUrlAttack('hit', this)">Повторный запрос (CDN Cache Hit)</button>
+              <button type="button" class="btn-compact" onclick="simUrlAttack('tamper_user', this)">Атака: подмена user_id в пути</button>
+              <button type="button" class="btn-compact" onclick="simUrlAttack('tamper_tx', this)">Атака: смена размера без подписи</button>
+              <button type="button" class="btn-compact" onclick="simUrlAttack('expired', this)">Сценарий: истёк срок ?exp</button>
+            </div>
+          </div>
+
+          <div class="callout" id="url-attack-result"></div>
+        </div>
+
+        <!-- AI Vision + Direct Upload Pipeline -->
+        <div class="grid-2">
+          <div class="layer-tight">
+            <span class="label">Прямая загрузка и верификация</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Принцип наименьших привилегий</h3>
+            <ul class="hairline-list">
+              <li><strong>Signed Upload:</strong> Сервер подписывает разрешение ровно на 1 загрузку в путь <span class="mono">uploads/{userId}/{randomId}</span> с типом <span class="mono">authenticated</span> и запретом перезаписи.</li>
+              <li><strong>Проверка на сервере:</strong> После нажатия Generate сервер не верит клиенту, а сам спрашивает Admin API Cloudinary: файл лежит в папке сессионного <span class="mono">userId</span>, это картинка и размер &lt; 10 МБ.</li>
+              <li><strong>Временность ссылки:</strong> Пока <span class="mono">exp</span> активен (15–60 мин), ссылку может открыть любой, кому её переслали, но угадать чужой путь или продлить её без <span class="mono">API_SECRET</span> невозможно.</li>
+            </ul>
+          </div>
+          <div class="layer-tight">
+            <span class="label">Умный креативный бриф (Шаг 09-04)</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Cloudinary AI Vision → GPT Image 2.5</h3>
+            <ul class="hairline-list">
+              <li><strong>Анализ фото:</strong> Сразу после загрузки в фоне AI Vision определяет тип товара, цвета и материал; ответ валидируется по схеме перед записью в <span class="mono">Asset</span>.</li>
+              <li><strong>Режильентность:</strong> Если AI Vision отключен или не успел, генерация продолжается по обычному сценарию без блокировки пользователя.</li>
+              <li><strong>Арт-дирекшн бриф:</strong> Слова вроде «Instagram» переводятся в формат размещения, текст в «кавычках» становится точным заголовком, каждая вариация получает свою территорию идеи, а продукт с логотипом сохраняется нетронутым.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 6: FULL PROMPT CATALOG                                   -->
+      <!-- ================================================================ -->
+      <section id="sec-prompts" class="report-section">
+        <div class="section-head">
+          <span class="label">Раздел 06 · Архив разработки</span>
+          <h2 class="section-title"><strong>Полный каталог промптов</strong> проекта AdMuse</h2>
+          <p class="prose-muted">
+            Все промпты, использованные на протяжении 15 этапов разработки с Claude Code — от инициализации проекта и дизайн-сессии базы данных до биллинга, AI Vision и тестовых запросов в студии.
+          </p>
+        </div>
+
+        <div class="prompt-controls">
+          <div class="field-group">
+            <label class="field-label" for="prompt-search">Поиск по тексту, теме или этапу (например: Clerk, Prisma, 404, perfume)</label>
+            <input type="search" id="prompt-search" class="carbon-input" placeholder="Введите ключевое слово для фильтрации..." oninput="filterPrompts()">
+          </div>
+          <div class="mono" id="prompt-count" style="padding-bottom: var(--space-sm); color: var(--on-surface-variant);">Показано: 24 из 24</div>
+        </div>
+
+        <div class="btn-row" style="margin-bottom: var(--space-md);" id="prompt-cat-btns">
+          <button type="button" class="btn-compact is-active" onclick="setPromptCat('all', this)">Все (24)</button>
+          <button type="button" class="btn-compact" onclick="setPromptCat('setup', this)">01–04 · Настройка и UI</button>
+          <button type="button" class="btn-compact" onclick="setPromptCat('auth_db', this)">05–08 · Auth, БД и Upload</button>
+          <button type="button" class="btn-compact" onclick="setPromptCat('ai_edits', this)">09–10 · AI и Версии</button>
+          <button type="button" class="btn-compact" onclick="setPromptCat('teams_bill', this)">11–15 · Команды и Биллинг</button>
+          <button type="button" class="btn-compact" onclick="setPromptCat('user_test', this)">Тестовые промпты студии</button>
+        </div>
+
+        <div class="prompt-list" id="prompt-list-container"></div>
+      </section>
+
+      <footer class="report-footer">
+        <span class="label">Источники и верификация</span>
+        <div>
+          Отчет составлен на основе технической документации AdMuse, шаблона планов (<span class="mono">TEMPLATE.md</span>), заданий уроков 01–15, архитектурных заметок по Signed URL и идемпотентности API, а также транскрипта курса «Build an Ad Studio with Claude Code | System Design, Credits, Teams, Billing».
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    /* ======================================================================
+       DATA LAYER (Backtick literals only, zero trailing commas)
+       ====================================================================== */
+
+    const txScenarios = {
+      single: {
+        credits: 8,
+        lockMs: `~11 мс суммарно`,
+        verdictType: `callout-positive`,
+        verdictTitle: `Инвариант соблюден: сеть вынесена за пределы транзакций БД`,
+        verdictBody: `Пользователь мгновенно получает ответ 200 OK с двумя плитками в статусе «waiting». Долгий вызов GPT Image 2.5 (35 сек) выполняется в фоне через after() и не занимает пул соединений PostgreSQL.`,
+        steps: [
+          { tag: `КЛИЕНТ`, cls: ``, title: `Генерация request_id`, desc: `UUID: req_88a1c0. Отправка POST с промптом.` },
+          { tag: `ТХ #1 · 4 МС`, cls: `is-tx`, title: `Списание и спавн`, desc: `Атомарно: Usage -2, Message + 2 Generation (cued).` },
+          { tag: `ОТВЕТ HTTP`, cls: `is-ok`, title: `200 OK клиенту`, desc: `Браузер рисует 2 слота и опрашивает Postgres раз в 2 с.` },
+          { tag: `ТХ #2 · 3 МС`, cls: `is-tx`, title: `Захват задачи`, desc: `after(): WHERE status='cued' → SET status='running'.` },
+          { tag: `СЕТЬ · 35 СЕК`, cls: `is-net`, title: `Cloudinary AI (вне ТХ)`, desc: `GPT Image 2.5 генерирует 2 приватных ресурса.` },
+          { tag: `ТХ #3 · 4 МС`, cls: `is-tx`, title: `Финал: succeeded`, desc: `Запись Asset (authenticated) и статус succeeded.` }
+        ]
+      },
+      double: {
+        credits: 8,
+        lockMs: `~4 мс на дубликат`,
+        verdictType: `callout-positive`,
+        verdictTitle: `Инвариант идемпотентности: двойное списание заблокировано на уровне БД`,
+        verdictBody: `Второй HTTP-запрос прилетел через 150 мс с тем же request_id = req_88a1c0. Уникальный индекс в таблице Generation перехватил дубликат: сервер вернул существующие ID задач, не списал кредиты повторно и не вызвал Cloudinary.`,
+        steps: [
+          { tag: `КЛИК #1 (T=0)`, cls: `is-tx`, title: `req_88a1c0 принят`, desc: `Списано 2 кредита, созданы слоты 1 и 2 (cued).` },
+          { tag: `КЛИК #2 (T=150МС)`, cls: ``, title: `Повторный HTTP POST`, desc: `Тот же JSON-пакет и тот же request_id = req_88a1c0.` },
+          { tag: `ПРОВЕРКА БД`, cls: `is-ok`, title: `Найден дубликат`, desc: `SELECT по UQ(request_id) находит уже принятую задачу.` },
+          { tag: `БЕЗ СПИСАНИЯ`, cls: `is-ok`, title: `Баланс не тронут`, desc: `Списание пропущено. Повторный вызов AI не создается.` },
+          { tag: `ОТВЕТ ДУБЛЮ`, cls: `is-ok`, title: `Возврат 1-й задачи`, desc: `Клиент получает ссылки на слоты из клика #1.` }
+        ]
+      },
+      race: {
+        credits: 0,
+        lockMs: `~15 мс на 5 запросов`,
+        verdictType: `callout-warning`,
+        verdictTitle: `Гонка 5 одновременных запросов от команды при остатке 3: ушли ровно 3`,
+        verdictBody: `Атомарное обновление SQL (UPDATE Usage SET used = used + cost WHERE used + cost <= limit) гарантирует на уровне блокировки строки: первые 3 транзакции прошли (остаток стал 0), 2 оставшихся запроса получили отказ и не оставили «висячих» строк Generation.`,
+        steps: [
+          { tag: `ЗАПРОСЫ 1–3`, cls: `is-tx`, title: `Атомарный захват`, desc: `3 транзакции прошли условие used + 1 <= limit.` },
+          { tag: `ОСТАТОК = 0`, cls: `is-ok`, title: `Лимит исчерпан`, desc: `Баланс пула команды честно обнулен без минуса.` },
+          { tag: `ЗАПРОСЫ 4–5`, cls: `is-err`, title: `Отказ: Limit Exceeded`, desc: `Условие WHERE не выполнено — транзакция откачена.` },
+          { tag: `ЧИСТОТА БД`, cls: `is-ok`, title: `0 мусорных записей`, desc: `Для запросов 4 и 5 не создано ни чатов, ни задач.` }
+        ]
+      },
+      fail: {
+        credits: 10,
+        lockMs: `~10 мс суммарно`,
+        verdictType: `callout-error`,
+        verdictTitle: `Сбой внешней AI-модели: кредиты автоматически возвращены в той же транзакции`,
+        verdictBody: `Если Cloudinary вернул ошибку или истек таймаут, задача переходит в финальный статус failed (возврат назад запрещен). В этой же транзакции списанные credits_charged возвращаются в Usage. Кнопка Retry создаст новую задачу с новым request_id в том же слоте.`,
+        steps: [
+          { tag: `ТХ #1 · 4 МС`, cls: `is-tx`, title: `Списание кредитов`, desc: `Баланс временно уменьшен: 10 → 8. Задачи в cued.` },
+          { tag: `СЕТЬ · ОШИБКА`, cls: `is-err`, title: `Сбой GPT Image 2.5`, desc: `Внешнее API вернуло 500 или сработал таймаут.` },
+          { tag: `ТХ #2 · 4 МС`, cls: `is-tx`, title: `failed + Автовозврат`, desc: `В одной ТХ: status='failed' И Usage +2 (баланс 10).` },
+          { tag: `UI · RETRY`, cls: `is-ok`, title: `Перезапуск слота`, desc: `Кнопка Retry создаст новый Job в том же slot с новым UUID.` }
+        ]
+      }
+    };
+
+    const secState = { persona: `anon`, action: `pricing` };
+
+    const secPersonas = {
+      anon: { label: `Гость (без cookie)`, signedIn: false, workspace: `none`, plan: `none`, left: 0, soleAdmin: false },
+      free: { label: `Личный · Free`, signedIn: true, workspace: `personal:user_A`, plan: `free`, left: 10, soleAdmin: false },
+      pro: { label: `Личный · Pro ($19)`, signedIn: true, workspace: `personal:user_A`, plan: `pro`, left: 3, soleAdmin: false },
+      team_unpaid: { label: `Команда · Не оплачена`, signedIn: true, workspace: `org:team_JSM`, plan: `unpaid_team`, left: 0, soleAdmin: true },
+      team_paid: { label: `Команда · Team ($49)`, signedIn: true, workspace: `org:team_JSM`, plan: `team`, left: 20, soleAdmin: true }
+    };
+
+    const agentTabsData = {
+      loop: {
+        title: `Рабочий цикл разработки каждой фичи (templates & prompts/README.md)`,
+        steps: [
+          { num: `01`, name: `Understand`, desc: `Агент загружает профильные Skills (Clerk, Cloudinary, Prisma), читает прикрепленный макет, package.json (точные версии) и связанный код.` },
+          { num: `02`, name: `Ask`, desc: `Если требования допускают двусмысленность, агент задает 2–4 коротких вопроса с рекомендованным вариантом, оставляя решения за инженером.` },
+          { num: `03`, name: `Plan (Стоп-кран)`, desc: `Записывается файл плана в prompts/NN-feature.md с секцией Design: Principle, Data, Flow ([transaction] / [network call]), Invariants, Failure modes, Trade-offs и Cost. Код не пишется до вашего «Approve».` },
+          { num: `04`, name: `Build & Verify`, desc: `Пошаговая реализация со скриншотами в браузере (390px и 1440px), реальными проверками конкурентности в БД и отчетом Done / Verified / Design / Spent.` },
+          { num: `05`, name: `Close-out & Prune`, desc: `Обновление статуса в prompts/README.md и добавление только критических граблей (Gotchas) в AGENTS.md. В конце курса файл сжимается до < 170 строк.` }
+        ]
+      },
+      invariants: {
+        title: `10 нерушимых инвариантов и матрица ответственности («Who Owns What»)`,
+        ownership: [
+          { svc: `Clerk`, owns: `Идентичность пользователей (пароли, Google OAuth, сессии), Организации (команды, роли, приглашения) и Тарифные планы / Биллинг.` },
+          { svc: `Cloudinary`, owns: `Приватное хранилище изображений (authenticated), подпись загрузок, AI Vision, генерация GPT Image 2.5, генеративные правки, ресайзы и CDN.` },
+          { svc: `PostgreSQL + Prisma 8`, owns: `Все бизнес-данные: чаты, сообщения, метаданные ассетов и дерево версий, конечный автомат задач, счетчики Usage и связи владения.` }
+        ],
+        rules: [
+          `Ownership: каждое чтение и запись фильтруются по user_id / workspace_id из сессии; чужой ресурс всегда дает 404 Not Found.`,
+          `Атомарность кредитов: проверка остатка и списание выполняются в одной SQL-транзакции со спавном задачи.`,
+          `Идемпотентность: повторный запрос с тем же request_id возвращает первую задачу и ничего не списывает.`,
+          `Монотонность Job: cued → running → succeeded | failed; возврат назад невозможен, при failed кредиты возвращаются в той же ТХ.`,
+          `No transactions over network: никакие сетевые вызовы к AI или Clerk не выполняются внутри открытой транзакции БД.`,
+          `Least privilege & Immutable pixels: оригиналы и AI-результаты приватны (authenticated), правки не затирают предков.`,
+          `Cost safety: нет фейковых провайдеров изображений для обхода логики — инварианты тестируются напрямую в Postgres, с лимитом 2–5 реальных генераций на проверку.`
+        ]
+      },
+      tools: {
+        title: `Как агент получает актуальные знания и избегает деградации контекста`,
+        cards: [
+          { name: `Skills (Локальные инструкции)`, body: `Пакеты инструкций от вендоров (clerk-setup, clerk-billing, cloudinary-uploads, prisma). Агент видит только однострочное описание и подгружает полный файл лишь под задачу, экономя рабочую память.` },
+          { name: `MCP (Model Context Protocol)`, body: `Открытый протокол подключения агента к живым аккаунтам: проверка загруженных ассетов в Cloudinary, создание облачной БД Prisma Postgres или настройка планов в Clerk.` },
+          { name: `Plugins (Бандлы)`, body: `Объединяют несколько Skills и MCP-серверов в одну команду установки (например, официальный плагин Cloudinary с docs и transformations).` },
+          { name: `Борьба с Context Rot`, body: `Качество генерации кода падает задолго до заполнения окна (автокомпактизация на 400K токенов). Поэтому используется «Approve, I'll build in a fresh session» и команда /clear перед крупными фичами.` },
+          { name: `Откат через Esc Esc / /rewind`, body: `Если агент свернул не туда (например, сделал все углы карточек квадратными вопреки дизайн-системе), двойное нажатие Esc откатывает и код, и ветку диалога без засорения контекста.` }
+        ]
+      }
+    };
+
+    const dbTables = {
+      User: {
+        name: `User`,
+        role: `Локальный профиль синхронизации с Clerk`,
+        pk: `id (UUID)`,
+        fk: `Нет (корневая сущность владельца)`,
+        idx: `UNIQUE(clerk_id)`,
+        cols: [
+          [`id`, `String @id`, `Внутренний ID записи`],
+          [`clerk_id`, `String @unique`, `Идентификатор пользователя из Clerk`],
+          [`created_at`, `DateTime`, `Дата регистрации`],
+          [`deleted_at`, `DateTime?`, `Метка мягкого/каскадного удаления`]
+        ],
+        why: `Пароли, email и OAuth-провайдеры никогда не дублируются в нашей БД (ими владеет Clerk). Таблица User хранит минимум данных, чтобы внешние ключи чатов и сообщений ссылались на стабильного владельца.`
+      },
+      Chat: {
+        name: `Chat`,
+        role: `Контейнер рекламной кампании и изоляции команд`,
+        pk: `@@id([id, workspace_id]) — Составной PK`,
+        fk: `user_id → User(id)`,
+        idx: `INDEX(user_id, updated_at) WHERE deleted_at IS NULL`,
+        cols: [
+          [`id`, `String`, `ID чата`],
+          [`workspace_id`, `String`, `personal:{userId} или org:{orgId}`],
+          [`user_id`, `String`, `Создатель чата`],
+          [`title`, `String`, `Из первого промпта (переименовывается)`],
+          [`updated_at`, `DateTime`, `Для сортировки сайдбара`]
+        ],
+        why: `Составной первичный ключ (id, workspace_id) — фундамент мультиарендности: дочерние таблицы обязаны предъявить оба поля, что физически блокирует запись в чужую команду.`
+      },
+      Message: {
+        name: `Message`,
+        role: `Шаги диалога с привязкой к автору в команде`,
+        pk: `id (UUID)`,
+        fk: `COMPOSITE FK (chat_id, workspace_id) → Chat(id, workspace_id) ON DELETE CASCADE`,
+        idx: `FK индексы создаются в Prisma 8 автоматически`,
+        cols: [
+          [`id`, `String @id`, `ID сообщения`],
+          [`chat_id`, `String`, `Ссылка на чат`],
+          [`workspace_id`, `String`, `Дубль для составного внешнего ключа`],
+          [`user_id`, `String`, `Кто из участников команды отправил промпт`],
+          [`role`, `Enum`, `user | assistant (текст ассистента не хранится — вычисляется из статусов Job)`],
+          [`prompt_text`, `String`, `Текст промпта (до 500 симв.; может быть пустым при фото)`]
+        ],
+        why: `Так как в проекте нет текстовой LLM, сообщения ассистента не хранят сгенерированный текст — UI отображает статус ("Генерация 2 концептов"). Поле user_id показывает команде, кто именно инициировал каждую итерацию.`
+      },
+      Asset: {
+        name: `Asset`,
+        role: `Реестр приватных изображений и нелинейное дерево версий`,
+        pk: `id (UUID)`,
+        fk: `parent_asset_id → Asset(id); chat_id, message_id`,
+        idx: `UNIQUE(cloudinary_public_id)`,
+        cols: [
+          [`id`, `String @id`, `ID ресурса`],
+          [`parent_asset_id`, `String?`, `Родительская версия для дерева правок`],
+          [`cloudinary_public_id`, `String`, `Путь в приватной папке Cloudinary`],
+          [`kind`, `Enum`, `product_photo | ai_result`],
+          [`version`, `Int`, `Порядковый номер версии (V1, V2...)`],
+          [`headline_text`, `String?`, `Заголовок до 60 симв. (накладывается через URL)`],
+          [`ai_vision_json`, `Json?`, `Валидированное описание товара от AI Vision`]
+        ],
+        why: `Исходные пиксели никогда не перезаписываются. Заголовок хранится текстом, а не дублем картинки, что избавляет от накопления устаревших файлов при исправлении опечаток.`
+      },
+      Generation: {
+        name: `Generation (Job)`,
+        role: `Конечный автомат фоновых задач и гарант идемпотентности`,
+        pk: `id (UUID)`,
+        fk: `chat_id, message_id, source_asset_id, result_asset_id`,
+        idx: `UNIQUE(request_id)`,
+        cols: [
+          [`id`, `String @id`, `ID задачи`],
+          [`slot`, `Int`, `Позиция вариации (1..4) для точечного Retry`],
+          [`status`, `Enum`, `cued → running → succeeded | failed`],
+          [`request_id`, `String @unique`, `Ключ идемпотентности от клиента`],
+          [`cloudinary_task_id`, `String?`, `ID асинхронной задачи в Cloudinary`],
+          [`sent_prompt`, `String`, `Итоговый бриф для аудита + template_version`],
+          [`credits_charged`, `Int`, `Сколько кредитов вернуть при сбое`]
+        ],
+        why: `Каждая генерация становится строкой в БД до сетевого вызова. Уникальный request_id отсекает двойные клики, а поле slot позволяет при Retry заменить только упавшую плитку, не переделывая успешные.`
+      },
+      Usage: {
+        name: `Usage`,
+        role: `Атомарный учет квоты рабочего пространства за период`,
+        pk: `id (UUID)`,
+        fk: `Привязка к workspace_id`,
+        idx: `UNIQUE(workspace_id, period)`,
+        cols: [
+          [`id`, `String @id`, `ID записи квоты`],
+          [`workspace_id`, `String`, `Personal или Organization ID`],
+          [`period`, `String`, `Расчетный период подписки из Clerk Billing`],
+          [`generations_used`, `Int`, `Счетчик использованных генераций`],
+          [`plan_limit`, `Int`, `Лимит тарифа (10 / 200 / 600)`]
+        ],
+        why: `На этапе ревью (06-02) была найдена критическая слабость: привязка к календарному UTC-месяцу вместо биллингового периода Clerk. Переход на period исключил получение двойной квоты за один платеж.`
+      }
+    };
+
+    const versionNodes = [
+      { id: `V1`, parent: `product_photo`, op: `Generate (GPT Image 2.5 · flare edit)`, pid: `ads/user_2x/chat_1/v1_water.png`, headline: `—`, note: `Базовая генерация: флакон духов на воде с белыми цветами.` },
+      { id: `V2`, parent: `V1`, op: `Edit (image-to-image)`, pid: `ads/user_2x/chat_1/v2_gold_label.png`, headline: `—`, note: `Точечная правка: "make the label gold". V1 остался нетронутым.` },
+      { id: `V3`, parent: `V2`, op: `Background Replace`, pid: `ads/user_2x/chat_1/v3_marble.png`, headline: `—`, note: `Замена фона: "marble counter at dusk". Пиксели продукта сохранены.` },
+      { id: `V4`, parent: `V3`, op: `Remove Object`, pid: `ads/user_2x/chat_1/v4_no_cap.png`, headline: `Glow that lasts all day`, note: `Удалена крышка ("the cap"). Заголовок рисуется на лету через Signed URL.` },
+      { id: `V5`, parent: `V1`, op: `Ветка от V1 → Edit + 16:9 Fill`, pid: `ads/user_2x/chat_1/v5_neon_16x9.png`, headline: `Night Edition`, note: `Пользователь вернулся к V1 и запустил новую ветку. Дерево сохранило обе истории.` }
+    ];
+
+    const dbCodeSnippets = {
+      sql_fk: {
+        lang: `POSTGRESQL · СОСТАВНОЙ ВНЕШНИЙ КЛЮЧ (COMPOSITE FK)`,
+        code: `-- Родительская таблица чатов с составным первичным ключом
+CREATE TABLE "Chat" (
+    "id" TEXT NOT NULL,
+    "workspace_id" TEXT NOT NULL,
+    PRIMARY KEY ("id", "workspace_id")
+);
+
+-- Дочерняя таблица сообщений: БД физически запрещает чужой workspace_id
+CREATE TABLE "Message" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "chat_id" TEXT NOT NULL,
+    "workspace_id" TEXT NOT NULL,
+    "user_id" TEXT NOT NULL,
+    FOREIGN KEY ("chat_id", "workspace_id")
+        REFERENCES "Chat"("id", "workspace_id")
+        ON DELETE CASCADE
+);`
+      },
+      prisma: {
+        lang: `PRISMA ORM 8 · SCHEMA.PRISMA`,
+        code: `model Chat {
+  id          String
+  workspaceId String    @map("workspace_id")
+  userId      String    @map("user_id")
+  title       String
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+  messages    Message[]
+
+  @@id([id, workspaceId])
+  @@index([userId, updatedAt]) // Индекс для быстрой выборки сайдбара
+}
+
+model Message {
+  id          String @id @default(uuid())
+  chatId      String @map("chat_id")
+  workspaceId String @map("workspace_id")
+  userId      String @map("user_id") // Кто из команды отправил промпт
+  chat        Chat   @relation(fields: [chatId, workspaceId], references: [id, workspaceId], onDelete: Cascade)
+}`
+      },
+      tx: {
+        lang: `PRISMA $TRANSACTION(TX) · АТОМАРНОСТЬ И FSM`,
+        code: `// Короткая транзакция (3–5 мс): внутри tx одно изолированное соединение
+const jobBatch = await prisma.$transaction(async (tx) => {
+  const existing = await tx.generation.findUnique({ where: { requestId } });
+  if (existing) return { deduplicated: true, job: existing };
+
+  // Атомарная проверка и списание без чтения-записи с гонкой
+  const updated = await tx.$executeRaw\`
+    UPDATE "Usage" SET generations_used = generations_used + \${slotsCount}
+    WHERE workspace_id = \${ctx.workspaceId}
+      AND period = \${billingPeriod}
+      AND generations_used + \${slotsCount} <= plan_limit
+  \`;
+  if (updated === 0) throw new Error("PLAN_LIMIT_EXCEEDED");
+
+  return await tx.generation.createMany({ data: jobsPayload }); // status: 'cued'
+});
+// Сетевой вызов Cloudinary идет ПОСЛЕ закрытия tx внутри Next.js after()`
+      },
+      index: {
+        lang: `POSTGRESQL · ИНДЕКС САЙДБАРА ДЛЯ 100 МЛН СТРОК`,
+        code: `-- Сайдбар запрашивает последние 50 активных чатов.
+-- Без индекса Postgres читал бы всю таблицу при каждом открытии студии.
+CREATE INDEX "idx_chat_sidebar_active"
+  ON "Chat" ("workspace_id", "updated_at" DESC)
+  WHERE "deleted_at" IS NULL;
+
+-- Примечание по Prisma 8:
+-- Prisma 8 автоматически создает индексы на все внешние ключи,
+-- поэтому дублирующие ручные индексы на FK были исключены из миграции.`
+      }
+    };
+
+    const urlSegments = {
+      host: {
+        title: `1. Домен, облако и тип ресурса`,
+        code: `res.cloudinary.com/admuse/image`,
+        desc: `Указывает точку входа CDN Cloudinary для аккаунта AdMuse. Все медиафайлы проходят через глобальную сеть доставки контента.`
+      },
+      type: {
+        title: `2. Приватный тип доступа (authenticated)`,
+        code: `authenticated`,
+        desc: `Ключевой флаг принципа наименьших привилегий. В отличие от public, прямой доступ к оригиналу без валидной HMAC-подписи закрыт по умолчанию (403 Forbidden).`
+      },
+      sig: {
+        title: `3. Криптографическая подпись (HMAC-SHA256)`,
+        code: `s--a1b2c3d4--`,
+        desc: `Вычисляется сервером Next.js из строки трансформаций, пути к файлу и ?exp с использованием секретного API_SECRET. Пароль или cookie пользователя в URL не зашиваются.`
+      },
+      tx: {
+        title: `4. Разрешенные трансформации и Text Overlay`,
+        code: `c_fill,w_1080,h_1350,l_text:Montserrat_48_bold:Glow`,
+        desc: `Рецепт обработки «на лету»: умное кадрирование 4x5 и наложение заголовка до 60 символов. При включенном Strict Transformations любые неподписанные параметры отвергаются.`
+      },
+      path: {
+        title: `5. Путь с префиксом владельца`,
+        code: `uploads/user_2x9K8P/perfume.png`,
+        desc: `Сервер сам назначает путь при Signed Upload. Это позволяет проверять принадлежность файла еще до обращения к внешнему API.`
+      },
+      exp: {
+        title: `6. Срок действия ссылки (Unix Timestamp TTL)`,
+        code: `?exp=1735683600`,
+        desc: `Ограничивает жизнь «распечатанного пропуска» (обычно 15–60 минут в студии). После истечения времени ссылка перестает работать абсолютно у всех.`
+      }
+    };
+
+    const urlAttacks = {
+      miss: {
+        cls: `callout-positive`,
+        title: `200 OK · CDN Cache Miss → Трансформация → Кэширование`,
+        body: `Узел CDN проверяет HMAC-подпись s--a1b2c3d4--. Версии с этим заголовком еще нет в кэше: Cloudinary один раз вырезает 4x5, накладывает текст, сохраняет результат в CDN по полному URL как ключу кэша и отдает файл.`
+      },
+      hit: {
+        cls: `callout-positive`,
+        title: `200 OK · CDN Cache Hit (< 15 мс, 0 вычислительных затрат)`,
+        body: `Повторный запрос с тем же Signed URL обслуживается напрямую с ближайшего узла CDN. Сервер Next.js и платные AI-эффекты не затрагиваются.`
+      },
+      tamper_user: {
+        cls: `callout-error`,
+        title: `403 Forbidden · Подпись не совпадает (защита от перебора ID)`,
+        body: `Злоумышленник заменил user_2x9K8P на чужой ID user_999999 в адресной строке. Cloudinary пересчитал HMAC-SHA256 с API_SECRET, обнаружил несовпадение с s--a1b2c3d4-- и заблокировал доступ.`
+      },
+      tamper_tx: {
+        cls: `callout-error`,
+        title: `403 Forbidden · Защита Strict Transformations от слива квоты`,
+        body: `Попытка вручную добавить в URL сторонний параметр или AI-эффект без переподписи сервером отклонена политикой Strict Transformations. Платные трансформации не запускаются.`
+      },
+      expired: {
+        cls: `callout-warning`,
+        title: `403 Forbidden · Срок действия пропуска (?exp) истек`,
+        body: `Пересланная коллеге или сохраненная ссылка перестала работать по истечении TTL. Авторизованный пользователь в студии при обновлении страницы автоматически получит свежий Signed URL.`
+      }
+    };
+
+    const promptsData = [
+      { id: `01-01`, cat: `setup`, title: `01 · Setup: Explain the project`, desc: `Анализ стартовой структуры Next.js 16, app router и встроенной документации.`, text: `Explain every file and folder in this project, and what each one is for.` },
+      { id: `02-01`, cat: `setup`, title: `02 · Agent Setup: Create AGENTS.md`, desc: `Превращение черновых заметок об архитектуре в сжатую память агента (<170 строк).`, text: `Here are my notes for a new project. <paste your notes>\nTurn them into an AGENTS.md.\nKeep it short and only include things you cannot work out by reading the code.\nIf anything is unclear, ask me first.` },
+      { id: `03-01`, cat: `setup`, title: `03 · Design System: Build it`, desc: `Извлечение токенов цвета, шрифтов и компонентов по макету design-system.png.`, text: `Build the design system exactly as shown in the attached image. Turn every color, font, size, radius and glow into theme tokens, and every element into a reusable component with its states.\nThen add a page that shows them all, in development only, so we can compare it with the image on desktop and phone.` },
+      { id: `03-02`, cat: `setup`, title: `03 · Design System: Undo Demo`, desc: `Намеренно ошибочный промпт для демонстрации отката через Esc Esc / /rewind.`, text: `make every panel corner square` },
+      { id: `04-01`, cat: `setup`, title: `04 · Studio: Build it`, desc: `Сборка UI студии с контрактами данных, пустым состоянием и 4 статусами генерации.`, text: `Build the studio from the attached design using only our design system components. Include the chat sidebar with New chat, a conversation with variations, the preview, resize and download, and how an ad looks while waiting, generating, done or failed.\nThe design shows one page, so build the empty state with product upload and prompt box from the same components and show me what you chose.\nUse sample data through a small data layer for now so we can swap in the real database later without touching the components, and make it work on phones.` },
+      { id: `05-01`, cat: `auth_db`, title: `05 · Authentication: Build it`, desc: `Подключение Clerk (Email + Google), Edge-защита кроме /pricing и Data Gate в Server Actions.`, text: `Add sign in and sign up with Clerk using the clerk skills. Build both pages from the attached designs with Clerk's own components styled with our tokens, with email and password and Continue with Google.\nSend signed out visitors to sign in on every page except pricing, check the user again inside every server action, and add an account menu at the bottom of the sidebar.` },
+      { id: `05-02`, cat: `auth_db`, title: `05 · Authentication: Explain & Audit`, desc: `Проверка эшелонированной обороны при отключении первого уровня защиты.`, text: `Show me every place a signed out request gets stopped, and prove what still protects the data if the first check is switched off.` },
+      { id: `06-01`, cat: `auth_db`, title: `06 · Architect Database: Planning Session`, desc: `Интерактивное проектирование 6 таблиц с нуля без написания кода (Plan Mode).`, text: `Help me plan the database for AdMuse before we write any database code, and start from zero.\nFirst list everything the app needs to remember and suggest the tables, then go through them one at a time with their columns, how they connect and the rules they follow, asking me one or two simple questions at a time with your recommended answer.\nLeave the harder questions about versions, credits and deleting accounts until the basics are clear, then write it all up with a diagram but don't create any tables yet.` },
+      { id: `06-02`, cat: `auth_db`, title: `06 · Architect Database: Challenge the Model`, desc: `Атака на собственную схему БД — выявила ошибку привязки кредитов к UTC-месяцу.`, text: `Tell me the weakest decision in this model, and what would make us regret it a year from now.` },
+      { id: `07-01`, cat: `auth_db`, title: `07 · Build Database: Prisma 8 Migration`, desc: `Создание всех 6 таблиц одной миграцией init и перенос демо-данных в Postgres.`, text: `Create the database we planned using the prisma skills, exactly as written in our data model document, in one first migration.\nThen move the sample chats into it as development data for my account and read them from the database instead of the sample file, so each user only ever sees their own. If anything we planned doesn't fit Prisma, ask me before changing it.` },
+      { id: `08-01`, cat: `auth_db`, title: `08 · File Uploads: Cloudinary Signed Upload`, desc: `Прямая загрузка в приватную папку, проверка на сервере и скрипт отказа чужим запросам.`, text: `Connect Cloudinary using the cloudinary skills and make the product photo upload work. Upload straight from the browser to a private place in the user's folder that our server picks and signs, and when they press Generate, check with Cloudinary that the file really is this user's image before saving the chat with it. Show photos only through signed URLs, and add a script that proves unsigned and other users' requests are refused.` },
+      { id: `09-01`, cat: `ai_edits`, title: `09 · First Ad: GPT Image 2.5 Async Jobs`, desc: `Асинхронный запуск 2 концептов в фоне (cued → running → done/failed) и кнопка Retry.`, text: `Generate real ads with Cloudinary's image generation using the cloudinary skills and the GPT Image 2.5 model.\nWhenever the user sends a prompt, in a new chat or in one they already have, make 2 variations from that chat's product photo, save each one as its own private image in Cloudinary, and show each one in the chat as it goes from waiting to generating to done or failed, with a way to retry the failed ones.` },
+      { id: `09-03`, cat: `ai_edits`, title: `09 · First Ad: Explain & Timeout Audit`, desc: `Трассировка от нажатия Send до появления картинки и обработка таймаутов.`, text: `Walk me through one ad from Send to the image appearing, and show me what happens if the start request times out.` },
+      { id: `09-04`, cat: `ai_edits`, title: `09-04 · Smarter Ads: Cloudinary AI Vision Brief`, desc: `Автоматический анализ фото товара через AI Vision и генерация арт-дирекшн брифа.`, text: `Make every ad a real, art directed ad even when the user types nothing or only names a platform. Right after a product photo is uploaded, use Cloudinary AI Vision to read it once and store what the product is, what kind of product it is, and its colors and material, checked against a schema before we keep it. Build each prompt on the server as a creative brief for GPT Image 2.5 that asks it to find the strongest truth about this product, turn it into one simple and unexpected idea, and execute it as a finished ad with a designed headline, while keeping the product exactly as photographed including its own label and logo. Whatever the user typed always leads, platform names like Instagram only set where the ad runs, and words in quotes become the headline exactly. Give each variation its own creative territory and copy voice, never invent prices, claims or brand names, keep the headline and product inside the area every size keeps, and save the exact prompt and the template version with each image. If the read fails or isn't ready, ads still generate without it.` },
+      { id: `10-01`, cat: `ai_edits`, title: `10 · Edits as Versions: Build it`, desc: `Реализация Edit, Background и Remove с сохранением родительской связи (Version Tree).`, text: `Make the Edit, Background and Remove pills work on the selected ad using the cloudinary skills. Every edit saves a new version linked to the one it came from, so the user can go back to any version and keep editing from there.` },
+      { id: `10-03`, cat: `ai_edits`, title: `10 · Edits as Versions: Explain Version Tree`, desc: `Проверка дерева версий и ветвления при откате к старой версии в Prisma Studio.`, text: `Show me the version tree for this chat, and what changes in the database when I go back to an older version and edit it.` },
+      { id: `11-01`, cat: `teams_bill`, title: `11 · Collaboration: Clerk Organizations`, desc: `Переключение Personal / Team, общие чаты с авторством сообщений и изоляция 404.`, text: `Add teams with Clerk Organizations using the clerk skills. From the account menu a user can create a team, invite people, accept invitations and switch between Personal and their teams.\nEverything they make belongs to whichever one is open in their session, teammates see and continue the team's chats with each prompt showing who sent it, and chats from anywhere else are not found. Keep everyone's existing chats as their Personal ones.` },
+      { id: `12-01`, cat: `teams_bill`, title: `12 · Headline, Sizes & Download`, desc: `Наложение заголовка через URL, smart crop 4x5, однократный generative fill 16x9 и скачивание.`, text: `Add a headline, resize and download to the preview using the cloudinary skills. Draw the headline on the image with a text overlay instead of saving a new file, make 4 by 5 a smart crop, and make 16 by 9 a generative fill that runs once and is reused after that. Give downloads a readable file name.` },
+      { id: `13-01`, cat: `teams_bill`, title: `13 · Billing: Build Pricing Page`, desc: `Верстка страницы тарифов (Free 10, Pro $19/200, Team $49/600) с единым конфигом планов.`, text: `Build the pricing page from the attached design using our design system components. Show the Free plan with 10 generations a month and 2 variations, Pro at $19 a month with 200 generations, 4 variations, HD downloads and full chat history, and Team at $49 a month for up to 5 people sharing 600 generations with everything in Pro.\nKeep the plan details in one place so billing can use them later, make it work on phones, and don't connect payments yet.` },
+      { id: `13-02`, cat: `teams_bill`, title: `13 · Billing: Real Plans & Credits`, desc: `Подключение Clerk Billing, защита от двойного списания, гонок (5 запросов) и автовозврат.`, text: `Now connect real billing with Clerk Billing using the clerk billing skill, where a person buys Pro and a team admin buys Team.\nThe Upgrade button opens Clerk's checkout, and limits and features come from the plan of whatever is open, Personal or a team, checked on the server every time. An unpaid team can invite people but not generate.\nEvery paid action spends those monthly generations, gives them back when a job fails, and can never charge twice or go over the limit, even with a double click, a retry or five requests at once.\nShow the plan and generations left in the studio.` },
+      { id: `14-01`, cat: `teams_bill`, title: `14 · Profile & Safe Account Deletion`, desc: `Профиль пользователя, удаление чата и пошаговое удаление аккаунта (Clerk последним).`, text: `Build the profile page from the attached design with the user's details from Clerk, their plan, this month's usage and when it resets, plus links to Clerk's account and subscription screens. Add delete chat and delete account.\nDeleting an account removes the user's Personal images, data and Clerk account in an order where a failed step can simply be tried again, with Clerk last.\nChats they wrote in a team stay with the team, and a team's only admin can't delete their account.` },
+      { id: `15-01`, cat: `teams_bill`, title: `15 · End: Prune AGENTS.md`, desc: `Финальная чистка AGENTS.md от устаревших команд и удержание лимита под 170 строк.`, text: `Prune AGENTS.md to what's still true, under 170 lines, and show me the diff first.` },
+      { id: `TEST-A`, cat: `user_test`, title: `Пользовательский промпт · Парфюм и Улица`, desc: `Промпты, введенные в студии при тестировании генерации и AI Vision (09-02 / видео).`, text: `1) on a wet city street at night, neon reflections\n2) Luxury perfume bottle resting on still water in soft morning light with white flowers\n3) sneaker, beach, sunset / for Instagram / [пустой промпт]` },
+      { id: `TEST-B`, cat: `user_test`, title: `Пользовательский промпт · Правки, Кроссовки и Заголовки`, desc: `Тестовые цепочки редактирования версий (10-02, 12-02) и командной генерации.`, text: `Edit: darker background, blue lighting | make the label gold\nBackground: white marble and soft flowers | marble counter at dusk\nRemove: the shadow on the left | the cap\nTeam prompt: Sneaker on raw concrete at sunrise with long shadows and streetwear energy\nHeadline: Run Beyond Limits | Glow that lasts all day` }
+    ];
+
+    /* ======================================================================
+       RENDER & INTERACTION HANDLERS (All hoisted `function` declarations)
+       ====================================================================== */
+
+    function runTxScenario(key) {
+      const data = txScenarios[key];
+      if (!data) return;
+
+      const creditsEl = document.getElementById(`sim1-credits`);
+      const locksEl = document.getElementById(`sim1-locks`);
+      const timelineEl = document.getElementById(`sim1-timeline`);
+      const verdictEl = document.getElementById(`sim1-verdict`);
+      const verdictTextEl = document.getElementById(`sim1-verdict-text`);
+
+      if (creditsEl) creditsEl.textContent = String(data.credits);
+      if (locksEl) locksEl.textContent = data.lockMs;
+
+      if (timelineEl) {
+        timelineEl.innerHTML = data.steps.map(function (st) {
+          return `<div class="sim-step ${st.cls}">
+            <span class="label">${st.tag}</span>
+            <strong style="font-size: 0.875rem;">${st.title}</strong>
+            <span style="font-size: 0.8125rem; color: var(--on-surface-variant);">${st.desc}</span>
+          </div>`;
+        }).join(``);
+      }
+
+      if (verdictEl) {
+        verdictEl.className = `callout ` + data.verdictType;
+      }
+      if (verdictTextEl) {
+        verdictTextEl.innerHTML = `<strong>${data.verdictTitle}.</strong> ${data.verdictBody}`;
+      }
+    }
+
+    function setSecPersona(personaKey, btn) {
+      secState.persona = personaKey;
+      const container = document.getElementById(`sec-persona-btns`);
+      if (container) {
+        const btns = container.querySelectorAll(`.btn-compact`);
+        btns.forEach(function (b) { b.classList.remove(`is-active`); });
+      }
+      if (btn) btn.classList.add(`is-active`);
+      renderSecGates();
+    }
+
+    function setSecAction(actionKey, btn) {
+      secState.action = actionKey;
+      const container = document.getElementById(`sec-action-btns`);
+      if (container) {
+        const btns = container.querySelectorAll(`.btn-compact`);
+        btns.forEach(function (b) { b.classList.remove(`is-active`); });
+      }
+      if (btn) btn.classList.add(`is-active`);
+      renderSecGates();
+    }
+
+    function renderSecGates() {
+      const p = secPersonas[secState.persona];
+      const act = secState.action;
+      const out = document.getElementById(`sec-gate-output`);
+      if (!p || !out) return;
+
+      let gate1Pass = true;
+      let gate1Title = `200 · Edge Gate пройден`;
+      let gate1Desc = `Cookie Clerk валидирована локально; маршрут разрешен.`;
+
+      if (act === `pricing`) {
+        gate1Title = `200 · Публичный allow-list`;
+        gate1Desc = `Страница /pricing открыта для всех, включая неавторизованных посетителей.`;
+      } else if (!p.signedIn) {
+        gate1Pass = false;
+        gate1Title = `307 · Заблокировано на Edge (proxy.ts)`;
+        gate1Desc = `Анонимный запрос перенаправлен на /sign-in до выполнения кода страницы.`;
+      }
+
+      let gate2Pass = gate1Pass;
+      let gate2Title = `200 OK · Доступ разрешен`;
+      let gate2Desc = `requireUserId() + фильтр по ${p.workspace}.`;
+
+      if (!gate1Pass) {
+        gate2Pass = false;
+        gate2Title = `Защита дублируется на Data Gate`;
+        gate2Desc = `Даже если отключить proxy.ts, вызов requireUserId() в Server Action остановит запрос без сессии.`;
+      } else if (act === `own_chat`) {
+        gate2Pass = true;
+        gate2Title = `200 OK · Данные воркспейса ${p.workspace}`;
+        gate2Desc = `Запрос фильтруется строго по workspace_id из сессии getSessionContext().`;
+      } else if (act === `foreign_chat`) {
+        gate2Pass = false;
+        gate2Title = `404 Not Found · Изоляция (не 403!)`;
+        gate2Desc = `Чат принадлежит другому workspace_id. Возврат 404 скрывает сам факт существования чужого чата; составной FK блокирует вставку записей.`;
+      } else if (act === `generate`) {
+        if (p.plan === `free`) {
+          gate2Pass = false;
+          gate2Title = `403 · Превышен лимит вариаций (Free = макс. 2)`;
+          gate2Desc = `Сервер проверяет права тарифа при каждом действии: на Free доступны только 2 вариации за запрос.`;
+        } else if (p.plan === `unpaid_team`) {
+          gate2Pass = false;
+          gate2Title = `402 · Неоплаченная команда`;
+          gate2Desc = `Участников можно приглашать, но для генерации админ должен оформить план Team ($49/мес, 600 кредитов).`;
+        } else if (p.left < 3) {
+          gate2Pass = false;
+          gate2Title = `402 · Недостаточно кредитов (остаток ${p.left} < 3)`;
+          gate2Desc = `Атомарное условие в SQL не пропустит генерацию в минус.`;
+        } else {
+          gate2Pass = true;
+          gate2Title = `200 OK · Списано 3 из пула ${p.plan.toUpperCase()}`;
+          gate2Desc = `Новый остаток в пуле: ${p.left - 3}. При сбое AI кредиты вернутся автоматически.`;
+        }
+      } else if (act === `delete_acc`) {
+        if (p.soleAdmin) {
+          gate2Pass = false;
+          gate2Title = `409 Conflict · Единственный админ команды`;
+          gate2Desc = `Удаление заблокировано: сначала передайте права администратора другому участнику или удалите команду.`;
+        } else {
+          gate2Pass = true;
+          gate2Title = `200 OK · Каскадное удаление (Clerk последним)`;
+          gate2Desc = `Шаг 1: фото в Cloudinary → Шаг 2: личные чаты в Postgres → Шаг 3: аккаунт в Clerk. Командные чаты сохраняются в команде.`;
+        }
+      }
+
+      out.innerHTML = `
+        <div class="gate-card ${gate1Pass ? `is-pass` : `is-block`}">
+          <span class="label">Уровень 1 · Edge Gate (proxy.ts)</span>
+          <strong>${gate1Title}</strong>
+          <span style="font-size: 0.875rem; color: var(--on-surface-variant);">${gate1Desc}</span>
+        </div>
+        <div class="gate-card ${gate2Pass ? `is-pass` : `is-block`}">
+          <span class="label">Уровень 2 · Data Gate (Server Action + Postgres)</span>
+          <strong>${gate2Title}</strong>
+          <span style="font-size: 0.875rem; color: var(--on-surface-variant);">${gate2Desc}</span>
+        </div>
+      `;
+    }
+
+    function switchAgentTab(tabKey, btn) {
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll(`.btn-tab`).forEach(function (b) {
+          b.classList.remove(`is-active`);
+        });
+        btn.classList.add(`is-active`);
+      }
+      const container = document.getElementById(`agent-tab-content`);
+      if (!container) return;
+
+      if (tabKey === `loop`) {
+        const d = agentTabsData.loop;
+        container.innerHTML = `
+          <h3 class="subhead">${d.title}</h3>
+          <div class="sim-timeline">
+            ${d.steps.map(function (s) {
+              return `<div class="sim-step is-tx">
+                <span class="label">${s.num}</span>
+                <strong style="font-size: 0.9375rem;">${s.name}</strong>
+                <span style="font-size: 0.8125rem; color: var(--on-surface-variant);">${s.desc}</span>
+              </div>`;
+            }).join(``)}
+          </div>
+        `;
+      } else if (tabKey === `invariants`) {
+        const d = agentTabsData.invariants;
+        container.innerHTML = `
+          <h3 class="subhead">${d.title}</h3>
+          <div class="grid-3" style="margin-bottom: var(--space-md);">
+            ${d.ownership.map(function (o) {
+              return `<div class="layer-white">
+                <span class="label">Зона владения</span>
+                <strong style="display: block; margin: var(--space-xs) 0;">${o.svc}</strong>
+                <span style="font-size: 0.875rem; color: var(--on-surface-variant);">${o.owns}</span>
+              </div>`;
+            }).join(``)}
+          </div>
+          <div class="layer-white">
+            <span class="label">Ключевые инварианты из AGENTS.md</span>
+            <ul class="hairline-list" style="margin-top: var(--space-xs);">
+              ${d.rules.map(function (r) { return `<li style="font-size: 0.875rem;">${r}</li>`; }).join(``)}
+            </ul>
+          </div>
+        `;
+      } else if (tabKey === `tools`) {
+        const d = agentTabsData.tools;
+        container.innerHTML = `
+          <h3 class="subhead">${d.title}</h3>
+          <div class="grid-2">
+            ${d.cards.map(function (c) {
+              return `<div class="layer-white">
+                <strong style="display: block; margin-bottom: var(--space-xs);">${c.name}</strong>
+                <span style="font-size: 0.875rem; color: var(--on-surface-variant);">${c.body}</span>
+              </div>`;
+            }).join(``)}
+          </div>
+        `;
+      }
+    }
+
+    function selectDbTable(tableName) {
+      const tbl = dbTables[tableName];
+      const panel = document.getElementById(`db-inspector-panel`);
+      if (!tbl || !panel) return;
+
+      document.querySelectorAll(`.er-node`).forEach(function (g) {
+        if (g.getAttribute(`data-tbl`) === tableName) {
+          g.classList.add(`is-selected`);
+        } else {
+          g.classList.remove(`is-selected`);
+        }
+      });
+
+      panel.innerHTML = `
+        <span class="label">Инспектор таблицы · ${tbl.name}</span>
+        <h3 class="subhead" style="margin: var(--space-xs) 0;">${tbl.role}</h3>
+        <div style="display: grid; gap: var(--space-xs); margin-bottom: var(--space-md); font-size: 0.8125rem;">
+          <div><span class="mono" style="color: var(--primary);">PK:</span> <span class="mono">${tbl.pk}</span></div>
+          <div><span class="mono" style="color: var(--primary);">FK:</span> <span class="mono">${tbl.fk}</span></div>
+          <div><span class="mono" style="color: var(--primary);">IDX:</span> <span class="mono">${tbl.idx}</span></div>
+        </div>
+        <ul class="hairline-list" style="margin-bottom: var(--space-md);">
+          ${tbl.cols.map(function (c) {
+            return `<li style="font-size: 0.8125rem; display: flex; justify-content: space-between; gap: var(--space-sm);">
+              <span><strong class="mono">${c[0]}</strong> <span style="color: var(--on-surface-variant);">(${c[1]})</span></span>
+              <span style="color: var(--on-surface-variant); text-align: right;">${c[2]}</span>
+            </li>`;
+          }).join(``)}
+        </ul>
+        <div class="callout">
+          <span class="label">Зачем нужна такая структура</span>
+          <span style="font-size: 0.875rem;">${tbl.why}</span>
+        </div>
+      `;
+    }
+
+    function selectVersionNode(vId) {
+      const container = document.getElementById(`vtree-nodes`);
+      const detail = document.getElementById(`vtree-detail`);
+      if (!container || !detail) return;
+
+      container.innerHTML = versionNodes.map(function (v) {
+        const active = v.id === vId ? `is-active` : ``;
+        return `<button type="button" class="v-node ${active}" onclick="selectVersionNode('${v.id}')">
+          <span class="label">Версия ${v.id} · пред: ${v.parent}</span>
+          <strong style="font-size: 0.875rem;">${v.op}</strong>
+        </button>`;
+      }).join(``);
+
+      const cur = versionNodes.find(function (v) { return v.id === vId; }) || versionNodes[0];
+      detail.innerHTML = `
+        <div style="display: grid; gap: var(--space-xs);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm);">
+            <strong>${cur.id}: ${cur.op}</strong>
+            <span class="tag tag-neutral">parent_asset_id = ${cur.parent}</span>
+          </div>
+          <div class="mono" style="font-size: 0.8125rem; color: var(--primary);">cloudinary_public_id: ${cur.pid}</div>
+          <div class="mono" style="font-size: 0.8125rem;">headline_text: ${cur.headline}</div>
+          <div style="font-size: 0.875rem; color: var(--on-surface-variant);">${cur.note}</div>
+        </div>
+      `;
+    }
+
+    function switchDbCode(key, btn) {
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll(`.btn-compact`).forEach(function (b) {
+          b.classList.remove(`is-active`);
+        });
+        btn.classList.add(`is-active`);
+      }
+      const item = dbCodeSnippets[key];
+      const langEl = document.getElementById(`db-code-lang`);
+      const preEl = document.getElementById(`db-code-pre`);
+      if (!item || !langEl || !preEl) return;
+      langEl.textContent = item.lang;
+      preEl.textContent = item.code;
+    }
+
+    function selectUrlSeg(segKey) {
+      const seg = urlSegments[segKey];
+      const detail = document.getElementById(`url-seg-detail`);
+      if (!seg || !detail) return;
+
+      document.querySelectorAll(`.url-seg`).forEach(function (btn) {
+        if (btn.getAttribute(`data-seg`) === segKey) {
+          btn.classList.add(`is-active`);
+        } else {
+          btn.classList.remove(`is-active`);
+        }
+      });
+
+      detail.innerHTML = `
+        <span class="label">${seg.title}</span>
+        <div class="mono" style="margin: var(--space-xs) 0; color: var(--primary); font-weight: 600;">${seg.code}</div>
+        <div style="font-size: 0.9375rem; color: var(--on-surface-variant);">${seg.desc}</div>
+      `;
+    }
+
+    function simUrlAttack(mode, btn) {
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll(`.btn-compact`).forEach(function (b) {
+          b.classList.remove(`is-active`);
+        });
+        btn.classList.add(`is-active`);
+      }
+
+      document.querySelectorAll(`.url-seg`).forEach(function (el) {
+        el.classList.remove(`is-tampered`);
+      });
+
+      if (mode === `tamper_user`) {
+        const el = document.querySelector(`.url-seg[data-seg="path"]`);
+        if (el) el.classList.add(`is-tampered`);
+      } else if (mode === `tamper_tx`) {
+        const el = document.querySelector(`.url-seg[data-seg="tx"]`);
+        if (el) el.classList.add(`is-tampered`);
+      } else if (mode === `expired`) {
+        const el = document.querySelector(`.url-seg[data-seg="exp"]`);
+        if (el) el.classList.add(`is-tampered`);
+      }
+
+      const res = urlAttacks[mode];
+      const box = document.getElementById(`url-attack-result`);
+      if (!res || !box) return;
+      box.className = `callout ` + res.cls;
+      box.innerHTML = `<span class="label">Ответ CDN / Cloudinary</span><strong>${res.title}</strong><span style="font-size: 0.875rem;">${res.body}</span>`;
+    }
+
+    let currentPromptCat = `all`;
+
+    function setPromptCat(cat, btn) {
+      currentPromptCat = cat;
+      const group = document.getElementById(`prompt-cat-btns`);
+      if (group) {
+        group.querySelectorAll(`.btn-compact`).forEach(function (b) {
+          b.classList.remove(`is-active`);
+        });
+      }
+      if (btn) btn.classList.add(`is-active`);
+      filterPrompts();
+    }
+
+    function filterPrompts() {
+      const searchEl = document.getElementById(`prompt-search`);
+      const listEl = document.getElementById(`prompt-list-container`);
+      const countEl = document.getElementById(`prompt-count`);
+      if (!listEl) return;
+
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : ``;
+      const filtered = promptsData.filter(function (p) {
+        const catMatch = currentPromptCat === `all` || p.cat === currentPromptCat;
+        const textMatch = !q ||
+          p.title.toLowerCase().indexOf(q) !== -1 ||
+          p.desc.toLowerCase().indexOf(q) !== -1 ||
+          p.text.toLowerCase().indexOf(q) !== -1;
+        return catMatch && textMatch;
+      });
+
+      if (countEl) {
+        countEl.textContent = `Показано: ${filtered.length} из ${promptsData.length}`;
+      }
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="callout"><span class="label">Ничего не найдено</span><span>По вашему запросу промпты не найдены. Сбросьте фильтр категории или очистите строку поиска.</span></div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(function (p) {
+        const pid = `pr-${p.id}`;
+        return `<article class="prompt-card">
+          <div class="prompt-card-head">
+            <div>
+              <span class="label">${p.id}</span>
+              <strong style="font-size: 1rem;">${p.title}</strong>
+            </div>
+            <button type="button" class="btn-compact" onclick="copyTextById('${pid}', this)">Копировать промпт</button>
+          </div>
+          <div style="font-size: 0.875rem; color: var(--on-surface-variant);">${p.desc}</div>
+          <div class="prompt-text-box" id="${pid}">${escapeHtml(p.text)}</div>
+        </article>`;
+      }).join(``);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`);
+    }
+
+    function copyCodeBlock(preId, btn) {
+      copyTextById(preId, btn);
+    }
+
+    function copyTextById(elId, btn) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const txt = el.textContent || ``;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () {
+          flashCopied(btn);
+        }).catch(function () {
+          fallbackCopy(txt, btn);
+        });
+      } else {
+        fallbackCopy(txt, btn);
+      }
+    }
+
+    function fallbackCopy(text, btn) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand(`copy`); } catch (e) {}
+      document.body.removeChild(ta);
+      flashCopied(btn);
+    }
+
+    function flashCopied(btn) {
+      if (!btn) return;
+      const prev = btn.textContent;
+      btn.textContent = `Скопировано`;
+      btn.classList.add(`is-copied`);
+      setTimeout(function () {
+        btn.textContent = prev;
+        btn.classList.remove(`is-copied`);
+      }, 1500);
+    }
+
+    function initScrollSpy() {
+      const sections = document.querySelectorAll(`.report-section`);
+      const links = document.querySelectorAll(`.toc-link`);
+      if (!(`IntersectionObserver` in window) || sections.length === 0) return;
+
+      const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute(`id`);
+            links.forEach(function (l) {
+              if (l.getAttribute(`data-sec`) === id) {
+                l.classList.add(`is-active`);
+              } else {
+                l.classList.remove(`is-active`);
+              }
+            });
+          }
+        });
+      }, { rootMargin: `-15% 0px -70% 0px`, threshold: 0.05 });
+
+      sections.forEach(function (s) { observer.observe(s); });
+    }
+
+    document.addEventListener(`DOMContentLoaded`, function () {
+      runTxScenario(`single`);
+      renderSecGates();
+      switchAgentTab(`loop`, null);
+      selectDbTable(`User`);
+      selectVersionNode(`V1`);
+      switchDbCode(`sql_fk`, null);
+      selectUrlSeg(`host`);
+      simUrlAttack(`miss`, null);
+      filterPrompts();
+      initScrollSpy();
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>
