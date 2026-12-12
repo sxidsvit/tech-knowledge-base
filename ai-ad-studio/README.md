@@ -1,6 +1,6 @@
 # AI AD Studio — Документация проекта
 
-- 🌐 [Интерактивный архитектурный гид и панель проекта](https://sxidsvit.github.io/tech-knowledge-base/ai-ad-studio/docs/Техническая_документация_проекта_AdMuse.html)
+- 🌐 [Интерактивная техническая документация проекта](https://sxidsvit.github.io/tech-knowledge-base/ai-ad-studio/docs/Техническая_документация_проекта_AdMuse.html)
 
 
 - 📄 [Подробня техническая документация (PDF)](./docs/Technical%20documentation%20of%20the%20AdMuse%20project.pdf)
