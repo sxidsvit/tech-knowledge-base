@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mason — Документация AI E-Commerce платформы</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Inter', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Инженерная сетка на фоне */
+    .bg-grid {
+      background-image:
+        linear-gradient(to right, rgba(226, 232, 240, 0.75) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 232, 240, 0.75) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* Стилизация скроллбара */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Модальное окно просмотра изображений */
+    .lightbox-backdrop {
+      backdrop-filter: blur(8px);
+      transition: opacity 0.25s ease;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-indigo-600 selection:text-white">
+
+  <!-- Верхняя навигационная панель -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Логотип -->
+        <a href="#top" class="flex items-center gap-3 group">
+          <div
+            class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm group-hover:bg-indigo-600 transition-colors">
+            <!-- Иконка сумки (финальный логотип Mason) -->
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+            </svg>
+          </div>
+          <div>
+            <span class="font-extrabold text-lg tracking-tight text-slate-900">Mason</span>
+            <span
+              class="hidden sm:inline-block ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+              AI E-Commerce Docs
+            </span>
+          </div>
+        </a>
+
+        <!-- Десктопное меню -->
+        <nav class="hidden lg:flex items-center gap-1 text-sm font-medium text-slate-600">
+          <a href="#overview"
+            class="nav-link px-3 py-2 rounded-lg hover:text-indigo-600 hover:bg-slate-100/80 transition">О проекте</a>
+          <a href="#design"
+            class="nav-link px-3 py-2 rounded-lg hover:text-indigo-600 hover:bg-slate-100/80 transition">Дизайн и
+            UI/UX</a>
+          <a href="#architecture"
+            class="nav-link px-3 py-2 rounded-lg hover:text-indigo-600 hover:bg-slate-100/80 transition">Архитектура</a>
+          <a href="#workflow"
+            class="nav-link px-3 py-2 rounded-lg hover:text-indigo-600 hover:bg-slate-100/80 transition">Схема
+            разработки</a>
+          <a href="#tools"
+            class="nav-link px-3 py-2 rounded-lg hover:text-indigo-600 hover:bg-slate-100/80 transition">Fingerprint &
+            Chrome</a>
+          <a href="#prompts"
+            class="nav-link px-3 py-2 rounded-lg hover:text-indigo-600 hover:bg-slate-100/80 transition">Промпты</a>
+        </nav>
+
+        <!-- Кнопка мобильного меню -->
+        <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none"
+          aria-label="Открыть меню">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Мобильное выпадающее меню -->
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1">
+      <a href="#overview"
+        class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">1.
+        О проекте</a>
+      <a href="#design"
+        class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">2.
+        Как решались вопросы дизайна</a>
+      <a href="#architecture"
+        class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">3.
+        Архитектура и сервисы</a>
+      <a href="#workflow"
+        class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">4.
+        Схема разработки (Инфографика)</a>
+      <a href="#tools"
+        class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">5.
+        Fingerprint & Claude in Chrome</a>
+      <a href="#prompts"
+        class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">6.
+        Каталог всех промптов</a>
+    </div>
+  </header>
+
+  <!-- Главный баннер (Hero) -->
+  <section id="top" class="relative overflow-hidden bg-grid border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+      <div class="max-w-4xl">
+        <div
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-6">
+          <span class="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
+          Полная техническая документация и разбор кейса
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight mb-5">
+          AI E-Commerce платформа <span class="text-indigo-600">«Mason»</span>
+        </h1>
+
+        <p class="text-base sm:text-xl text-slate-600 leading-relaxed mb-8 max-w-3xl">
+          Полнофункциональный интернет-магазин товаров для дома и мебели, созданный с нуля по методологии итеративной
+          AI-разработки с помощью <strong class="text-slate-800">Claude Code</strong>, <strong
+            class="text-slate-800">Next.js 16</strong>, <strong class="text-slate-800">Neon</strong>, <strong
+            class="text-slate-800">Stripe</strong>, <strong class="text-slate-800">ImageKit</strong>, <strong
+            class="text-slate-800">OpenAI</strong> и <strong class="text-slate-800">Fingerprint</strong>.
+        </p>
+
+        <!-- Быстрые метрики / теги стека -->
+        <div class="flex flex-wrap gap-2.5 mb-8">
+          <span
+            class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm">Next.js
+            16 + TypeScript</span>
+          <span
+            class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm">Neon
+            PostgreSQL + Drizzle</span>
+          <span
+            class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm">OpenAI
+            + Fingerprint Anti-Fraud</span>
+          <span
+            class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm">Stripe
+            Checkout + Webhooks</span>
+          <span
+            class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm">ImageKit
+            ABR Video 360°</span>
+          <span
+            class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm">Claude
+            in Chrome</span>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <a href="#workflow"
+            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 shadow-md shadow-indigo-600/20 transition">
+            Смотреть схему разработки
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </a>
+          <a href="#prompts"
+            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-slate-800 border border-slate-300 font-semibold text-sm hover:bg-slate-50 transition">
+            Все 22 промпта проекта
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Основной контент -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-20">
+
+    <!-- РАЗДЕЛ 1: НАЗНАЧЕНИЕ И ФУНКЦИОНАЛ ПРОЕКТА -->
+    <section id="overview" class="scroll-mt-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Раздел 01</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Назначение и ключевые возможности проекта
+          </h2>
+        </div>
+        <span class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+          Репозиторий: burakorkmez/ai-ecomm-app
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Карточка 1: Storefront -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition">
+          <div
+            class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mb-4 border border-sky-100">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-3">Витрина магазина (Storefront)</h3>
+          <ul class="space-y-2.5 text-sm text-slate-600 leading-relaxed">
+            <li class="flex items-start gap-2">
+              <span class="text-sky-600 font-bold mt-0.5">•</span>
+              <span><strong>Интерактивный Hero-экран:</strong> плавный переход освещения комнаты от дня к ночи при
+                скролле страницы (GSAP + видео из Higgsfield).</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-sky-600 font-bold mt-0.5">•</span>
+              <span><strong>Умный каталог и вариации:</strong> поиск, фильтры по цене и рейтингу, выбор цвета и размера
+                с индивидуальной ценой и остатком.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-sky-600 font-bold mt-0.5">•</span>
+              <span><strong>Медиа 360° и ABR:</strong> фотогалерея и видеообзоры товаров с адаптивным битрейтом под
+                скорость интернета пользователя.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-sky-600 font-bold mt-0.5">•</span>
+              <span><strong>Корзина и верифицированные отзывы:</strong> автослияние гостевой корзины после входа в
+                аккаунт, список желаний, сравнение товаров и отзывы только для реально доставленных покупок.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Карточка 2: AI-интеграция -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition">
+          <div
+            class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4 border border-indigo-100">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-3">AI-возможности внутри магазина</h3>
+          <ul class="space-y-2.5 text-sm text-slate-600 leading-relaxed">
+            <li class="flex items-start gap-2">
+              <span class="text-indigo-600 font-bold mt-0.5">•</span>
+              <span><strong>AI Shopping Assistant:</strong> консультант на базе OpenAI анализирует реальный каталог по
+                запросу и бюджету (например, <em>«найди подарок до $100»</em>) и показывает карточки прямо в
+                диалоге.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-indigo-600 font-bold mt-0.5">•</span>
+              <span><strong>Покупка из чата и трекинг:</strong> добавление рекомендованного товара в корзину в один клик
+                и проверка статуса/трек-номера заказов авторизованного клиента.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-indigo-600 font-bold mt-0.5">•</span>
+              <span><strong>AI Visual Search:</strong> загрузка фотографии интерьера или предмета мебели для поиска
+                похожих позиций в ассортименте магазина.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-indigo-600 font-bold mt-0.5">•</span>
+              <span><strong>Защита бюджета LLM:</strong> выдача 3 бесплатных сообщений с привязкой к аппаратному
+                отпечатку устройства через Fingerprint.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Карточка 3: Платежи и заказы -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition">
+          <div
+            class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4 border border-emerald-100">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-3">Платежи, налоги и резервирование</h3>
+          <ul class="space-y-2.5 text-sm text-slate-600 leading-relaxed">
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-bold mt-0.5">•</span>
+              <span><strong>Stripe Checkout:</strong> безопасная оплата картой с выбором тарифа доставки (Standard /
+                Express), автоматическим расчётом налогов и промокодами.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-bold mt-0.5">•</span>
+              <span><strong>Защита от оверселла (Stock Reservation):</strong> резервирование остатка на момент
+                оформления, чтобы два покупателя не купили последний экземпляр одновременно.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-bold mt-0.5">•</span>
+              <span><strong>Stripe Webhooks + Resend:</strong> асинхронное подтверждение транзакций и мгновенная
+                отправка HTML-чеков (React Email) на почту клиента.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Карточка 4: Панель администратора -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition">
+          <div
+            class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4 border border-amber-100">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-3">Панель администратора (/admin)</h3>
+          <ul class="space-y-2.5 text-sm text-slate-600 leading-relaxed">
+            <li class="flex items-start gap-2">
+              <span class="text-amber-600 font-bold mt-0.5">•</span>
+              <span><strong>Ролевой контроль доступа:</strong> маршрут <code>/admin</code> закрыт на уровне сервера и
+                доступен только учётной записи с ролью <code>admin</code>.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-amber-600 font-bold mt-0.5">•</span>
+              <span><strong>Управление каталогом и медиа:</strong> создание товаров, настройка вариаций и прямая
+                подписанная загрузка фото/видео в ImageKit из браузера.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-amber-600 font-bold mt-0.5">•</span>
+              <span><strong>Логистика, возвраты и алерты:</strong> смена статусов заказа, присвоение трек-номеров,
+                полные/частичные возвраты в Stripe и автоматические email-оповещения о низком остатке на складе.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ 2: ДИЗАЙН И КАК РЕШАЛИСЬ ВОПРОСЫ, СВЯЗАННЫЕ С ДИЗАЙНОМ -->
+    <section id="design" class="scroll-mt-24">
+      <div class="mb-8">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Раздел 02</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Дизайн и как решались вопросы UI/UX в
+          AI-разработке</h2>
+        <p class="text-slate-600 mt-2 max-w-3xl text-sm sm:text-base">
+          Главная проблема генерации интерфейсов через ИИ — шаблонный «дефолтный» внешний вид при абстрактном запросе
+          <em>«сделай красивый сайт»</em>. В проекте Mason эта проблема решалась пошаговым инженерным пайплайном из 5
+          приёмов:
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+          <!-- Шаг дизайна 1 -->
+          <div class="relative p-5 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between">
+            <div>
+              <span class="inline-block text-xs font-extrabold px-2.5 py-1 rounded-md bg-indigo-600 text-white mb-3">01
+                · Референс</span>
+              <h3 class="font-bold text-slate-900 text-base mb-2">Визуальный якорь с Pinterest</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Вместо текстового описания стиля автор нашёл готовый макет мебельного магазина на Pinterest, сохранил
+                его в папку проекта <code>design/ui-reference.png</code> и передал в чат Claude вместе с
+                <code>@PLAN.md</code>. Агент извлёк оттуда типографику, тёплую нейтральную палитру и сетку карточек без
+                слепого копирования.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200 text-[11px] font-semibold text-indigo-700">
+              Файл: design/ui-reference.png
+            </div>
+          </div>
+
+          <!-- Шаг дизайна 2 -->
+          <div class="relative p-5 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between">
+            <div>
+              <span class="inline-block text-xs font-extrabold px-2.5 py-1 rounded-md bg-sky-600 text-white mb-3">02 ·
+                Итерация Hero</span>
+              <h3 class="font-bold text-slate-900 text-base mb-2">Корректировка первого экрана</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Первая генерация оказалась слишком стандартной и содержала переключатель тёмной темы. Разработчик
+                прикрепил скриншот желаемой полноэкранной композиции, попросил убрать dark mode и зафиксировать чистую
+                светлую тему (Light Mode) как основную.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200 text-[11px] font-semibold text-sky-700">
+              Скриншот-правка + Light Mode
+            </div>
+          </div>
+
+          <!-- Шаг дизайна 3 -->
+          <div class="relative p-5 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between">
+            <div>
+              <span class="inline-block text-xs font-extrabold px-2.5 py-1 rounded-md bg-teal-600 text-white mb-3">03 ·
+                Динамика</span>
+              <h3 class="font-bold text-slate-900 text-base mb-2">Анимация «День → Ночь»</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Чтобы оживить статичный интерьер, через <strong>Higgsfield MCP</strong> (модель <strong>Kling
+                  3.0</strong>, качество 1K) было сгенерировано видео, где в комнате плавно включаются торшеры и
+                наступает вечер. С помощью <strong>GSAP ScrollTrigger</strong> смена кадров и текста привязана к
+                прокрутке страницы.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200 text-[11px] font-semibold text-teal-700">
+              Higgsfield MCP + GSAP Scroll
+            </div>
+          </div>
+
+          <!-- Шаг дизайна 4 -->
+          <div class="relative p-5 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between">
+            <div>
+              <span class="inline-block text-xs font-extrabold px-2.5 py-1 rounded-md bg-emerald-600 text-white mb-3">04
+                · Mock-First UI</span>
+              <h3 class="font-bold text-slate-900 text-base mb-2">Вёрстка всех экранов на заглушках</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                До подключения базы данных и API ИИ собрал все страницы на жёстко заданных фейковых данных (Mock Data):
+                карточку товара, выдвижную корзину, избранное, профиль и админку. Это позволило сразу проверить
+                UX-сценарии и убрать лишние элементы.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200 text-[11px] font-semibold text-emerald-700">
+              Tailwind CSS + shadcn/ui
+            </div>
+          </div>
+
+          <!-- Шаг дизайна 5 -->
+          <div class="relative p-5 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between">
+            <div>
+              <span class="inline-block text-xs font-extrabold px-2.5 py-1 rounded-md bg-violet-600 text-white mb-3">05
+                · Детализация</span>
+              <h3 class="font-bold text-slate-900 text-base mb-2">Устранение «AI-штампов»</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                На финальном этапе были устранены типичные признаки ИИ-генерации: громоздкая сгенерированная иконка
+                заменена на лаконичный контур сумки (Shopping Bag), удалён лишний слоган <em>«goods for living»</em>, а
+                элементы шапки выровнены по вертикальной оси.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200 text-[11px] font-semibold text-violet-700">
+              Точечный UI-рефакторинг
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ 3: АРХИТЕКТУРА ПРОЕКТА И ПОДКЛЮЧЕНИЕ СЕРВИСОВ -->
+    <section id="architecture" class="scroll-mt-24">
+      <div class="mb-8">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Раздел 03</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Архитектура проекта и интеграция сервисов
+        </h2>
+        <p class="text-slate-600 mt-2 max-w-3xl text-sm sm:text-base">
+          Приложение построено на монолитной Full-Stack архитектуре <strong>Next.js 16 (App Router)</strong> с Server
+          Actions и API Routes. Все секреты изолированы в <code>.env</code> (исключённом из Git), а структура переменных
+          задокументирована в <code>.env.example</code>.
+        </p>
+      </div>
+
+      <!-- Сетка технологического стека -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Ядро и UI</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">Frontend / SSR</span>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base mb-1">Next.js 16, TypeScript, Tailwind, shadcn/ui</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Типизированный full-stack каркас. Компоненты shadcn/ui обеспечивают доступность и единый стиль, а GSAP
+            управляет scroll-анимациями витрины.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">БД и Аутентификация</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Neon Cloud</span>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base mb-1">PostgreSQL (Neon), Drizzle ORM, Neon Auth</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Подключается в один клик копированием setup-гайда из консоли Neon в Claude Code. Реализует таблицы
+            товаров/заказов, вход через Google и Email+пароль, сброс пароля по 6-значному коду и роли
+            <code>customer</code> / <code>admin</code>.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">ИИ и Генерация</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">AI Engine</span>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base mb-1">OpenAI API + Higgsfield MCP</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            <code>OPENAI_API_KEY</code> питает AI-консультанта в реальном времени. Higgsfield MCP (ChatGPT 2.5 и Kling
+            3.0) используется агентом на этапе сборки для генерации фото и 360°-видео товаров.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Медиа и DAM</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-sky-50 text-sky-700">Media CDN</span>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base mb-1">ImageKit (Signed Upload + ABR)</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Подключается по 3 ключам (<code>Public Key</code>, <code>Private Key</code>, <code>URL Endpoint</code>).
+            Поддерживает подписанную загрузку файлов прямо из админки, AI-поиск по медиатеке и адаптивный видеостриминг
+            (ABR).
+          </p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Платежи и Почта</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-700">Commerce</span>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base mb-1">Stripe Sandbox + Resend (React Email)</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Stripe настроен агентом автоматически через браузерное расширение (Checkout, налоги, возвраты и Webhook
+            Secret). Resend отправляет транзакционные письма по событиям заказа, возврата и низкого остатка.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Безопасность и Деплой</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-violet-50 text-violet-700">Production</span>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base mb-1">Fingerprint + GitHub + Vercel CLI</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Fingerprint интегрируется через Skills и <code>npx fingerprint</code> для защиты лимитов AI-чата. Код
+            синхронизируется с веткой <code>master</code> в GitHub и публикуется в продакшен через Vercel CLI.
+          </p>
+        </div>
+      </div>
+
+      <!-- Схема потока данных (Data Flow) -->
+      <div class="bg-slate-900 text-slate-100 rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-800">
+        <h3 class="text-base sm:text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          Схема взаимодействия компонентов в Runtime
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+          <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-4">
+            <div class="text-indigo-400 font-bold uppercase mb-1">1. Клиент (Browser)</div>
+            <p class="text-slate-300 leading-relaxed">
+              Next.js UI + GSAP анимации. При открытии AI-чата SDK <strong>Fingerprint</strong> вычисляет
+              <code>Visitor ID</code> устройства и отправляет его вместе с запросом.
+            </p>
+          </div>
+          <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-4">
+            <div class="text-sky-400 font-bold uppercase mb-1">2. Сервер (Next.js API)</div>
+            <p class="text-slate-300 leading-relaxed">
+              Проверяет лимит кредитов по <code>Visitor ID</code> в Neon DB, запрашивает рекомендации у <strong>OpenAI
+                API</strong>, формирует сессию оплаты и подписывает загрузки в <strong>ImageKit</strong>.
+            </p>
+          </div>
+          <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-4">
+            <div class="text-emerald-400 font-bold uppercase mb-1">3. Данные и Оплата</div>
+            <p class="text-slate-300 leading-relaxed">
+              <strong>Neon PostgreSQL</strong> (через Drizzle ORM) хранит товары, резервы остатков и заказы.
+              <strong>Stripe</strong> проводит платёж и шлёт подтверждение на <code>/api/webhooks/stripe</code>.
+            </p>
+          </div>
+          <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-4">
+            <div class="text-amber-400 font-bold uppercase mb-1">4. События и Письма</div>
+            <p class="text-slate-300 leading-relaxed">
+              После успешного Webhook сервер списывает резерв, проверяет порог остатков на складе и запускает рассылку
+              HTML-писем клиенту и админу через <strong>Resend</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ 4: СТРУКТУРНАЯ СХЕМА И ПОСЛЕДОВАТЕЛЬНОСТЬ РАЗРАБОТКИ (ИНФОГРАФИКА) -->
+    <section id="workflow" class="scroll-mt-24">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Раздел 04</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Структурная схема и последовательность
+          разработки приложения</h2>
+        <p class="text-slate-600 mt-2 max-w-3xl text-sm sm:text-base">
+          Интерактивная анимированная инфографика итеративного цикла разработки: от интервью в <strong>Plan
+            Mode</strong> до деплоя на <strong>Vercel</strong> без галлюцинаций ИИ.
+        </p>
+      </div>
+
+      <!-- Встроенная анимированная инфографика 16:9 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-5 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              <span class="w-2 h-2 rounded-full bg-indigo-600 animate-ping"></span>
+              Анимированная схема · 16:9
+            </span>
+            <span class="text-xs text-slate-500 hidden sm:inline">Нажмите на изображение, чтобы открыть во весь
+              экран</span>
+          </div>
+          <button type="button"
+            onclick="openLightbox('../infographics/mason-development-workflow.gif', 'Структурная схема и последовательность разработки приложения Mason')"
+            class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-3 py-1.5 rounded-lg bg-indigo-50/70 hover:bg-indigo-100 transition">
+            ⤢ Увеличить схему
+          </button>
+        </div>
+
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 cursor-zoom-in"
+          onclick="openLightbox('../infographics/mason-development-workflow.gif', 'Структурная схема и последовательность разработки приложения Mason')">
+          <img src="../infographics/mason-development-workflow.gif"
+            alt="Структурная схема и последовательность разработки приложения Mason" class="w-full h-auto block"
+            loading="lazy" />
+        </div>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ 5: FINGERPRINT И CLAUDE ДЛЯ GOOGLE CHROME (С ИНТЕРАКТИВНОЙ ГРАФИКОЙ) -->
+    <section id="tools" class="scroll-mt-24">
+      <div class="mb-8">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Раздел 05</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Ключевые инструменты: Fingerprint и Claude
+          для Google Chrome</h2>
+        <p class="text-slate-600 mt-2 max-w-3xl text-sm sm:text-base">
+          Подробный разбор двух специализированных инструментов из проекта: как защитить платные AI-лимиты от обхода
+          через инкогнито и как дать ИИ-агенту «глаза и руки» в браузере.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <!-- Блок 5.1: Fingerprint -->
+        <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
+          <div class="p-6 sm:p-7 border-b border-slate-100">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span
+                class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Anti-Fraud & AI Budget Protection
+              </span>
+              <button type="button"
+                onclick="openLightbox('../infographics/fingerprint_protection_animated.gif', 'Механизм работы и защиты через Fingerprint')"
+                class="text-xs font-semibold text-slate-600 hover:text-indigo-600 px-2.5 py-1 rounded-lg border border-slate-200 hover:border-indigo-300 transition">
+                ⤢ На весь экран
+              </button>
+            </div>
+
+            <h3 class="text-xl font-extrabold text-slate-900 mb-3">Как работает сервис Fingerprint?</h3>
+
+            <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+              <p>
+                <strong class="text-slate-900">Решаемая проблема:</strong> В Mason каждому гостю выдаётся <strong>3
+                  бесплатных сообщения</strong> в AI-чате, а каждый ответ оплачивается владельцем магазина через OpenAI
+                API. Если считать лимит по cookies или аккаунту, злоумышленник может открыть режим
+                <strong>инкогнито</strong>, включить <strong>VPN</strong> или зарегистрировать десятки аккаунтов и
+                бесконечно тратить бюджет.
+              </p>
+              <p>
+                <strong class="text-slate-900">Не только IP-адрес и не просто тип браузера:</strong> VPN меняет IP, но
+                не меняет параметры «железа» и графического конвейера. Fingerprint собирает десятки технических сигналов
+                среды:
+              </p>
+              <ul class="space-y-1.5 pl-4 border-l-2 border-emerald-400 text-xs sm:text-sm">
+                <li><strong>Графика и аудио (Canvas, WebGL, AudioContext):</strong> микроотличия видеокарты, драйверов и
+                  сглаживания.</li>
+                <li><strong>Параметры устройства:</strong> разрешение экрана, число ядер процессора, часовой пояс,
+                  системные шрифты и кодеки.</li>
+                <li><strong>Сетевые и поведенческие признаки:</strong> признаки ботов/автоматизации, прокси и аномальной
+                  частоты запросов.</li>
+              </ul>
+              <p>
+                <strong class="text-slate-900">Роль в архитектуре:</strong> Fingerprint формирует устойчивый
+                идентификатор устройства — <code>Visitor ID</code> — и передаёт сигналы риска на сервер. Сам сервис
+                никого не блокирует: решение принимает ваш бэкенд, хранящий счётчик использованных сообщений в привязке
+                к <code>Visitor ID</code>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Встроенная инфографика Fingerprint -->
+          <div class="p-4 bg-slate-50 cursor-zoom-in"
+            onclick="openLightbox('../infographics/fingerprint_protection_animated.gif', 'Механизм работы и защиты через Fingerprint')">
+            <div class="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm">
+              <img src="../infographics/fingerprint_protection_animated.gif" alt="Инфографика: Как работает Fingerprint"
+                class="w-full h-auto block" loading="lazy" />
+            </div>
+          </div>
+        </article>
+
+        <!-- Блок 5.2: Claude для Google Chrome -->
+        <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
+          <div class="p-6 sm:p-7 border-b border-slate-100">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span
+                class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Browser Automation & Live Debugging
+              </span>
+              <button type="button"
+                onclick="openLightbox('../infographics/claude_chrome.gif', 'Связка Claude для Google Chrome и Claude Code')"
+                class="text-xs font-semibold text-slate-600 hover:text-indigo-600 px-2.5 py-1 rounded-lg border border-slate-200 hover:border-indigo-300 transition">
+                ⤢ На весь экран
+              </button>
+            </div>
+
+            <h3 class="text-xl font-extrabold text-slate-900 mb-3">Зачем нужно расширение Claude для Google Chrome?</h3>
+
+            <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+              <p>
+                <strong class="text-slate-900">Назначение:</strong> Расширение <strong>Claude in Chrome</strong>
+                связывает локальный агент <strong>Claude Code</strong> (в VS Code) с живыми вкладками браузера через
+                нативный мост (Native Messaging). Агент перестаёт работать «вслепую» и получает прямой доступ к экрану.
+              </p>
+              <p>
+                <strong class="text-slate-900">Как это работает на практике:</strong>
+              </p>
+              <ul class="space-y-1.5 pl-4 border-l-2 border-indigo-400 text-xs sm:text-sm">
+                <li><strong>Чтение DOM, консоли и сети:</strong> расширение видит структуру страницы, делает скриншоты,
+                  читает ошибки в <em>Console</em> и статусы <em>Network</em>-запросов без ручного копирования логов.
+                </li>
+                <li><strong>Навигация и действия в кабинетах:</strong> агент может переключать вкладки, кликать по
+                  кнопкам и заполнять формы с подтверждением важных действий со стороны пользователя.</li>
+                <li><strong>Кейс из проекта (Stripe Sandbox):</strong> разработчик открыл кабинет Stripe и попросил
+                  агента настроить песочницу. Claude сам перешёл в разделы API и Webhooks, скопировал ключи и прописал
+                  их в проект за считанные минуты.</li>
+              </ul>
+              <p class="text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-lg p-3">
+                <strong>Важно по безопасности:</strong> Поскольку агент получает контекст открытых вкладок, перед
+                запуском сессии закрывайте вкладки с посторонними личными данными и подтверждайте критические шаги
+                вручную.
+              </p>
+            </div>
+          </div>
+
+          <!-- Встроенная инфографика Claude in Chrome -->
+          <div class="p-4 bg-slate-50 cursor-zoom-in"
+            onclick="openLightbox('../infographics/claude_chrome.gif', 'Связка Claude для Google Chrome и Claude Code')">
+            <div class="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm">
+              <img src="../infographics/claude_chrome.gif" alt="Инфографика: Claude для Google Chrome"
+                class="w-full h-auto block" loading="lazy" />
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ 6: ИНТЕРАКТИВНЫЙ КАТАЛОГ ВСЕХ ПРОМПТОВ ПРОЕКТА -->
+    <section id="prompts" class="scroll-mt-24">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Раздел 06</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Каталог всех промптов проекта</h2>
+          <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">
+            Полный набор инструкций, с помощью которых агент пошагово спроектировал, сверстал, подключил сервисы и
+            задеплоил приложение Mason.
+          </p>
+        </div>
+
+        <!-- Поиск по промптам -->
+        <div class="w-full lg:w-80">
+          <div class="relative">
+            <input type="text" id="promptSearch" placeholder="Поиск по промптам (Stripe, Neon, GSAP...)"
+              class="w-full pl-9 pr-4 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2"
+              viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Фильтры по этапам -->
+      <div id="stageFilters" class="flex flex-wrap gap-2 mb-6">
+        <button data-stage="all"
+          class="stage-btn active px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition">
+          Все этапы (22)
+        </button>
+        <button data-stage="1"
+          class="stage-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+          1. Plan Mode и Git
+        </button>
+        <button data-stage="2"
+          class="stage-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+          2. UI/UX и GSAP
+        </button>
+        <button data-stage="3"
+          class="stage-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+          3. OpenAI и Fingerprint
+        </button>
+        <button data-stage="4"
+          class="stage-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+          4. Neon, ImageKit, Resend
+        </button>
+        <button data-stage="5"
+          class="stage-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+          5. Stripe и Chrome
+        </button>
+        <button data-stage="6"
+          class="stage-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+          6. Legal, полировка и Vercel
+        </button>
+      </div>
+
+      <!-- Контейнер карточек промптов -->
+      <div id="promptsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+      <!-- Сообщение, если ничего не найдено -->
+      <div id="emptyPromptsState" class="hidden text-center py-12 bg-white rounded-2xl border border-slate-200">
+        <p class="text-slate-600 font-semibold">Промпты по вашему запросу не найдены</p>
+        <p class="text-xs text-slate-400 mt-1">Попробуйте сбросить фильтр или изменить поисковый запрос</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Футер -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-16">
+    <div
+      class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+        </div>
+        <span class="text-sm font-semibold text-white">Mason AI E-Commerce · Техническая документация</span>
+      </div>
+      <div class="text-xs text-slate-400 text-center sm:text-right">
+        Next.js 16 · Neon PostgreSQL · OpenAI · Fingerprint · Stripe · ImageKit · Resend · Claude Code
+      </div>
+    </div>
+  </footer>
+
+  <!-- Лайтбокс (модальное окно для увеличения инфографики) -->
+  <div id="lightboxModal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/85 lightbox-backdrop flex items-center justify-center p-4"
+    onclick="closeLightbox(event)">
+    <div class="relative max-w-6xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl border border-slate-700"
+      onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-5 py-3 bg-slate-900 text-white border-b border-slate-800">
+        <span id="lightboxCaption" class="text-xs sm:text-sm font-semibold truncate pr-4">Просмотр схемы</span>
+        <button type="button" onclick="closeLightbox()"
+          class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
+          ✕ Закрыть
+        </button>
+      </div>
+      <div class="max-h-[82vh] overflow-auto bg-slate-100 flex items-center justify-center p-2">
+        <img id="lightboxImg" src="" alt="Увеличенная инфографика" class="max-w-full h-auto rounded-lg" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Всплывающее уведомление о копировании -->
+  <div id="toast"
+    class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastText">Промпт скопирован в буфер обмена</span>
+  </div>
+
+  <script>
+    // База всех промптов проекта Mason по 6 этапам
+    const promptsData = [
+      {
+        id: '1.1',
+        stage: '1',
+        stageLabel: 'Этап 1 · Plan Mode',
+        title: 'Системный промпт-интервьюер',
+        ruSummary: 'Запускает режим интервью перед написанием кода: запрещает агенту додумывать логику и обязывает уточнить все требования.',
+        promptText: `Go ahead and interview me about this project that I'm about to describe. Do not assume anything. Let's just decide everything from the start so that later at some point you don't really guess any features.`
+      },
+      {
+        id: '1.2',
+        stage: '1',
+        stageLabel: 'Этап 1 · Plan Mode',
+        title: 'Описание проекта и технического стека',
+        ruSummary: 'Фиксирует функциональные модули (каталог, корзина, админка, AI-чат, визуальный поиск) и точный стек (Next.js, TypeScript, Tailwind, shadcn/ui, Neon, ImageKit, Stripe, OpenAI).',
+        promptText: `I want to build a modern full stack AI powered e-commerce application with the following features: user authentication, product catalog with search and filters, product details with images and video showcases, shopping cart and wish list, Stripe payments and checkout, order history and tracking, admin dashboard (to manage products, inventory, orders and analytics), image and video uploads.
+AI powered features: AI shopping assistant (recommends products based on customer needs and budget), AI visual search (allows users to upload an image and find similar products).
+For the tech stack we would like to use Next.js and TypeScript. For styling we're going to have Tailwind CSS and shadcn/ui. For our database and authentication we're going to be using Neon. For image and video management we are going to be using ImageKit, Stripe for payments and OpenAI API for AI features. The application should have a beautiful and modern UI design.
+For now just don't build anything, but create a plan and you can also generate a Next.js application.`
+      },
+      {
+        id: '1.3',
+        stage: '1',
+        stageLabel: 'Этап 1 · Plan Mode',
+        title: 'Сохранение плана в PLAN.md и пуш в GitHub',
+        ruSummary: 'Сохраняет утверждённый план в корень репозитория как постоянный источник истины и отправляет каркас проекта в ветку master.',
+        promptText: `Now go ahead and save this entire plan under a file called PLAN.md.
+I have created the GitHub repo, please go ahead and push this to the master branch: [git remote add origin ... && git push -u origin master]`
+      },
+      {
+        id: '2.1',
+        stage: '2',
+        stageLabel: 'Этап 2 · UI/UX Дизайн',
+        title: 'Генерация главной страницы по референсу',
+        ruSummary: 'Передаёт агенту @PLAN.md и @design/ui-reference.png, задаёт использование Higgsfield MCP (модель ChatGPT 2.5, качество 1K) и работу на фейковых данных.',
+        promptText: `Okay, so now that we have our plan ready, I have provided a design file that you can take a look at. So I want you to analyze this image in detail and come up with a similar design or just get inspired by it — I don't really want you to copy it 100%, but I like the fonts, the colors, the products. So I want you to build me a UI design and let's just first get started with the landing page. For the icon you can also create something that looks good and matches the theme of our application.
+Now I want you to use the Higgsfield MCP anytime you need to generate some images or videos. For image generations you can go with ChatGPT 2.5 as the image model and for the quality don't create something like 4K or 8K, let's just go with 1K at maximum. For now just only use fake data, later at some point we're going to integrate the actual backend, authentication and so on.`
+      },
+      {
+        id: '2.2',
+        stage: '2',
+        stageLabel: 'Этап 2 · UI/UX Дизайн',
+        title: 'Корректировка Hero-секции и переход на Light Mode',
+        ruSummary: 'Прикрепляется скриншот желаемого полноэкранного баннера, удаляется переключатель тёмной темы из шапки и фиксируется светлый режим по умолчанию.',
+        promptText: `What you have generated is looking pretty cool, but to be honest, for hero section this is what I'm looking for — like a full image that you can generate and that would be similar to this one. And also by default let's go with the light mode for now, you can remove the dark mode, so from the navbar you can remove that button where we have light and dark mode switch.`
+      },
+      {
+        id: '2.3',
+        stage: '2',
+        stageLabel: 'Этап 2 · UI/UX Дизайн',
+        title: 'Анимация перехода «День → Ночь» при скролле',
+        ruSummary: 'Генерация видео смены освещения через Higgsfield MCP (модель Kling 3.0, 1K) и привязка кадров к прокрутке через GSAP.',
+        promptText: `Now I want you to animate the image in the hero section so when we scroll, it can turn on the light or it can be going from during the day to night. For this you can again use the Higgsfield MCP and you can use Kling 3.0 as the video model, use 1K quality, do not use too much credits, and you can integrate something like GSAP or any tool that would be better, so as we scroll it should have that animation.`
+      },
+      {
+        id: '2.4',
+        stage: '2',
+        stageLabel: 'Этап 2 · UI/UX Дизайн',
+        title: 'Сборка всех остальных страниц на заглушках',
+        ruSummary: 'Построение кликабельного интерфейса всех разделов (карточка товара, профиль, корзина, поиск, админка) на хардкод-данных до интеграции бэкенда.',
+        promptText: `Okay, so everything looks pretty fine. Now I want you to build the rest of the application, but again just use hardcoded fake data so we would like to see the end result what we're going to get. Once we have the entire UI design we will implement the actual logic. So for now go ahead and build things like the product detail page, profile page, cart, the search bar, admin dashboard and so on.`
+      },
+      {
+        id: '3.1',
+        stage: '3',
+        stageLabel: 'Этап 3 · OpenAI & Fingerprint',
+        title: 'Интеграция AI-консультанта OpenAI с лимитом 3 кредита',
+        ruSummary: 'Изолированное внедрение только одной фичи: подключение OpenAI API и выдача 3 бесплатных вопросов каждому пользователю.',
+        promptText: `Now I want to build this AI chatbot in my application and for this I have already got my OpenAI API key in .env. So I want you to just go ahead and implement this feature only, make sure it works and we can actually talk to OpenAI. For every single user for now let's just give three free credits so every user should be able to have three questions to ask.`
+      },
+      {
+        id: '3.2',
+        stage: '3',
+        stageLabel: 'Этап 3 · OpenAI & Fingerprint',
+        title: 'Защита лимитов AI по Fingerprint Visitor ID',
+        ruSummary: 'Перевод учёта бесплатных сообщений с аккаунта/сессии на аппаратный идентификатор устройства Visitor ID и блокировка ботов.',
+        promptText: `Add Fingerprint to my application and here is the guide: [ссылка на документацию Fingerprint].
+Now count the free AI credits per Fingerprint Visitor ID instead of per account, and don't let the bots use the AI.`
+      },
+      {
+        id: '3.3',
+        stage: '3',
+        stageLabel: 'Этап 3 · OpenAI & Fingerprint',
+        title: 'Верификация настройки после npx fingerprint',
+        ruSummary: 'Проверка интеграции после авторизации CLI в браузере перед ручным тестированием в режиме инкогнито.',
+        promptText: `So I have run the npx fingerprint setup. Now let's just check if everything is set up, then I'm going to test this out.`
+      },
+      {
+        id: '3.4',
+        stage: '3',
+        stageLabel: 'Этап 3 · OpenAI & Fingerprint',
+        title: 'Безопасный коммит с проверкой утечки секретов',
+        ruSummary: 'Обязательный аудит кодовой базы перед отправкой в GitHub, чтобы ключи из .env не попали в публичный репозиторий.',
+        promptText: `I have a bunch of different changes, please go ahead and commit everything then push it to GitHub. Before you do so just have a quick scan in my codebase so we are not exposing any kind of secrets or environment variables.`
+      },
+      {
+        id: '4.1',
+        stage: '4',
+        stageLabel: 'Этап 4 · Neon, ImageKit, Resend',
+        title: 'Подключение Neon PostgreSQL и Neon Auth',
+        ruSummary: 'Настройка БД, ORM и входа через Google + Email/пароль по инструкции из панели Neon.',
+        promptText: `I have created a Neon project and here's the entire setup guide, just go through it and set this up for this entire project: [конфигурация из панели Neon].
+For now I want you to implement the authentication — you can still have the fake data is fine, but make sure the authentication is working and for the options let's have Google authentication as well as email and password. If there is anything that you need from my end (that could be giving you an environment variable or updating something from the Neon dashboard) just let me know once you are done with everything.`
+      },
+      {
+        id: '4.2',
+        stage: '4',
+        stageLabel: 'Этап 4 · Neon, ImageKit, Resend',
+        title: 'Замена заглушек реальной БД и настройка роли Admin',
+        ruSummary: 'Перевод каталога и заказов на реальные таблицы PostgreSQL и назначение прав администратора для доступа к /admin.',
+        promptText: `For now I have deleted all the test accounts and I think authentication is working as expected. Now I want you to implement the rest of the backend where we have actual data, products, orders and so on. I also want to be able to visit /admin if this is the account that I'm logged in: [admin@email.com] — this is the admin.`
+      },
+      {
+        id: '4.3',
+        stage: '4',
+        stageLabel: 'Этап 4 · Neon, ImageKit, Resend',
+        title: 'Генерация видеообзоров 360° и стриминг ImageKit ABR',
+        ruSummary: 'Создание коротких видео товаров через Higgsfield MCP, загрузка в ImageKit и подключение адаптивного битрейта (ABR) по документации.',
+        promptText: `For now I think I have already provided the ImageKit keys under the .env file. With this in mind let's go ahead and add some product videos, so you can use my Higgsfield MCP to generate some short videos (maybe 5 to 10 seconds) and put it on some products. Store everything in the ImageKit dashboard and use the adaptive streaming for videos. Here's the documentation that you can go through and implement these features: [ссылки на документацию ImageKit Video API и ABR].`
+      },
+      {
+        id: '4.4',
+        stage: '4',
+        stageLabel: 'Этап 4 · Neon, ImageKit, Resend',
+        title: 'Исправление краша при фильтрации товаров (по скриншоту)',
+        ruSummary: 'Диагностика и исправление ошибки формирования URL-параметров при выборе фильтров в каталоге.',
+        promptText: `This looks pretty cool and clean. There is one thing that I want you to fix: anytime I select a filter or any option in the attached image, the application crashes. I think that's because of the URL, so I want you to take a look at it and fix those issues.`
+      },
+      {
+        id: '4.5',
+        stage: '4',
+        stageLabel: 'Этап 4 · Neon, ImageKit, Resend',
+        title: 'Подключение email-уведомлений Resend',
+        ruSummary: 'Привязка API-ключа Resend к шаблонам транзакционных писем подтверждения заказов.',
+        promptText: `Now go ahead and wire up Resend. I have provided the Resend API key in .env.`
+      },
+      {
+        id: '5.1',
+        stage: '5',
+        stageLabel: 'Этап 5 · Stripe & Chrome',
+        title: 'Автоматическая настройка Stripe Sandbox через Claude in Chrome',
+        ruSummary: 'Делегирование агенту навигации по кабинету Stripe в браузере для получения API-ключей и настройки Webhook.',
+        promptText: `Now I have logged into my Stripe account and I want you to use the Chrome extension (basically use my computer) — go ahead and set this up for my sandbox environment. I would like to test out the payments in my application and if you need anything just let me know.`
+      },
+      {
+        id: '5.2',
+        stage: '5',
+        stageLabel: 'Этап 5 · Stripe & Chrome',
+        title: 'Запрос объяснения архитектуры и тестовых карт отказа',
+        ruSummary: 'Просьба к агенту объяснить выполненную настройку простым языком и дать тестовую карту для проверки сценария нехватки средств.',
+        promptText: `Now as someone who doesn't know what you have done, can you please tell me what you have set up so that next time I know how can I do it by myself?
+I want to test out a failed payment, how do I do it? Do you have a different card number?`
+      },
+      {
+        id: '6.1',
+        stage: '6',
+        stageLabel: 'Этап 6 · Legal, полировка и Vercel',
+        title: 'Генерация юридических страниц (/legal/terms и /legal/privacy)',
+        ruSummary: 'Аудит всей кодовой базы агентом в роли юриста и генерация продакшен-версий пользовательского соглашения и политики конфиденциальности.',
+        promptText: `Act as a product and commercial terms counsel and investigate my entire codebase... Build it under /legal/terms — replace it with the production-ready Terms of Services.
+Now do the exact same thing for /legal/privacy.`
+      },
+      {
+        id: '6.2',
+        stage: '6',
+        stageLabel: 'Этап 6 · Legal, полировка и Vercel',
+        title: 'Реализация восстановления пароля (Forgot Password)',
+        ruSummary: 'Добавление сброса пароля через 6-значный одноразовый код Neon Auth и автоматический вход после обновления пароля.',
+        promptText: `In my application the entire authentication flow is working without really any kind of problems, but the thing is the forgot password functionality is not there yet. I want you to implement it and keep it simple, but just make sure that it is actually working.`
+      },
+      {
+        id: '6.3',
+        stage: '6',
+        stageLabel: 'Этап 6 · Legal, полировка и Vercel',
+        title: 'Аудит пробелов по PLAN.md и внедрение оставшихся фич',
+        ruSummary: 'Проверка невыполненных пунктов плана и реализация загрузки медиа из админки в ImageKit, писем о возвратах, алертов о низком остатке и удаления аккаунта.',
+        promptText: `What are the other features that we haven't really implemented yet?
+These are the features that we haven't really implemented yet (admin image and video uploads to ImageKit, refund emails, low-stock alerts, account deletion). Please go ahead and set them up.`
+      },
+      {
+        id: '6.4',
+        stage: '6',
+        stageLabel: 'Этап 6 · Legal, полировка и Vercel',
+        title: 'Финальная полировка шапки и продакшен-деплой на Vercel',
+        ruSummary: 'Замена логотипа на сумку, вертикальное выравнивание шапки, коммит в master и публикация в интернет через Vercel CLI.',
+        promptText: `Change the logo to a shopping bag icon and delete the text where it says 'goods for living'.
+Vertically align this.
+Now I want to publish this application to the web. For deployment platform we can use Vercel — deploy this app using Vercel CLI, commit and push the changes to GitHub.`
+      }
+    ];
+
+    const promptsGrid = document.getElementById('promptsGrid');
+    const emptyPromptsState = document.getElementById('emptyPromptsState');
+    const promptSearch = document.getElementById('promptSearch');
+    const stageBtns = document.querySelectorAll('.stage-btn');
+
+    let currentStage = 'all';
+    let currentQuery = '';
+
+    // Экранирование HTML
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // Отрисовка карточек промптов
+    function renderPrompts() {
+      const q = currentQuery.trim().toLowerCase();
+      const filtered = promptsData.filter((item) => {
+        const matchStage = currentStage === 'all' || item.stage === currentStage;
+        const matchQuery =
+          !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.ruSummary.toLowerCase().includes(q) ||
+          item.promptText.toLowerCase().includes(q) ||
+          item.stageLabel.toLowerCase().includes(q);
+        return matchStage && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        promptsGrid.innerHTML = '';
+        emptyPromptsState.classList.remove('hidden');
+        return;
+      }
+
+      emptyPromptsState.classList.add('hidden');
+      promptsGrid.innerHTML = filtered
+        .map(
+          (item) => `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">
+                  ${escapeHtml(item.stageLabel)}
+                </span>
+                <span class="text-xs font-mono font-bold text-slate-400">#${escapeHtml(item.id)}</span>
+              </div>
+
+              <h3 class="text-base font-bold text-slate-900 mb-1.5">${escapeHtml(item.title)}</h3>
+              <p class="text-xs text-slate-600 leading-relaxed mb-3.5">${escapeHtml(item.ruSummary)}</p>
+
+              <div class="relative bg-slate-900 text-slate-100 rounded-xl p-3.5 font-mono text-xs leading-relaxed overflow-x-auto border border-slate-800">
+                <pre class="whitespace-pre-wrap break-words font-mono text-[11.5px] text-slate-200">${escapeHtml(item.promptText)}</pre>
+              </div>
+            </div>
+
+            <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-[11px] text-slate-400">Оригинал промпта для Claude Code</span>
+              <button
+                type="button"
+                onclick="copyPrompt('${item.id}')"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-600 text-slate-700 hover:text-white text-xs font-semibold transition"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                Копировать промпт
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    // Фильтрация по кнопкам этапов
+    stageBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        stageBtns.forEach((b) => {
+          b.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+          b.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+        });
+        btn.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+        btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+
+        currentStage = btn.getAttribute('data-stage');
+        renderPrompts();
+      });
+    });
+
+    // Поиск по тексту
+    promptSearch.addEventListener('input', (e) => {
+      currentQuery = e.target.value;
+      renderPrompts();
+    });
+
+    // Копирование промпта с уведомлением
+    let toastTimeout;
+    function copyPrompt(id) {
+      const item = promptsData.find((p) => p.id === id);
+      if (!item) return;
+
+      navigator.clipboard.writeText(item.promptText).then(() => {
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toastText');
+        toastText.textContent = `Промпт #${item.id} скопирован в буфер обмена`;
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.add('translate-y-20', 'opacity-0');
+        }, 2500);
+      });
+    }
+
+    // Лайтбокс для инфографик
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+
+    function openLightbox(src, caption) {
+      lightboxImg.src = src;
+      lightboxCaption.textContent = caption;
+      lightboxModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      lightboxModal.classList.add('hidden');
+      lightboxImg.src = '';
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !lightboxModal.classList.contains('hidden')) {
+        closeLightbox();
+      }
+    });
+
+    // Мобильное меню
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+
+    // Инициализация списка промптов
+    renderPrompts();
+  </script>
+</body>
+
+</html>
