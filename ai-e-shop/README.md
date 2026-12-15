@@ -18,10 +18,10 @@
 
 ## Ключевые инструменты: Fingerprint и Claude для Google Chrome
 
-![Как работает сервис Fingerprint](./Infographics/fingerprint_protection_animated.gif)
+![Как работает сервис Fingerprint](./infographics/fingerprint_protection_animated.gif)
 
 ---
 
-![Зачем нужно расширение Claude для Google Chrome](./Infographics/claude_chrome.gif)
+![Зачем нужно расширение Claude для Google Chrome](./infographics/claude_chrome.gif)
 
 ---
