@@ -8,7 +8,7 @@
 
 ## Документация
 
-- 🌐 [Интерактивная полная техническая документация и разбор кейс](https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/open-studio.html)
+- 🌐 [Интерактивная полная техническая документация и разбор кейс](https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/open_studio.html)
 
 - 📄 [Техническая документация проекта Open Studio (PDF)](./docs/Техническая%20документация%20проекта%20Open%20Studio.pdf)
 
