@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Production AI Agent Architecture — Systems Monograph</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon light base) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents — muted authoritative steel-cobalt blue per design brief */
+      --primary: #255799;
+      --primary-hover: #1b4173;
+      --on-primary: #ffffff;
+      --primary-container: #e3ecf7;
+      --on-primary-container: #161616;
+      --secondary: #525252;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #8e6a00;
+      --warning-container: #fcf4d6;
+      --error-container: #fff1f1;
+
+      /* Data series */
+      --data-1: #255799;
+      --data-2: #525252;
+      --data-3: #198038;
+      --data-4: #6929c4;
+      --data-context: #a8a8a8;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape (Carbon: square corners, minimal softening on inputs, pills for tags only) */
+      --rounded: 0.125rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.75rem;
+
+      /* Effects & Focus */
+      --focus: #255799;
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.08);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --status-bar: 3px solid var(--primary);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.375rem, 1.5rem + 3.2vw, 3.875rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.125rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.4vw, 1.3125rem);
+      --body-size: clamp(1rem, 0.96rem + 0.15vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      margin: 0;
+      color: var(--on-surface);
+    }
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 65ch;
+      color: var(--on-surface);
+    }
+    p:last-child { margin-bottom: 0; }
+
+    .display-title {
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: 0;
+      margin-bottom: var(--space-md);
+      max-width: 22ch;
+    }
+    .display-title strong { font-weight: 600; }
+
+    .section-headline {
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.2;
+      letter-spacing: 0;
+      margin-bottom: var(--space-sm);
+    }
+    .section-headline strong { font-weight: 600; }
+
+    .subhead {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      margin-bottom: var(--space-sm);
+    }
+
+    .lede {
+      font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .code-inline {
+      font-family: var(--font-label);
+      font-size: 0.875em;
+      background-color: var(--surface-container);
+      border: var(--rule);
+      padding: 0.1em 0.35em;
+      color: var(--on-surface);
+    }
+
+    /* Section & Header structure */
+    .masthead {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xl);
+    }
+
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-xl);
+      border-bottom: var(--rule);
+    }
+
+    .section-block {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding-top: var(--space-xl);
+      border-top: var(--rule);
+    }
+
+    .section-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xs);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+    }
+
+    /* Metric Tiles */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-xl);
+    }
+
+    .metric-tile {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .metric-tile.key-tile {
+      border-bottom: var(--indicator);
+      background-color: var(--surface-container-low);
+    }
+    .metric-value {
+      font-family: var(--font-label);
+      font-size: 2rem;
+      font-weight: 300;
+      line-height: 1.15;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      margin: var(--space-xs) 0;
+    }
+    .metric-tile.key-tile .metric-value {
+      color: var(--primary);
+      font-weight: 400;
+    }
+    .metric-caption {
+      font-size: 0.875rem;
+      line-height: 1.4;
+      color: var(--on-surface-variant);
+    }
+
+    /* Carbon Layers & Panels */
+    .layer {
+      background-color: var(--surface-container);
+      border: var(--rule);
+      padding: var(--space-lg);
+    }
+    .layer-white {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-lg);
+    }
+    .layer .layer {
+      background-color: var(--background);
+      border: var(--rule);
+    }
+
+    /* Asymmetric 2-col grids */
+    .split-5-7 {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-4-8 {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-1-1 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Buttons & Interactive Controls */
+    .btn {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 500;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+      text-align: left;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+    .btn-secondary {
+      background-color: var(--background);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-secondary:hover {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: var(--rule);
+    }
+    .btn-ghost:hover {
+      background-color: var(--surface-container);
+    }
+    .btn-ghost.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      border-bottom: var(--indicator);
+      font-weight: 600;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: flex-end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 180px;
+      flex: 1 1 200px;
+    }
+
+    .field-input, .field-select {
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      height: 44px;
+      padding: 0 var(--space-md);
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: var(--rule);
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded);
+      width: 100%;
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      height: 44px;
+      background-color: var(--background);
+      border: var(--rule);
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-md);
+    }
+    .range-slider {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .number-compact {
+      width: 74px;
+      height: 32px;
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      text-align: right;
+      border: var(--rule);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      padding: 0 var(--space-xs);
+    }
+
+    /* Stack Selector List */
+    .stack-list {
+      display: flex;
+      flex-direction: column;
+      border: var(--rule);
+      background-color: var(--background);
+    }
+    .stack-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      width: 100%;
+      padding: var(--space-md);
+      background-color: var(--background);
+      border: 0;
+      border-bottom: var(--rule);
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-body);
+      color: var(--on-surface);
+      min-height: 52px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .stack-item:last-child { border-bottom: 0; }
+    .stack-item:hover { background-color: var(--surface-container-low); }
+    .stack-item.is-active {
+      background-color: var(--primary-container);
+      border-left: 3px solid var(--primary);
+    }
+    .stack-item-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-weight: 600;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+    .stack-item-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      display: block;
+      color: var(--on-surface);
+    }
+    .stack-item-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    /* Tags & Badges */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag-neutral {
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+      border: var(--rule);
+    }
+    .tag-positive {
+      background-color: var(--positive-container);
+      color: var(--positive);
+    }
+    .tag-warning {
+      background-color: var(--warning-container);
+      color: var(--warning);
+    }
+    .tag-error {
+      background-color: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Detail Key-Value Grid */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--rule);
+    }
+    .spec-cell {
+      background-color: var(--surface-container-low);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+    .spec-cell .label { margin-bottom: var(--space-xs); }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-md);
+    }
+    .tab-btn {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      background-color: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background-color: var(--surface-container-low);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+      background-color: var(--background);
+    }
+
+    /* Notification strips */
+    .notice {
+      background-color: var(--surface-container-low);
+      border: var(--rule);
+      border-left: var(--status-bar);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .notice-error { border-left-color: var(--error); background-color: var(--error-container); }
+    .notice-positive { border-left-color: var(--positive); background-color: var(--positive-container); }
+
+    /* Tables */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: var(--rule);
+      background-color: var(--background);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    thead th {
+      background-color: var(--surface-container);
+      border-bottom: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+    tbody tr:nth-child(even) {
+      background-color: var(--surface-container-low);
+    }
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    th.num, td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .sort-btn {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+      color: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .sort-btn:hover { color: var(--primary); }
+    .sort-btn.is-sorted { color: var(--primary); font-weight: 600; }
+
+    /* SVG chart and schematic wrapper */
+    .viz-frame {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-lg);
+      min-height: 290px;
+    }
+    .viz-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Stepper */
+    .stepper-track {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0;
+      border: var(--rule);
+      background-color: var(--background);
+    }
+    .step-node {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      padding: var(--space-md);
+      background-color: var(--background);
+      border: 0;
+      border-right: var(--rule);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      text-align: left;
+      min-height: 76px;
+      color: var(--on-surface);
+    }
+    .step-node:last-child { border-right: 0; }
+    .step-node:hover { background-color: var(--surface-container-low); }
+    .step-node.is-active {
+      background-color: var(--primary-container);
+      border-bottom: var(--indicator);
+    }
+    .step-node.is-done {
+      background-color: var(--surface-container-low);
+    }
+
+    /* Bug ledger cards */
+    .bug-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .bug-card {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .bug-card:hover { background-color: var(--surface-container-low); }
+    .bug-card.is-active {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+      border-bottom: var(--indicator);
+    }
+
+    /* Readiness Checklist */
+    .checklist-list {
+      display: flex;
+      flex-direction: column;
+      border: var(--rule);
+      background-color: var(--background);
+    }
+    .checklist-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      border-bottom: var(--rule);
+      cursor: pointer;
+    }
+    .checklist-row:last-child { border-bottom: 0; }
+    .checklist-row:hover { background-color: var(--surface-container-low); }
+    .checklist-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .checklist-row.is-checked .check-title {
+      color: var(--on-surface-variant);
+      text-decoration: line-through;
+    }
+    .progress-track {
+      height: 6px;
+      width: 100%;
+      background-color: var(--surface-container-high);
+      margin: var(--space-sm) 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background-color: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Container queries for adaptive internal grids */
+    .card-container { container-type: inline-size; }
+    @container (max-width: 520px) {
+      .split-1-1 { grid-template-columns: 1fr; }
+    }
+
+    /* Footer */
+    .colophon {
+      border-top: var(--rule);
+      padding-top: var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-sm);
+    }
+
+    /* Responsive mobile layout */
+    @media (max-width: 820px) {
+      .split-5-7, .split-4-8, .split-1-1 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .stepper-track {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .step-node {
+        border-right: 0;
+        border-bottom: var(--rule);
+      }
+      .step-node:last-child { border-bottom: 0; }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .layer, .layer-white, .viz-frame {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-meta">
+        <span class="label">Systems Architecture Monograph · 2026</span>
+        <span class="label">Reference Implementation: OpenStudio</span>
+      </div>
+      <h1 class="display-title">From fragile prompts to <strong>deterministic agent systems</strong></h1>
+      <p class="lede">
+        Asking an AI coding agent to generate a full production application from a single vague prompt yields brittle routes, client-side state loss, and unauthenticated API spend. Replacing guesswork with a seven-layer deterministic stack turns agentic development into durable, audited, self-healing engineering.
+      </p>
+
+      <div class="metrics-grid" aria-label="Key architectural metrics">
+        <div class="metric-tile key-tile">
+          <span class="label">Model Routing Leverage</span>
+          <div class="metric-value">20 / 22</div>
+          <span class="metric-caption">Third-party video model families callable directly via Vercel AI Gateway at 0% markup.</span>
+        </div>
+        <div class="metric-tile">
+          <span class="label">Execution Ceiling</span>
+          <div class="metric-value">30s–5m</div>
+          <span class="metric-caption">Typical serverless HTTP timeout window vs. unbounded durable tasks on Trigger.dev.</span>
+        </div>
+        <div class="metric-tile">
+          <span class="label">Code Review Scale</span>
+          <div class="metric-value">22,000+</div>
+          <span class="metric-caption">Engineering teams validating pull requests with Greptile graph-indexed agent swarms.</span>
+        </div>
+        <div class="metric-tile">
+          <span class="label">Autonomous Recovery</span>
+          <div class="metric-value">5 Stages</div>
+          <span class="metric-caption">Closed-loop Sentry Seer → Greptile 5/5 auto-merge → Railway zero-touch redeploy.</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: SEVEN-LAYER ARCHITECTURE -->
+    <section class="section-block" aria-labelledby="sec1-title">
+      <div class="section-header">
+        <span class="label">01 · Architectural Foundation</span>
+        <h2 class="section-headline" id="sec1-title">Deterministic building blocks <strong>eliminate agent guesswork</strong></h2>
+        <p>
+          Because agentic code generation is non-deterministic, two identical prompts can invent incompatible architectures. Encoding explicit building blocks in <span class="code-inline">AGENTS.md</span> and loading version-matched skills (<span class="code-inline">skills.sh</span>) forces the coding agent to assemble proven primitives instead of reinventing infrastructure.
+        </p>
+      </div>
+
+      <div class="split-5-7">
+        <div>
+          <span class="label" style="margin-bottom: var(--space-sm);">Select Architecture Layer</span>
+          <div class="stack-list" id="stack-list" role="tablist" aria-label="Seven architecture layers">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="layer-white card-container" id="stack-inspector" role="tabpanel" aria-live="polite">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: DURABLE WORKFLOWS (TRIGGER.DEV) -->
+    <section class="section-block" aria-labelledby="sec2-title">
+      <div class="section-header">
+        <span class="label">02 · Durable Background Workflows (Trigger.dev)</span>
+        <h2 class="section-headline" id="sec2-title">Durable execution <strong>decouples compute from browser tabs</strong></h2>
+        <p>
+          When media generation runs inside a synchronous Next.js route (<span class="code-inline">POST /api/video</span>), an open HTTP request keeps billing while waiting for upstream AI inference. Closing the laptop tab, redeploying the web server, or hitting a 30s–5m gateway timeout destroys the paid job. Trigger.dev (<span class="code-inline">v4.9.3</span>, Apache-2.0 core) moves execution to isolated background workers that sleep for free during waits and stream live status over WebSockets (<span class="code-inline">useRealtimeRun</span>).
+        </p>
+      </div>
+
+      <div class="layer">
+        <div class="control-row" style="margin-bottom: var(--space-lg);">
+          <div class="field-group">
+            <label class="label" for="sim-workflow">Workflow Pattern</label>
+            <select class="field-select" id="sim-workflow" onchange="setSimWorkflow(this.value)">
+              <option value="single">Single Video Gen (Seedance 2.5)</option>
+              <option value="multistep">Multi-Step Motion Transfer (Genjutsu)</option>
+              <option value="hitl">Human-in-the-Loop Waitpoint</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="label" for="sim-event">Runtime Fault / User Event</label>
+            <select class="field-select" id="sim-event" onchange="setSimEvent(this.value)">
+              <option value="normal">Normal Completion</option>
+              <option value="tab_close">User Closes Tab at 12s</option>
+              <option value="redeploy">Web Server Redeploys at 20s</option>
+              <option value="step_fail">Step 2 Provider Error at 38s</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="label" for="sim-duration-slider">Inference Duration (Seconds)</label>
+            <div class="range-wrap">
+              <input class="range-slider" type="range" id="sim-duration-slider" min="15" max="300" step="5" value="95" oninput="syncDurationFromSlider(this.value)">
+              <input class="number-compact" type="number" id="sim-duration-input" min="15" max="300" step="5" value="95" aria-label="Inference duration numeric input" oninput="syncDurationFromInput(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="split-1-1 card-container" id="sim-comparison" style="margin-bottom: var(--space-lg);">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="viz-frame" id="sim-chart-container">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md);">
+            <div>
+              <h3 class="subhead" style="margin-bottom: 2px;">Request Lifecycle &amp; Billed Active Compute</h3>
+              <span class="label">HTTP Timeout Ceiling (60s Serverless / 300s Max) vs. Trigger.dev Sleep-on-Wait</span>
+            </div>
+            <div style="display: flex; gap: var(--space-md); flex-wrap: wrap;">
+              <span class="label" style="color: var(--error);">■ HTTP Held Open</span>
+              <span class="label" style="color: var(--primary);">■ Trigger Active Compute</span>
+              <span class="label" style="color: var(--positive);">■ Trigger Zero-Cost Wait</span>
+            </div>
+          </div>
+          <svg id="sim-svg" class="viz-svg" viewBox="0 0 760 220" role="img" aria-label="Comparison chart of HTTP open connection time versus Trigger.dev active compute"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: RAILWAY + CLERK + PERSISTENCE -->
+    <section class="section-block" aria-labelledby="sec3-title">
+      <div class="section-header">
+        <span class="label">03 · Intelligent Hosting, Auth &amp; Credit Ledger (Railway + Clerk)</span>
+        <h2 class="section-headline" id="sec3-title">Auth gates and persistent storage <strong>protect margins and user outputs</strong></h2>
+        <p>
+          An unauthenticated video endpoint lets any caller drain your AI Gateway balance, while saving provider URLs in browser storage means paid videos vanish when upstream links expire after 24 hours. Combining <strong>Clerk</strong> (<span class="code-inline">proxy.ts</span> middleware, Organizations, B2B plans) with <strong>Railway</strong> (PostgreSQL + Drizzle ORM, private S3 media buckets, PR preview environments, and hard spending limits) closes both gaps.
+        </p>
+      </div>
+
+      <div class="split-4-8">
+        <div class="layer">
+          <span class="label" style="margin-bottom: var(--space-sm);">Credit &amp; Rate-Limit Simulator</span>
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div class="field-group" style="min-width: 0;">
+              <label class="label" for="clerk-plan">Clerk B2B Plan</label>
+              <select class="field-select" id="clerk-plan" onchange="updateEconomics()">
+                <option value="free">Starter (1 Dev · 50 Greptile cr/mo)</option>
+                <option value="studio" selected>Studio Org Plan (Shared Ledger)</option>
+                <option value="scale">Scale Org Plan (High Volume)</option>
+              </select>
+            </div>
+
+            <div class="field-group" style="min-width: 0;">
+              <label class="label" for="econ-prs-slider">Monthly Pull Requests Reviewed</label>
+              <div class="range-wrap">
+                <input class="range-slider" type="range" id="econ-prs-slider" min="5" max="150" step="5" value="40" oninput="syncPrsFromSlider(this.value)">
+                <input class="number-compact" type="number" id="econ-prs-input" min="5" max="150" step="5" value="40" aria-label="Monthly PRs numeric input" oninput="syncPrsFromInput(this.value)">
+              </div>
+            </div>
+
+            <div class="field-group" style="min-width: 0;">
+              <label class="label" for="greptile-tier">Greptile Review Depth</label>
+              <select class="field-select" id="greptile-tier" onchange="updateEconomics()">
+                <option value="1">Base Review (1 credit / PR)</option>
+                <option value="3" selected>Plus Review (3 credits / PR)</option>
+                <option value="10">Apex Review (10 credits / PR)</option>
+                <option value="6">Plus + TREX Runtime (6 credits / PR)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="econ-readout" style="margin-top: var(--space-lg); padding-top: var(--space-md); border-top: var(--rule); display: flex; flex-direction: column; gap: var(--space-sm);">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div>
+          <span class="label" style="margin-bottom: var(--space-sm);">Architecture Evolution: Localhost MVP vs. Production Foundation</span>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Subsystem</th>
+                  <th scope="col">Naive MVP (Fails in Prod)</th>
+                  <th scope="col">Production Foundation (OpenStudio)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Auth Gate</strong></td>
+                  <td>Open <span class="code-inline">POST /api/video</span> route; anyone triggers paid inference.</td>
+                  <td><span class="code-inline">clerkMiddleware()</span> in <span class="code-inline">proxy.ts</span> (Next.js 16+); deferred prompt auto-resumes post-login with cross-tab lock.</td>
+                </tr>
+                <tr>
+                  <td><strong>Abuse Guardrails</strong></td>
+                  <td>Unlimited parallel clicks; zero per-user daily caps.</td>
+                  <td>Per-user concurrency limit of <span class="code-inline">1</span> job + hardcoded <span class="code-inline">10/day</span> cap (or shared Org credit ledger).</td>
+                </tr>
+                <tr>
+                  <td><strong>Media Persistence</strong></td>
+                  <td>Ephemeral provider URL stored in browser local storage; expires in ~24h.</td>
+                  <td>Trigger worker streams output to private Railway S3 bucket and indexes storage key in PostgreSQL via Drizzle.</td>
+                </tr>
+                <tr>
+                  <td><strong>Billing &amp; Refunds</strong></td>
+                  <td>No ledger; failed runs leave users unrefunded or double-charged.</td>
+                  <td>Atomic credit deduction at provider cost + margin; webhook handler (<span class="code-inline">/api/webhooks/clerk</span>) + auto-refund on job failure.</td>
+                </tr>
+                <tr>
+                  <td><strong>Deployment &amp; Preview</strong></td>
+                  <td>Manual local dev server; single branch.</td>
+                  <td>Railway auto-deploys <span class="code-inline">main</span>, clones full PR preview environments, exposes <span class="code-inline">100 Gbps</span> internal network and hard spend caps.</td>
+                </tr>
+                <tr>
+                  <td><strong>Observability</strong></td>
+                  <td>Terminal logs lost on restart.</td>
+                  <td>RailQL queries across logs, metrics, and HTTP traces; Bilt benchmark demonstrates <span class="code-inline">1,500+ req/sec</span> at <span class="code-inline">&lt;50ms</span> latency.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: GREPTILE AUTOMATED CODE REVIEW -->
+    <section class="section-block" aria-labelledby="sec4-title">
+      <div class="section-header">
+        <span class="label">04 · Graph-Indexed Code Review (Greptile)</span>
+        <h2 class="section-headline" id="sec4-title">Multi-agent review <strong>catches cross-file bugs beyond the diff</strong></h2>
+        <p>
+          Standard LLM diff checkers miss regressions in distant callers. Greptile constructs a full dependency graph of files and functions (Step 01), dispatches a swarm of parallel agents for P1/P2 logic and security audits (Step 02), and learns team conventions from PR replies and custom rules (Step 03). Even top frontier coding models leave subtle race conditions and credit leaks that Greptile flags before merge.
+        </p>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md);">
+        <div class="tab-bar" role="tablist" aria-label="Filter verified bug catches" style="margin-bottom: 0; border-bottom: 0;">
+          <button type="button" class="tab-btn is-active" onclick="filterBugs('all', this)">All Findings (6)</button>
+          <button type="button" class="tab-btn" onclick="filterBugs('security', this)">Security &amp; Auth (2)</button>
+          <button type="button" class="tab-btn" onclick="filterBugs('billing', this)">Concurrency &amp; Billing (2)</button>
+          <button type="button" class="tab-btn" onclick="filterBugs('oss', this)">Open Source Catches (3)</button>
+        </div>
+        <span class="label" id="bug-count-label">Showing 6 verified catches</span>
+      </div>
+
+      <div class="bug-grid" id="bug-grid">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="layer-white" id="bug-detail-panel" aria-live="polite">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- SECTION 5: SENTRY SEER SELF-HEALING LOOP -->
+    <section class="section-block" aria-labelledby="sec5-title">
+      <div class="section-header">
+        <span class="label">05 · Autonomous Self-Healing Loop (Sentry Seer + Greptile + Railway)</span>
+        <h2 class="section-headline" id="sec5-title">Closed-loop observability <strong>patches production faults before users report them</strong></h2>
+        <p>
+          When a user triggers an unanticipated edge case—such as entering a non-ASCII Japanese prompt that breaks file download encoding—traditional support loops stall on vague "download broken" tickets. Wiring Sentry SDKs (Next.js web + Trigger.dev tasks) with Session Replay, Sentry Seer AutoFix, Greptile 5/5 auto-merge, and Railway CI/CD turns runtime crashes into automated pull requests.
+        </p>
+      </div>
+
+      <div class="layer">
+        <div class="control-row" style="justify-content: space-between; margin-bottom: var(--space-md);">
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+            <button type="button" class="btn btn-ghost is-active" id="inc-btn-ascii" onclick="selectIncident('ascii')">Scenario A: Non-ASCII Prompt Download TypeError</button>
+            <button type="button" class="btn btn-ghost" id="inc-btn-replay" onclick="selectIncident('replay')">Scenario B: Image Generation Fault (Session Replay)</button>
+          </div>
+          <div style="display: flex; gap: var(--space-sm);">
+            <button type="button" class="btn btn-secondary" onclick="stepLoop(-1)">Previous Stage</button>
+            <button type="button" class="btn btn-primary" onclick="stepLoop(1)">Advance Stage</button>
+          </div>
+        </div>
+
+        <div class="stepper-track" id="loop-stepper" role="tablist" aria-label="Five stages of the self-healing loop">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="layer-white" id="loop-detail" style="margin-top: var(--space-md);" aria-live="polite">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: COMPARISON TABLES & PRODUCTION CHECKLIST -->
+    <section class="section-block" aria-labelledby="sec6-title">
+      <div class="section-header">
+        <span class="label">06 · Reference Matrices &amp; Readiness Audit</span>
+        <h2 class="section-headline" id="sec6-title">Platform tradeoffs and <strong>production verification checklist</strong></h2>
+        <p>
+          Compare execution architectures and platform specifications across the stack, then audit your own agent deployment against the production gates verified in OpenStudio. Checklist progress is saved automatically.
+        </p>
+      </div>
+
+      <!-- Table 1: Execution Models -->
+      <div>
+        <span class="label" style="margin-bottom: var(--space-sm);">Table A · Execution Model Comparison</span>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Dimension</th>
+                <th scope="col">Synchronous Next.js Route</th>
+                <th scope="col">Durable Trigger.dev Task</th>
+                <th scope="col">Chained Multi-Step Agent (Genjutsu / chat.agent)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Execution Window</strong></td>
+                <td>Bounded by host HTTP limit (<span class="mono">30s–5m</span>).</td>
+                <td>No default <span class="mono">maxDuration</span> ceiling.</td>
+                <td>Long-running multi-stage pipelines + durable chat turns.</td>
+              </tr>
+              <tr>
+                <td><strong>Idle Wait Billing</strong></td>
+                <td>Bills full wall-clock duration while HTTP socket remains open.</td>
+                <td>Sleeps during external API / webhook waits (<span class="mono">$0</span> idle compute).</td>
+                <td>Sleeps across multi-step waits and human <span class="mono">waitpoint</span> pauses.</td>
+              </tr>
+              <tr>
+                <td><strong>Browser Tab Closure</strong></td>
+                <td>Result lost; orphaned upstream inference still incurs cost.</td>
+                <td>Continues on Trigger cloud; state pushed via <span class="mono">useRealtimeRun</span>.</td>
+                <td>Survives refreshes, device switches, and server redeploys.</td>
+              </tr>
+              <tr>
+                <td><strong>Failure Recovery</strong></td>
+                <td>Full retry from scratch required by user.</td>
+                <td>Automatic retry on the exact failed step.</td>
+                <td>Per-step idempotency, isolated retries, and automatic credit refunds.</td>
+              </tr>
+              <tr>
+                <td><strong>Client Transport</strong></td>
+                <td>Repeated <span class="mono">GET /api/status</span> polling.</td>
+                <td>Managed WebSocket real-time stream.</td>
+                <td>Resumable two-way streams via <span class="mono">useChat</span> / real-time hooks.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Table 2: Sortable & Filterable Platform Matrix -->
+      <div>
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-md); margin-bottom: var(--space-sm);">
+          <span class="label">Table B · Core Stack Platform Matrix (Click Headers to Sort)</span>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);">
+            <button type="button" class="btn btn-ghost is-active" style="min-height: 36px; padding: 0 var(--space-md);" onclick="filterPlatformTable('all', this)">All (7)</button>
+            <button type="button" class="btn btn-ghost" style="min-height: 36px; padding: 0 var(--space-md);" onclick="filterPlatformTable('compute', this)">Execution &amp; AI</button>
+            <button type="button" class="btn btn-ghost" style="min-height: 36px; padding: 0 var(--space-md);" onclick="filterPlatformTable('infra', this)">Auth &amp; Infra</button>
+            <button type="button" class="btn btn-ghost" style="min-height: 36px; padding: 0 var(--space-md);" onclick="filterPlatformTable('qa', this)">QA &amp; Self-Healing</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col"><button type="button" class="sort-btn is-sorted" id="sort-name" onclick="sortPlatformTable('name')">Platform ↕</button></th>
+                <th scope="col"><button type="button" class="sort-btn" id="sort-layer" onclick="sortPlatformTable('layer')">Architectural Layer ↕</button></th>
+                <th scope="col"><button type="button" class="sort-btn" id="sort-license" onclick="sortPlatformTable('license')">Model / License ↕</button></th>
+                <th scope="col">Pricing &amp; Free Tier</th>
+                <th scope="col">Primary Failure Prevented</th>
+              </tr>
+            </thead>
+            <tbody id="platform-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive Production Readiness Checklist -->
+      <div class="layer">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-md); margin-bottom: var(--space-md);">
+          <div>
+            <span class="label">Interactive Audit · State Persisted Automatically</span>
+            <h3 class="subhead" style="margin: var(--space-xs) 0 0 0;">Production Agent Readiness Checklist</h3>
+          </div>
+          <div style="display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+            <span class="mono" id="checklist-score" style="font-size: 1.125rem; font-weight: 600; color: var(--primary);">0 / 8 verified</span>
+            <button type="button" class="btn btn-secondary" onclick="exportChecklist()">Export Summary</button>
+            <button type="button" class="btn btn-ghost" id="reset-checklist-btn" onclick="resetChecklist(this)">Reset Audit</button>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="checklist-progress" style="width: 0%;"></div>
+        </div>
+
+        <div class="checklist-list" id="checklist-list" style="margin-top: var(--space-md);">
+          <!-- Populated by JS -->
+        </div>
+        <div id="checklist-feedback" style="margin-top: var(--space-sm); font-size: 0.875rem; color: var(--on-surface-variant);" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- COLOPHON -->
+    <footer class="colophon">
+      <span class="label">Sources &amp; Technical Grounding</span>
+      <p>
+        Synthesized from source engineering specifications and documentation: OpenStudio open-source reference architecture and build workflow (Code With Antonio / GitHub <span class="code-inline">code-with-antonio/open-studio</span>), Trigger.dev durable execution documentation, Greptile AI code review specifications and OSS PR case studies (NVIDIA DALI, Meta PyTorch OpenEnv, Solana Kora), Clerk Next.js App Router Core 3 quickstart, Railway intelligent cloud infrastructure overview, and Sentry Seer autonomous self-healing workflow notes.
+      </p>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DATA DEFINITIONS (Backtick literals throughout to avoid quote escaping issues)
+    // =========================================================================
+    const STACK_LAYERS = [
+      {
+        id: `design`,
+        num: `01`,
+        name: `Design & UI Primitives`,
+        tools: `Mobbin · Paper MCP · shadcn/ui`,
+        summary: `Instead of letting a coding agent invent custom layouts and CSS from memory, reference flows are sourced from Mobbin, composed into multi-screen frames in Paper, and mapped directly onto reusable shadcn/ui components via installed agent skills.`,
+        keyFiles: `components.json · components/ · public/art/`,
+        failurePrevented: `Eliminates generic AI-generated interfaces, inconsistent spacing, and unmaintainable one-off component trees.`,
+        agentMethod: `skills.sh shadcn skill (project-scoped symlink) + Paper MCP screenshot loop`,
+        metricLabel: `UI Workflow`,
+        metricValue: `4 Paper chapters (01–04) mapped 1:1 to shadcn/ui`
+      },
+      {
+        id: `framework`,
+        num: `02`,
+        name: `Framework & Model Router`,
+        tools: `Next.js 16 · React 19 · Vercel AI SDK & AI Gateway`,
+        summary: `Next.js 16 serves the Studio UI and validation API routes while bundling framework-versioned agent skills inside node_modules. Research via Firecrawl reveals 20 of 22 commercial video model families can be invoked directly through Vercel AI Gateway with zero markup.`,
+        keyFiles: `app/ · lib/catalog.ts · next.config.ts`,
+        failurePrevented: `Avoids paying reseller markups on wrapped third-party video APIs and prevents stale framework API hallucinations.`,
+        agentMethod: `Bundled Next.js skills + AI SDK skill for experimental generateVideo`,
+        metricLabel: `Gateway Leverage`,
+        metricValue: `20 / 22 model families · 0% markup · $10 min`
+      },
+      {
+        id: `research`,
+        num: `03`,
+        name: `Research Infrastructure`,
+        tools: `Firecrawl · Alexandria Knowledge Library`,
+        summary: `Replaces outdated model training-data guesses with live structured web retrieval across developer docs, pricing matrices, SDK signatures, and licensing terms before writing integration code.`,
+        keyFiles: `.agents/skills/ · lib/catalog.ts`,
+        failurePrevented: `Prevents agents from recommending deprecated model endpoints, unverified open-source licenses, or overpriced API wrappers.`,
+        agentMethod: `Firecrawl MCP plugin + Alexandria structured index`,
+        metricLabel: `Trial Capacity`,
+        metricValue: `10,000 free credits · Open-source & self-hostable`
+      },
+      {
+        id: `durable`,
+        num: `04`,
+        name: `Durable Background Workflows`,
+        tools: `Trigger.dev v4.9.3 · useRealtimeRun`,
+        summary: `Extracts multi-minute AI video generation and multi-step chained workflows (such as motion transfer) out of HTTP handlers into isolated workers. Tasks sleep with zero compute billing while waiting on upstream providers and stream state over WebSockets.`,
+        keyFiles: `trigger.config.ts · src/trigger/ · generate-video task`,
+        failurePrevented: `Eliminates 30s–5m HTTP timeouts, lost jobs when browser tabs close, and wasted billing on idle open connections.`,
+        agentMethod: `Trigger.dev MCP + installed Trigger skills (tasks, queues, waitpoints)`,
+        metricLabel: `Runtime Core`,
+        metricValue: `Apache-2.0 · No default maxDuration · $0 idle sleep`
+      },
+      {
+        id: `auth`,
+        num: `05`,
+        name: `Auth, Orgs & Credit Ledger`,
+        tools: `Clerk Core 3 · Organizations · Billing Webhooks`,
+        summary: `Clerk gates paid routes via clerkMiddleware() in proxy.ts (the Next.js 16+ filename convention), manages B2B studio and scale organization plans, and syncs subscription events into a PostgreSQL credit ledger with automatic refunds on job failure.`,
+        keyFiles: `proxy.ts · lib/credits.ts · app/api/webhooks/clerk/route.ts`,
+        failurePrevented: `Stops unauthenticated users from draining AI Gateway funds and eliminates hand-rolled session or OAuth vulnerabilities.`,
+        agentMethod: `Clerk CLI (npx clerk init / doctor) + @clerk/ui shadcn theme`,
+        metricLabel: `Guardrails`,
+        metricValue: `Per-user concurrency = 1 · Daily cap = 10 + Org ledger`
+      },
+      {
+        id: `infra`,
+        num: `06`,
+        name: `Hosting, Postgres & Object Storage`,
+        tools: `Railway · PostgreSQL + Drizzle ORM · Private S3 Bucket`,
+        summary: `Hosts the Next.js web service, managed Postgres database, and private S3-compatible media storage on one canvas with 100 Gbps private networking, automatic main-branch CI/CD, isolated PR preview environments, and hard spending limits.`,
+        keyFiles: `drizzle.config.ts · lib/db/schema.ts · lib/storage.ts`,
+        failurePrevented: `Prevents paid generated videos from disappearing when 24-hour upstream provider URLs expire or users switch devices.`,
+        agentMethod: `Railway CLI + MCP server + RailQL log/trace queries`,
+        metricLabel: `Scale & Network`,
+        metricValue: `1,500+ req/s (<50ms) · 100 Gbps internal · $20 starter`
+      },
+      {
+        id: `qa`,
+        num: `07`,
+        name: `Automated Review & Self-Healing`,
+        tools: `Greptile · Sentry · Seer AutoFix`,
+        summary: `Greptile indexes the full codebase graph and runs parallel agents on every PR for P1/P2 logic and security flaws. In production, Sentry captures runtime traces and Session Replay, triggering Seer AutoFix to draft PRs that Greptile reviews and auto-merges.`,
+        keyFiles: `instrumentation.ts · instrumentation-client.ts · sentry.*.config.ts`,
+        failurePrevented: `Catches race conditions, unrefunded credit leaks, and edge-case crashes (such as non-ASCII filenames) before users file tickets.`,
+        agentMethod: `Greptile GitHub App + Fix in Claude / /greploop + Sentry Seer`,
+        metricLabel: `Validation Loop`,
+        metricValue: `22,000+ Greptile teams · 5/5 auto-merge · 3mo Sentry promo`
+      }
+    ];
+
+    const BUG_CASES = [
+      {
+        id: `pr1`,
+        category: `security`,
+        title: `OpenStudio PR #1 — Unauthenticated Paid Endpoint`,
+        repo: `code-with-antonio/open-studio`,
+        badge: `Confidence 3 / 5 · Critical`,
+        badgeType: `error`,
+        file: `app/api/video/route.ts`,
+        finding: `Anyone on the internet can invoke POST /api/video to trigger paid Seedance 2.5 runs billed to the server's AI Gateway key with no authentication or rate limit. Additionally, generating a new video overwrites prior browser local history.`,
+        fix: `Deferred until infrastructure PRs landed: gated route with Clerk auth() in PR #3 and moved persistence from local storage to PostgreSQL + Railway S3.`
+      },
+      {
+        id: `pr3`,
+        category: `billing`,
+        title: `OpenStudio PR #3 — Cross-Tab Sign-In Duplicate Race`,
+        repo: `code-with-antonio/open-studio`,
+        badge: `Confidence 4 / 5 · P1 + Security`,
+        badgeType: `warning`,
+        file: `app/create/video/page.tsx & api/video`,
+        finding: `Three issues caught: (1) P1 race where two open tabs both receive a Clerk sign-in event and consume the same saved prompt, firing duplicate paid video jobs; (2) Generate button clickable before Clerk finishes loading; (3) Logged-in users still had unlimited paid runs.`,
+        fix: `Added a cross-tab lock before reading/deleting the deferred prompt, disabled Generate until Clerk loads, and enforced concurrency = 1 + 10/day rate limit.`
+      },
+      {
+        id: `pr4`,
+        category: `billing`,
+        title: `OpenStudio PR #4 — Seven Credit Ledger & Webhook Leaks`,
+        repo: `code-with-antonio/open-studio`,
+        badge: `7 Valid Flags · Billing`,
+        badgeType: `error`,
+        file: `lib/credits.ts · app/api/webhooks/clerk/route.ts`,
+        finding: `Greptile flagged seven critical edge cases missed by the coding model: running jobs losing charges, failed refunds failing to recover, removing queued jobs losing credits, stale balance overwriting new balance, failed batches leaving orphaned S3 files, unlimited uploads with no quota, and unbounded webhook request body buffering.`,
+        fix: `Passed all seven findings back to the coding agent in a single remediation batch prior to database migration and Trigger production deploy.`
+      },
+      {
+        id: `nvidia`,
+        category: `oss`,
+        title: `NVIDIA / DALI — Unbalanced CUDA Release`,
+        repo: `NVIDIA/DALI · 8.6k★ · 1.3k forks`,
+        badge: `OSS · Memory & Context`,
+        badgeType: `neutral`,
+        file: `dali/core/device_guard.cc`,
+        finding: `Unbalanced CUDA device guard release path wipes active GPU execution context across callers outside the immediate diff.`,
+        fix: `Flagged by Greptile graph traversal across C++ guard destructors and caller boundaries before merge.`
+      },
+      {
+        id: `pytorch`,
+        category: `oss`,
+        title: `Meta PyTorch / OpenEnv — Undefined step() Method`,
+        repo: `meta-pytorch/OpenEnv · 1.8k★ · 350 forks`,
+        badge: `OSS · Runtime Breakage`,
+        badgeType: `neutral`,
+        file: `envs/repl_env/server/repl_environment.py`,
+        finding: `Reference to an undefined method inside the Python REPL server environment breaks every execution of step().`,
+        fix: `Detected via dependency graph inspection across environment subclasses.`
+      },
+      {
+        id: `solana`,
+        category: `oss`,
+        title: `Solana / Kora — Mid-Loop Overflow Orphaned Keys`,
+        repo: `solana-foundation/kora · 174★ · 249 forks`,
+        badge: `OSS · Rust Safety`,
+        badgeType: `neutral`,
+        file: `crates/lib/src/transaction/instruction_util.rs`,
+        finding: `A mid-loop arithmetic or capacity overflow exits early while leaving partially written instruction keys orphaned in transaction state.`,
+        fix: `Flagged by parallel agent swarm inspecting Rust loop invariants.`
+      }
+    ];
+
+    const INCIDENTS = {
+      ascii: {
+        label: `Non-ASCII Japanese Prompt Download TypeError`,
+        stages: [
+          {
+            step: `01`,
+            name: `Capture`,
+            actor: `Sentry Web SDK`,
+            status: `Exception Logged`,
+            summary: `A user enters an image prompt in Japanese and clicks Download. The filename generator fails on non-Latin characters, throwing a TypeError instead of saving the file. Sentry captures the stack trace, route, and browser context automatically.`,
+            artifactLabel: `Telemetry Captured`,
+            artifactBody: `TypeError in download filename sanitizer when prompt contains non-ASCII Unicode characters. Previously, users only reported "download is broken" while English tests passed.`
+          },
+          {
+            step: `02`,
+            name: `Diagnose`,
+            actor: `Sentry Seer AutoFix`,
+            status: `Root Cause Mapped`,
+            summary: `Seer inspects the repository linked via Sentry GitHub Integration, correlates the stack frame to the exact file and line, and identifies why ASCII-only filename assumptions reject multi-byte characters.`,
+            artifactLabel: `Seer Root-Cause Analysis`,
+            artifactBody: `Target function generates Content-Disposition / download filenames directly from the raw prompt string without ASCII fallback or UTF-8 filename* encoding.`
+          },
+          {
+            step: `03`,
+            name: `Patch`,
+            actor: `Seer AutoFix Agent`,
+            status: `Pull Request Opened`,
+            summary: `Seer formulates an implementation plan, writes the minimal code patch sanitizing non-ASCII prompt filenames safely, and opens a GitHub Pull Request automatically.`,
+            artifactLabel: `Automated PR Action`,
+            artifactBody: `Branch created by Seer AutoFix · Patch sanitizes unsafe/non-ASCII header characters with deterministic fallback slug + opens PR against main.`
+          },
+          {
+            step: `04`,
+            name: `Validate`,
+            actor: `Greptile Agent Swarm`,
+            status: `Confidence 5 / 5`,
+            summary: `Greptile automatically indexes the Seer PR, runs parallel logic and security agents across callers, assigns a 5/5 confidence score, and auto-merges when auto-merge on 5/5 is enabled.`,
+            artifactLabel: `Greptile Review Output`,
+            artifactBody: `Security Review: Clean · P1/P2 Findings: 0 · Confidence Score: 5/5 · Auto-merge policy satisfied.`
+          },
+          {
+            step: `05`,
+            name: `Redeploy`,
+            actor: `Railway CI/CD`,
+            status: `Live in Production`,
+            summary: `Merging into main triggers Railway's connected GitHub CI/CD pipeline, building and deploying the patched web service with zero manual developer intervention.`,
+            artifactLabel: `Deployment State`,
+            artifactBody: `Railway web service rebuilt from merged main commit · Production download flow restored before user ticket triage.`
+          }
+        ]
+      },
+      replay: {
+        label: `Image Generation Auth Fault (Session Replay)`,
+        stages: [
+          {
+            step: `01`,
+            name: `Capture`,
+            actor: `Sentry Tracing + Replay`,
+            status: `Auto-Triggered Event`,
+            summary: `A user types "Sentry demo" in the Image studio and clicks Generate. An error banner ("Could not start the generation") triggers Sentry's Session Replay, recording exact DOM clicks and network state leading to the fault.`,
+            artifactLabel: `Session Replay + Trace`,
+            artifactBody: `Video replay attached to Sentry Issue · Shows exact input sequence, button click, and failed POST payload before error boundary rendered.`
+          },
+          {
+            step: `02`,
+            name: `Diagnose`,
+            actor: `Sentry Seer (Auto-Triggered)`,
+            status: `Auto-Started on Ingestion`,
+            summary: `Because Seer AutoFix is configured to auto-trigger on event ingestion for both OpenStudio Web and OpenStudio Tasks, analysis begins seconds after the error arrives—without manual clicks.`,
+            artifactLabel: `Seer Ingestion Trigger`,
+            artifactBody: `Trigger source: Auto-triggered on event ingestion · Linked repos: open-studio (Web + Trigger worker projects).`
+          },
+          {
+            step: `03`,
+            name: `Patch`,
+            actor: `Seer AutoFix Agent`,
+            status: `Pull Request Opened`,
+            summary: `Seer traces the generation guard condition in the Next.js API route and opens a GitHub Pull Request containing the targeted fix and regression context.`,
+            artifactLabel: `Automated PR Action`,
+            artifactBody: `PR opened automatically in GitHub repository referencing Sentry Issue ID and Session Replay timeline.`
+          },
+          {
+            step: `04`,
+            name: `Validate`,
+            actor: `Greptile Agent Swarm`,
+            status: `Automated PR Audit`,
+            summary: `Greptile reviews the Seer PR against the repository graph, verifying no credit-ledger or Clerk auth regressions were introduced beyond the diff.`,
+            artifactLabel: `Greptile Review Output`,
+            artifactBody: `Cross-file graph check verified · If configured for 5/5 auto-merge, manual approval step is eliminated completely.`
+          },
+          {
+            step: `05`,
+            name: `Redeploy`,
+            actor: `Railway + Trigger.dev`,
+            status: `Synced Deploy`,
+            summary: `Railway deploys the updated Next.js container automatically on merge, keeping web routes and Sentry source maps (<span class="code-inline">SENTRY_AUTH_TOKEN</span>) aligned.`,
+            artifactLabel: `Production Health`,
+            artifactBody: `Web service live on Railway · Source maps uploaded · Subsequent image generations succeed cleanly.`
+          }
+        ]
+      }
+    };
+
+    const PLATFORMS = [
+      {
+        name: `Trigger.dev`,
+        group: `compute`,
+        layer: `Durable Execution`,
+        license: `Apache-2.0 (Self-host or Cloud)`,
+        pricing: `Free tier + usage; $0 compute during task wait/sleep`,
+        failure: `HTTP 30s–5m timeouts, tab-close job loss, full-pipeline retries`
+      },
+      {
+        name: `Vercel AI Gateway`,
+        group: `compute`,
+        layer: `Model Router`,
+        license: `Managed API Router (AI SDK)`,
+        pricing: `0% markup, no platform fee ($10 min deposit)`,
+        failure: `Reseller markups and lock-in across 20/22 third-party video families`
+      },
+      {
+        name: `Railway`,
+        group: `infra`,
+        layer: `Hosting, Postgres & S3`,
+        license: `Managed Intelligent Cloud`,
+        pricing: `Usage-metered per min (CPU/RAM), hard spend limits, $20 starter`,
+        failure: `24h expiring media links, VPC networking setup, unpreviewed PRs`
+      },
+      {
+        name: `Clerk`,
+        group: `infra`,
+        layer: `Auth, Orgs & Billing`,
+        license: `Managed Auth (Core 3 SDK)`,
+        pricing: `Keyless dev free; Org billing plans (studio / scale)`,
+        failure: `Unauthenticated paid inference endpoints, fragile hand-rolled OAuth`
+      },
+      {
+        name: `Greptile`,
+        group: `qa`,
+        layer: `Graph-Indexed Code Review`,
+        license: `Proprietary + Self-Hosted Option`,
+        pricing: `Starter free (50 cr/mo); Pro $0 seat + $1/cr (Base 1, Plus 3, Apex 10, TREX 3)`,
+        failure: `Cross-file logic regressions, race conditions, credit ledger exploits`
+      },
+      {
+        name: `Sentry + Seer`,
+        group: `qa`,
+        layer: `Observability & Self-Healing`,
+        license: `Managed Platform + SDKs`,
+        pricing: `Free tier; 3-mo promo with 150,000 errors + Session Replay`,
+        failure: `Unreproducible prod edge cases (e.g., non-ASCII TypeErrors) & slow triage`
+      },
+      {
+        name: `Firecrawl`,
+        group: `compute`,
+        layer: `Agent Research (Alexandria)`,
+        license: `Open-Source / Cloud`,
+        pricing: `10,000 free trial credits; self-hostable`,
+        failure: `Hallucinated endpoints and outdated model specs from static weights`
+      }
+    ];
+
+    const CHECKLIST_ITEMS = [
+      {
+        id: `chk_skills`,
+        title: `Pin deterministic building blocks in AGENTS.md / CLAUDE.md`,
+        detail: `Install project-scoped skills (shadcn, AI SDK, Trigger.dev, Clerk, Railway) so agents never invent ad-hoc stacks.`
+      },
+      {
+        id: `chk_durable`,
+        title: `Offload all multi-second AI inference to Trigger.dev tasks`,
+        detail: `Close HTTP POST immediately after triggering task and stream progress via useRealtimeRun WebSockets.`
+      },
+      {
+        id: `chk_auth`,
+        title: `Gate generation routes with Clerk proxy.ts middleware`,
+        detail: `Require await auth() before triggering paid runs; preserve pre-login prompts with a cross-tab lock.`
+      },
+      {
+        id: `chk_limits`,
+        title: `Enforce per-user concurrency (1) and daily/org credit caps`,
+        detail: `Deduct credits atomically at provider cost + margin and automatically refund failed or queued-removed jobs.`
+      },
+      {
+        id: `chk_storage`,
+        title: `Persist generated media to private Railway S3 + PostgreSQL`,
+        detail: `Never rely on browser local storage or 24-hour expiring upstream provider URLs.`
+      },
+      {
+        id: `chk_env`,
+        title: `Sync production secrets across Railway web and Trigger.dev cloud`,
+        detail: `Configure DATABASE_URL, AWS_* bucket keys, AI_GATEWAY_API_KEY, and production TRIGGER_SECRET_KEY separately.`
+      },
+      {
+        id: `chk_greptile`,
+        title: `Enable Greptile Security Review and P1/P2 PR validation`,
+        detail: `Verify cross-file dependency impact and enforce Fix in Claude / /greploop remediation before merging.`
+      },
+      {
+        id: `chk_sentry`,
+        title: `Wire Sentry Tracing, Session Replay, and Seer AutoFix to GitHub`,
+        detail: `Instrument both Next.js and Trigger workers with SENTRY_DSN and SENTRY_AUTH_TOKEN for autonomous PR fixes.`
+      }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    let appState = {
+      activeLayerId: `design`,
+      simWorkflow: `single`,
+      simEvent: `normal`,
+      simDuration: 95,
+      bugFilter: `all`,
+      activeBugId: `pr1`,
+      incidentId: `ascii`,
+      loopStep: 0,
+      platformFilter: `all`,
+      platformSortKey: `name`,
+      platformSortAsc: true,
+      checkedIds: []
+    };
+
+    // =========================================================================
+    // PERSISTENCE (notebookAppApi)
+    // =========================================================================
+    async function savePersistedState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            activeLayerId: appState.activeLayerId,
+            simWorkflow: appState.simWorkflow,
+            simEvent: appState.simEvent,
+            simDuration: appState.simDuration,
+            incidentId: appState.incidentId,
+            loopStep: appState.loopStep,
+            checkedIds: appState.checkedIds
+          });
+        } catch (e) {
+          // Graceful fallback if outside host environment
+        }
+      }
+    }
+
+    async function loadPersistedState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.activeLayerId) appState.activeLayerId = saved.activeLayerId;
+            if (saved.simWorkflow) appState.simWorkflow = saved.simWorkflow;
+            if (saved.simEvent) appState.simEvent = saved.simEvent;
+            if (typeof saved.simDuration === `number`) appState.simDuration = saved.simDuration;
+            if (saved.incidentId) appState.incidentId = saved.incidentId;
+            if (typeof saved.loopStep === `number`) appState.loopStep = saved.loopStep;
+            if (Array.isArray(saved.checkedIds)) appState.checkedIds = saved.checkedIds;
+          }
+        } catch (e) {
+          // Use defaults
+        }
+      }
+    }
+
+    // =========================================================================
+    // SECTION 1: STACK LAYER EXPLORER
+    // =========================================================================
+    function renderStackExplorer() {
+      const listEl = document.getElementById(`stack-list`);
+      const panelEl = document.getElementById(`stack-inspector`);
+      if (!listEl || !panelEl) return;
+
+      listEl.innerHTML = STACK_LAYERS.map(function (layer) {
+        const activeClass = layer.id === appState.activeLayerId ? ` is-active` : ``;
+        return `<button type="button" class="stack-item${activeClass}" role="tab" aria-selected="${layer.id === appState.activeLayerId}" onclick="selectLayer('${layer.id}')">
+          <div style="display: flex; gap: var(--space-md); align-items: flex-start;">
+            <span class="stack-item-num">${layer.num}</span>
+            <div>
+              <span class="stack-item-title">${layer.name}</span>
+              <span class="stack-item-sub">${layer.tools}</span>
+            </div>
+          </div>
+          <span class="mono" style="font-size: 0.75rem; color: var(--on-surface-variant);">→</span>
+        </button>`;
+      }).join(``);
+
+      const active = STACK_LAYERS.find(function (l) { return l.id === appState.activeLayerId; }) || STACK_LAYERS[0];
+      panelEl.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-md); flex-wrap: wrap; margin-bottom: var(--space-md);">
+          <div>
+            <span class="label">Layer ${active.num} Specification</span>
+            <h3 class="subhead" style="margin: var(--space-xs) 0 0 0;">${active.name}</h3>
+          </div>
+          <span class="tag">${active.tools}</span>
+        </div>
+        <p>${active.summary}</p>
+        <div class="spec-grid">
+          <div class="spec-cell">
+            <span class="label">Key Files &amp; Entrypoints</span>
+            <div class="mono" style="font-size: 0.875rem; color: var(--on-surface);">${active.keyFiles}</div>
+          </div>
+          <div class="spec-cell">
+            <span class="label">Agent Skill / MCP</span>
+            <div style="font-size: 0.875rem;">${active.agentMethod}</div>
+          </div>
+          <div class="spec-cell">
+            <span class="label">Failure Mode Prevented</span>
+            <div style="font-size: 0.875rem;">${active.failurePrevented}</div>
+          </div>
+          <div class="spec-cell" style="border-bottom: var(--indicator);">
+            <span class="label">${active.metricLabel}</span>
+            <div class="mono" style="font-size: 0.875rem; font-weight: 600; color: var(--primary);">${active.metricValue}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectLayer(id) {
+      appState.activeLayerId = id;
+      renderStackExplorer();
+      savePersistedState();
+    }
+
+    // =========================================================================
+    // SECTION 2: DURABLE WORKFLOW SIMULATOR & SVG CHART
+    // =========================================================================
+    function setSimWorkflow(val) {
+      appState.simWorkflow = val;
+      if (val === `multistep` && appState.simDuration < 140) {
+        appState.simDuration = 165;
+        syncSimInputs(165);
+      } else if (val === `hitl` && appState.simDuration < 180) {
+        appState.simDuration = 210;
+        syncSimInputs(210);
+      }
+      renderWorkflowSim();
+      savePersistedState();
+    }
+
+    function setSimEvent(val) {
+      appState.simEvent = val;
+      renderWorkflowSim();
+      savePersistedState();
+    }
+
+    function syncSimInputs(val) {
+      const s = document.getElementById(`sim-duration-slider`);
+      const n = document.getElementById(`sim-duration-input`);
+      if (s) s.value = val;
+      if (n) n.value = val;
+    }
+
+    function syncDurationFromSlider(val) {
+      const num = Math.min(300, Math.max(15, parseInt(val, 10) || 95));
+      appState.simDuration = num;
+      const n = document.getElementById(`sim-duration-input`);
+      if (n) n.value = num;
+      renderWorkflowSim();
+      savePersistedState();
+    }
+
+    function syncDurationFromInput(val) {
+      const num = Math.min(300, Math.max(15, parseInt(val, 10) || 95));
+      appState.simDuration = num;
+      const s = document.getElementById(`sim-duration-slider`);
+      if (s) s.value = num;
+      renderWorkflowSim();
+      savePersistedState();
+    }
+
+    function renderWorkflowSim() {
+      const compEl = document.getElementById(`sim-comparison`);
+      const svgEl = document.getElementById(`sim-svg`);
+      if (!compEl || !svgEl) return;
+
+      const dur = appState.simDuration;
+      const wf = appState.simWorkflow;
+      const ev = appState.simEvent;
+
+      const httpTimeout = 60;
+      const isOverTimeout = dur > httpTimeout;
+      const waitFraction = wf === `hitl` ? 0.85 : (wf === `multistep` ? 0.72 : 0.82);
+      const activeComputeTrigger = Math.max(3, Math.round(dur * (1 - waitFraction)));
+      const idleSleepTrigger = dur - activeComputeTrigger;
+
+      let httpStatus = `COMPLETED`;
+      let httpStatusClass = `tag-positive`;
+      let httpDetail = `Returned 200 OK after holding HTTP socket open for ${dur}s. Result saved only to temporary browser storage (expires in 24h).`;
+      let httpNoticeClass = ``;
+
+      if (ev === `tab_close`) {
+        httpStatus = `LOST OUTPUT`;
+        httpStatusClass = `tag-error`;
+        httpDetail = `User closed tab at 12s. Upstream AI generation still billed, but no browser listener remained to receive the expiring URL.`;
+        httpNoticeClass = `notice-error`;
+      } else if (ev === `redeploy`) {
+        httpStatus = `INTERRUPTED`;
+        httpStatusClass = `tag-error`;
+        httpDetail = `Container redeploy at 20s severed the in-flight HTTP request. User received a network error and paid progress vanished.`;
+        httpNoticeClass = `notice-error`;
+      } else if (ev === `step_fail`) {
+        httpStatus = `FULL RESTART`;
+        httpStatusClass = `tag-error`;
+        httpDetail = `Transient error at 38s aborted the monolithic handler. User must re-trigger the entire pipeline from step 1.`;
+        httpNoticeClass = `notice-error`;
+      } else if (isOverTimeout) {
+        httpStatus = `HTTP 504 TIMEOUT`;
+        httpStatusClass = `tag-error`;
+        httpDetail = `Exceeded standard ${httpTimeout}s serverless HTTP gateway cap (${dur}s > ${httpTimeout}s). Request terminated before upstream model finished.`;
+        httpNoticeClass = `notice-error`;
+      }
+
+      let trigStatus = `COMPLETED & PERSISTED`;
+      let trigDetail = `POST /api/video closed in <50ms. Trigger worker slept ${idleSleepTrigger}s at $0 compute, billed only ${activeComputeTrigger}s active execution, stored output in Railway S3 & Postgres, and pushed via useRealtimeRun.`;
+      if (ev === `tab_close`) {
+        trigDetail = `Tab closed at 12s with zero impact. Worker finished in Trigger cloud, saved media permanently to Railway S3 + Postgres, and synced automatically on next login or mobile session.`;
+      } else if (ev === `redeploy`) {
+        trigDetail = `Next.js web redeploy at 20s did not affect the isolated Trigger.dev worker. Execution finished cleanly and updated the database.`;
+      } else if (ev === `step_fail`) {
+        trigDetail = `Trigger.dev isolated the failure at 38s, automatically retried only that individual step (preserving earlier outputs), and completed without restarting from zero.`;
+      } else if (wf === `hitl`) {
+        trigDetail = `Task paused on a waitpoint until human approval arrived, consuming 0s compute during the wait, then resumed and persisted output to S3.`;
+      }
+
+      compEl.innerHTML = `
+        <div class="layer-white">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+            <span class="label">Monolithic Next.js Route</span>
+            <span class="tag ${httpStatusClass}">${httpStatus}</span>
+          </div>
+          <div class="notice ${httpNoticeClass}" style="margin-bottom: var(--space-md);">
+            <span style="font-size: 0.875rem;">${httpDetail}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; border-top: var(--rule); padding-top: var(--space-sm);">
+            <span class="label">HTTP Connection Held</span>
+            <span class="mono" style="font-weight: 600;">${ev === `tab_close` ? `12s (orphaned)` : (ev === `redeploy` ? `20s (dropped)` : Math.min(dur, httpTimeout) + `s`)}</span>
+          </div>
+        </div>
+
+        <div class="layer-white" style="border-bottom: var(--indicator);">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+            <span class="label">Trigger.dev Durable Worker</span>
+            <span class="tag tag-positive">${trigStatus}</span>
+          </div>
+          <div class="notice notice-positive" style="margin-bottom: var(--space-md);">
+            <span style="font-size: 0.875rem;">${trigDetail}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; border-top: var(--rule); padding-top: var(--space-sm);">
+            <span class="label">Active Compute / Idle Sleep</span>
+            <span class="mono" style="font-weight: 600; color: var(--primary);">${activeComputeTrigger}s billed / ${idleSleepTrigger}s $0 sleep</span>
+          </div>
+        </div>
+      `;
+
+      // Render SVG timeline chart
+      const padL = 130;
+      const padR = 40;
+      const plotW = 760 - padL - padR;
+      const maxSec = 300;
+      function xPos(sec) { return padL + (sec / maxSec) * plotW; }
+
+      const httpEff = ev === `tab_close` ? 12 : (ev === `redeploy` ? 20 : (ev === `step_fail` ? 38 : Math.min(dur, httpTimeout)));
+      const httpEndX = xPos(httpEff);
+      const httpWidth = Math.max(4, httpEndX - padL);
+      const timeoutX = xPos(httpTimeout);
+      const maxTimeoutX = xPos(300);
+
+      const trigActiveW = Math.max(6, (activeComputeTrigger / maxSec) * plotW);
+      const trigSleepW = Math.max(4, (idleSleepTrigger / maxSec) * plotW);
+
+      const gridTicks = [0, 60, 120, 180, 240, 300];
+      const gridSvg = gridTicks.map(function (t) {
+        const x = xPos(t);
+        const isWarn = t === 60;
+        return `
+          <line x1="${x}" y1="24" x2="${x}" y2="176" stroke="${isWarn ? `var(--error)` : `var(--outline-variant)`}" stroke-width="1" stroke-dasharray="${isWarn ? `4 3` : `2 3`}" />
+          <text x="${x}" y="196" text-anchor="middle" fill="${isWarn ? `var(--error)` : `var(--on-surface-variant)`}" font-family="IBM Plex Mono, monospace" font-size="11">${t}s</text>
+        `;
+      }).join(``);
+
+      const retryMarker = ev === `step_fail`
+        ? `<circle cx="${xPos(38)}" cy="134" r="5" fill="var(--warning)" />
+           <text x="${xPos(38)}" y="114" text-anchor="middle" fill="var(--warning)" font-family="IBM Plex Mono, monospace" font-size="10">STEP RETRY (38s)</text>`
+        : ``;
+
+      svgEl.innerHTML = `
+        ${gridSvg}
+        <line x1="${padL}" y1="176" x2="${maxTimeoutX}" y2="176" stroke="var(--on-surface)" stroke-width="1" />
+        <text x="${timeoutX + 4}" y="22" fill="var(--error)" font-family="IBM Plex Mono, monospace" font-size="10">60s SERVERLESS CAP</text>
+
+        <!-- Row 1: HTTP Route -->
+        <text x="${padL - 12}" y="70" text-anchor="end" fill="var(--on-surface)" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600">Next.js Route</text>
+        <text x="${padL - 12}" y="84" text-anchor="end" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10">HTTP Held Open</text>
+        <rect x="${padL}" y="58" width="${httpWidth}" height="24" fill="var(--error)" />
+        <text x="${httpEndX + 8}" y="74" fill="var(--error)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="500">${httpStatus} (${httpEff}s)</text>
+
+        <!-- Row 2: Trigger.dev -->
+        <text x="${padL - 12}" y="132" text-anchor="end" fill="var(--on-surface)" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600">Trigger.dev</text>
+        <text x="${padL - 12}" y="146" text-anchor="end" fill="var(--primary)" font-family="IBM Plex Mono, monospace" font-size="10">Durable Worker</text>
+        <rect x="${padL}" y="122" width="${trigActiveW}" height="24" fill="var(--primary)" />
+        <rect x="${padL + trigActiveW}" y="122" width="${trigSleepW}" height="24" fill="var(--positive-container)" stroke="var(--positive)" stroke-width="1" />
+        ${retryMarker}
+        <text x="${padL + trigActiveW + trigSleepW + 8}" y="138" fill="var(--primary)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="500">${activeComputeTrigger}s billed / ${dur}s total</text>
+      `;
+    }
+
+    // =========================================================================
+    // SECTION 3: CLERK + RAILWAY ECONOMICS
+    // =========================================================================
+    function syncPrsFromSlider(val) {
+      const num = Math.min(150, Math.max(5, parseInt(val, 10) || 40));
+      const n = document.getElementById(`econ-prs-input`);
+      if (n) n.value = num;
+      updateEconomics();
+    }
+
+    function syncPrsFromInput(val) {
+      const num = Math.min(150, Math.max(5, parseInt(val, 10) || 40));
+      const s = document.getElementById(`econ-prs-slider`);
+      if (s) s.value = num;
+      updateEconomics();
+    }
+
+    function updateEconomics() {
+      const planEl = document.getElementById(`clerk-plan`);
+      const prsEl = document.getElementById(`econ-prs-input`);
+      const tierEl = document.getElementById(`greptile-tier`);
+      const outEl = document.getElementById(`econ-readout`);
+      if (!planEl || !prsEl || !tierEl || !outEl) return;
+
+      const plan = planEl.value;
+      const prs = Math.max(1, parseInt(prsEl.value, 10) || 40);
+      const creditsPerPr = parseInt(tierEl.value, 10) || 3;
+
+      const totalGreptileCredits = prs * creditsPerPr;
+      const freeCredits = plan === `free` ? 50 : 0;
+      const billableCredits = Math.max(0, totalGreptileCredits - freeCredits);
+      const greptileCost = plan === `free` && totalGreptileCredits <= 50 ? 0 : billableCredits;
+
+      const concurrencyDesc = plan === `free`
+        ? `1 job/user · 10/day guardrail`
+        : (plan === `studio` ? `Shared Studio Org Ledger · Auto-refund enabled` : `High-throughput Scale Org Pool · Multi-seat`);
+
+      const railwayAllowance = plan === `free` ? `$20 Starter credits · Hard cap active` : `Usage-metered CPU/RAM + Private S3 + PR Previews`;
+
+      outEl.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+          <span class="label">Greptile Credits / Mo</span>
+          <span class="mono" style="font-weight: 600; color: var(--primary);">${totalGreptileCredits} credits (${prs} PRs × ${creditsPerPr})</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+          <span class="label">Est. Greptile Spend</span>
+          <span class="mono" style="font-weight: 600;">$${greptileCost} / mo ${plan === `free` ? `(50 free on Starter)` : `($1/credit, $0 seat fee)`}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+          <span class="label">Clerk Ledger Policy</span>
+          <span style="font-size: 0.8125rem; text-align: right;">${concurrencyDesc}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+          <span class="label">Railway Infra</span>
+          <span style="font-size: 0.8125rem; text-align: right;">${railwayAllowance}</span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // SECTION 4: GREPTILE BUG LEDGER EXPLORER
+    // =========================================================================
+    function filterBugs(cat, btn) {
+      appState.bugFilter = cat;
+      const tabs = document.querySelectorAll(`[onclick^="filterBugs"]`);
+      tabs.forEach(function (t) { t.classList.remove(`is-active`); });
+      if (btn) btn.classList.add(`is-active`);
+
+      const filtered = getFilteredBugs();
+      if (filtered.length > 0 && !filtered.some(function (b) { return b.id === appState.activeBugId; })) {
+        appState.activeBugId = filtered[0].id;
+      }
+      renderBugs();
+    }
+
+    function getFilteredBugs() {
+      if (appState.bugFilter === `all`) return BUG_CASES;
+      return BUG_CASES.filter(function (b) { return b.category === appState.bugFilter; });
+    }
+
+    function selectBug(id) {
+      appState.activeBugId = id;
+      renderBugs();
+    }
+
+    function renderBugs() {
+      const gridEl = document.getElementById(`bug-grid`);
+      const detailEl = document.getElementById(`bug-detail-panel`);
+      const countEl = document.getElementById(`bug-count-label`);
+      if (!gridEl || !detailEl) return;
+
+      const list = getFilteredBugs();
+      if (countEl) countEl.textContent = `Showing ${list.length} verified catches`;
+
+      gridEl.innerHTML = list.map(function (b) {
+        const activeClass = b.id === appState.activeBugId ? ` is-active` : ``;
+        return `<button type="button" class="bug-card${activeClass}" onclick="selectBug('${b.id}')">
+          <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; gap: var(--space-sm);">
+            <span class="mono" style="font-size: 0.75rem; color: var(--on-surface-variant);">${b.repo}</span>
+            <span class="tag tag-${b.badgeType}">${b.badge}</span>
+          </div>
+          <strong style="font-size: 0.9375rem; color: var(--on-surface);">${b.title}</strong>
+          <span class="mono" style="font-size: 0.75rem; color: var(--primary);">${b.file}</span>
+        </button>`;
+      }).join(``);
+
+      const active = list.find(function (b) { return b.id === appState.activeBugId; }) || list[0];
+      if (!active) return;
+
+      detailEl.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-md); padding-bottom: var(--space-sm); border-bottom: var(--rule);">
+          <div>
+            <span class="label">Inspecting Finding · ${active.repo}</span>
+            <h3 class="subhead" style="margin: var(--space-xs) 0 0 0;">${active.title}</h3>
+          </div>
+          <span class="tag tag-${active.badgeType}">${active.badge}</span>
+        </div>
+        <div class="split-1-1">
+          <div class="spec-cell">
+            <span class="label">Vulnerability / Graph Impact</span>
+            <p style="font-size: 0.9375rem;">${active.finding}</p>
+          </div>
+          <div class="spec-cell" style="border-left: 3px solid var(--primary);">
+            <span class="label">Remediation &amp; Verification</span>
+            <p style="font-size: 0.9375rem;">${active.fix}</p>
+            <div class="mono" style="font-size: 0.75rem; color: var(--on-surface-variant); margin-top: var(--space-sm);">Target File: ${active.file}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // SECTION 5: SENTRY SEER SELF-HEALING LOOP
+    // =========================================================================
+    function selectIncident(id) {
+      appState.incidentId = id;
+      appState.loopStep = 0;
+      const b1 = document.getElementById(`inc-btn-ascii`);
+      const b2 = document.getElementById(`inc-btn-replay`);
+      if (b1) b1.classList.toggle(`is-active`, id === `ascii`);
+      if (b2) b2.classList.toggle(`is-active`, id === `replay`);
+      renderLoopStepper();
+      savePersistedState();
+    }
+
+    function setLoopStep(idx) {
+      appState.loopStep = Math.max(0, Math.min(4, idx));
+      renderLoopStepper();
+      savePersistedState();
+    }
+
+    function stepLoop(delta) {
+      const next = (appState.loopStep + delta + 5) % 5;
+      setLoopStep(next);
+    }
+
+    function renderLoopStepper() {
+      const trackEl = document.getElementById(`loop-stepper`);
+      const detailEl = document.getElementById(`loop-detail`);
+      if (!trackEl || !detailEl) return;
+
+      const inc = INCIDENTS[appState.incidentId] || INCIDENTS.ascii;
+      const stages = inc.stages;
+
+      trackEl.innerHTML = stages.map(function (s, idx) {
+        const cls = idx === appState.loopStep ? ` is-active` : (idx < appState.loopStep ? ` is-done` : ``);
+        return `<button type="button" class="step-node${cls}" role="tab" aria-selected="${idx === appState.loopStep}" onclick="setLoopStep(${idx})">
+          <span class="label" style="color: ${idx === appState.loopStep ? `var(--primary)` : `var(--on-surface-variant)`};">Stage ${s.step}</span>
+          <strong style="font-size: 0.9375rem;">${s.name}</strong>
+          <span style="font-size: 0.75rem; color: var(--on-surface-variant);">${s.actor}</span>
+        </button>`;
+      }).join(``);
+
+      const cur = stages[appState.loopStep] || stages[0];
+      detailEl.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md); padding-bottom: var(--space-sm); border-bottom: var(--rule);">
+          <div>
+            <span class="label">${inc.label} · Stage ${cur.step} of 05</span>
+            <h3 class="subhead" style="margin: var(--space-xs) 0 0 0;">${cur.name} — ${cur.actor}</h3>
+          </div>
+          <span class="tag ${appState.loopStep >= 3 ? `tag-positive` : ``}">${cur.status}</span>
+        </div>
+        <p style="margin-bottom: var(--space-md);">${cur.summary}</p>
+        <div class="notice">
+          <span class="label">${cur.artifactLabel}</span>
+          <span class="mono" style="font-size: 0.8125rem; color: var(--on-surface);">${cur.artifactBody}</span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // SECTION 6: SORTABLE / FILTERABLE PLATFORM TABLE & CHECKLIST
+    // =========================================================================
+    function filterPlatformTable(group, btn) {
+      appState.platformFilter = group;
+      const btns = document.querySelectorAll(`[onclick^="filterPlatformTable"]`);
+      btns.forEach(function (b) { b.classList.remove(`is-active`); });
+      if (btn) btn.classList.add(`is-active`);
+      renderPlatformTable();
+    }
+
+    function sortPlatformTable(key) {
+      if (appState.platformSortKey === key) {
+        appState.platformSortAsc = !appState.platformSortAsc;
+      } else {
+        appState.platformSortKey = key;
+        appState.platformSortAsc = true;
+      }
+      const sortBtns = document.querySelectorAll(`[onclick^="sortPlatformTable"]`);
+      sortBtns.forEach(function (b) { b.classList.remove(`is-sorted`); });
+      const activeBtn = document.getElementById(`sort-${key}`);
+      if (activeBtn) activeBtn.classList.add(`is-sorted`);
+      renderPlatformTable();
+    }
+
+    function renderPlatformTable() {
+      const tbody = document.getElementById(`platform-tbody`);
+      if (!tbody) return;
+
+      let rows = PLATFORMS.slice();
+      if (appState.platformFilter !== `all`) {
+        rows = rows.filter(function (r) { return r.group === appState.platformFilter; });
+      }
+
+      const key = appState.platformSortKey;
+      const dir = appState.platformSortAsc ? 1 : -1;
+      rows.sort(function (a, b) {
+        return a[key].localeCompare(b[key]) * dir;
+      });
+
+      tbody.innerHTML = rows.map(function (r) {
+        return `<tr>
+          <td><strong>${r.name}</strong></td>
+          <td><span class="tag tag-neutral">${r.layer}</span></td>
+          <td class="mono" style="font-size: 0.8125rem;">${r.license}</td>
+          <td style="font-size: 0.8125rem;">${r.pricing}</td>
+          <td style="font-size: 0.8125rem;">${r.failure}</td>
+        </tr>`;
+      }).join(``);
+    }
+
+    function toggleCheck(id) {
+      const idx = appState.checkedIds.indexOf(id);
+      if (idx === -1) {
+        appState.checkedIds.push(id);
+      } else {
+        appState.checkedIds.splice(idx, 1);
+      }
+      const resetBtn = document.getElementById(`reset-checklist-btn`);
+      if (resetBtn) {
+        resetBtn.dataset.armed = `false`;
+        resetBtn.textContent = `Reset Audit`;
+      }
+      renderChecklist();
+      savePersistedState();
+    }
+
+    function resetChecklist(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirm Reset`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reset Audit`;
+      appState.checkedIds = [];
+      renderChecklist();
+      savePersistedState();
+      const fb = document.getElementById(`checklist-feedback`);
+      if (fb) fb.textContent = `Checklist reset to 0 / ${CHECKLIST_ITEMS.length} verified.`;
+    }
+
+    function exportChecklist() {
+      const lines = [
+        `PRODUCTION AI AGENT ARCHITECTURE — READINESS AUDIT`,
+        `Verified: ${appState.checkedIds.length} / ${CHECKLIST_ITEMS.length}`,
+        ``
+      ];
+      CHECKLIST_ITEMS.forEach(function (item) {
+        const checked = appState.checkedIds.indexOf(item.id) !== -1;
+        lines.push(`[${checked ? `x` : ` `}] ${item.title}`);
+        lines.push(`    ${item.detail}`);
+      });
+      const content = lines.join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `agent-architecture-readiness.txt`
+        });
+      }
+      const fb = document.getElementById(`checklist-feedback`);
+      if (fb) fb.textContent = `Exported readiness audit (${appState.checkedIds.length} / ${CHECKLIST_ITEMS.length} verified) as agent-architecture-readiness.txt.`;
+    }
+
+    function renderChecklist() {
+      const listEl = document.getElementById(`checklist-list`);
+      const scoreEl = document.getElementById(`checklist-score`);
+      const barEl = document.getElementById(`checklist-progress`);
+      if (!listEl || !scoreEl || !barEl) return;
+
+      const total = CHECKLIST_ITEMS.length;
+      const done = appState.checkedIds.length;
+      const pct = Math.round((done / total) * 100);
+
+      scoreEl.textContent = `${done} / ${total} verified`;
+      barEl.style.width = `${pct}%`;
+
+      listEl.innerHTML = CHECKLIST_ITEMS.map(function (item) {
+        const checked = appState.checkedIds.indexOf(item.id) !== -1;
+        return `<label class="checklist-row${checked ? ` is-checked` : ``}">
+          <input type="checkbox" ${checked ? `checked` : ``} onchange="toggleCheck('${item.id}')">
+          <div>
+            <div class="check-title" style="font-weight: 600; font-size: 0.9375rem;">${item.title}</div>
+            <div style="font-size: 0.8125rem; color: var(--on-surface-variant); margin-top: 2px;">${item.detail}</div>
+          </div>
+        </label>`;
+      }).join(``);
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      await loadPersistedState();
+
+      const wfEl = document.getElementById(`sim-workflow`);
+      const evEl = document.getElementById(`sim-event`);
+      if (wfEl) wfEl.value = appState.simWorkflow;
+      if (evEl) evEl.value = appState.simEvent;
+      syncSimInputs(appState.simDuration);
+
+      const b1 = document.getElementById(`inc-btn-ascii`);
+      const b2 = document.getElementById(`inc-btn-replay`);
+      if (b1) b1.classList.toggle(`is-active`, appState.incidentId === `ascii`);
+      if (b2) b2.classList.toggle(`is-active`, appState.incidentId === `replay`);
+
+      renderStackExplorer();
+      renderWorkflowSim();
+      updateEconomics();
+      renderBugs();
+      renderLoopStepper();
+      renderPlatformTable();
+      renderChecklist();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
