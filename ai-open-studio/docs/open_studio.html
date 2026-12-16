@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru" class="scroll-smooth">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +8,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -22,12 +25,17 @@
     };
   </script>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+<body
+  class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
 
   <!-- Уведомление (Toast) для обратной связи -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
-    <div class="flex items-center gap-2.5 bg-slate-900 dark:bg-indigo-600 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700/60 dark:border-indigo-400/40 text-sm font-medium">
-      <svg class="w-4 h-4 text-emerald-400 dark:text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+  <div id="toast"
+    class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+    <div
+      class="flex items-center gap-2.5 bg-slate-900 dark:bg-indigo-600 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700/60 dark:border-indigo-400/40 text-sm font-medium">
+      <svg class="w-4 h-4 text-emerald-400 dark:text-white shrink-0" fill="none" stroke="currentColor"
+        viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
       </svg>
       <span id="toast-message">Выполнено</span>
@@ -35,14 +43,21 @@
   </div>
 
   <!-- Полноэкранный просмотр инфографики (Lightbox Modal) -->
-  <div id="lightbox" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8" onclick="closeLightbox()">
-    <div class="relative max-w-6xl w-full bg-slate-900 rounded-2xl border border-slate-700/80 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]" onclick="event.stopPropagation()">
+  <div id="lightbox"
+    class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+    onclick="closeLightbox()">
+    <div
+      class="relative max-w-6xl w-full bg-slate-900 rounded-2xl border border-slate-700/80 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+      onclick="event.stopPropagation()">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 bg-slate-900/95">
         <div class="flex items-center gap-2.5 pr-4">
-          <span class="px-2 py-0.5 text-xs font-semibold rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">СХЕМА</span>
+          <span
+            class="px-2 py-0.5 text-xs font-semibold rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">СХЕМА</span>
           <h3 id="lightbox-title" class="text-sm sm:text-base font-semibold text-white truncate"></h3>
         </div>
-        <button onclick="closeLightbox()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" aria-label="Закрыть">
+        <button onclick="closeLightbox()"
+          class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+          aria-label="Закрыть">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -55,16 +70,20 @@
   </div>
 
   <!-- Верхняя навигационная панель -->
-  <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+  <header
+    class="sticky top-0 z-40 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Открыть меню">
+        <button onclick="toggleMobileMenu()"
+          class="lg:hidden p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          aria-label="Открыть меню">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
         <a href="#" class="flex items-center gap-2.5 group">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white font-extrabold shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+          <div
+            class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white font-extrabold shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
             OS
           </div>
           <div>
@@ -77,30 +96,40 @@
       <!-- Быстрый поиск -->
       <div class="hidden md:flex items-center flex-1 max-w-md mx-4">
         <div class="relative w-full">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none"
+            stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
-          <input id="global-search" type="text" placeholder="Поиск по промптам, багам PR, стеку..." class="w-full pl-10 pr-4 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all" />
+          <input id="global-search" type="text" placeholder="Поиск по промптам, багам PR, стеку..."
+            class="w-full pl-10 pr-4 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all" />
         </div>
       </div>
 
       <!-- Быстрые ссылки и тема -->
       <div class="flex items-center gap-2">
-        <a href="#workflow-sim" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20 hover:bg-sky-500/20 transition-colors">
+        <a href="#workflow-sim"
+          class="hidden xl:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20 hover:bg-sky-500/20 transition-colors">
           <span>Симулятор Trigger</span>
         </a>
-        <a href="#greptile-bugs" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 hover:bg-amber-500/20 transition-colors">
+        <a href="#greptile-bugs"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 hover:bg-amber-500/20 transition-colors">
           <span>Баги PR #1–#4</span>
         </a>
-        <a href="#prompts" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+        <a href="#prompts"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
           <span>19 Промптов</span>
         </a>
-        <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-colors" title="Переключить тему">
+        <button onclick="toggleTheme()"
+          class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-colors"
+          title="Переключить тему">
           <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
           </svg>
           <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
           </svg>
         </button>
       </div>
@@ -110,27 +139,41 @@
   <!-- Мобильное выдвижное меню -->
   <div id="mobile-drawer" class="fixed inset-0 z-40 hidden lg:hidden">
     <div class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs" onclick="toggleMobileMenu()"></div>
-    <nav class="relative w-76 max-w-[85vw] h-full bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-5 overflow-y-auto flex flex-col justify-between">
+    <nav
+      class="relative w-76 max-w-[85vw] h-full bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-5 overflow-y-auto flex flex-col justify-between">
       <div>
         <div class="flex items-center justify-between mb-5">
           <span class="font-bold text-base">Навигация по монографии</span>
-          <button onclick="toggleMobileMenu()" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <button onclick="toggleMobileMenu()"
+            class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
         <ul class="space-y-1 text-sm font-medium" onclick="toggleMobileMenu()">
-          <li><a href="#sec-layers" class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">1. 7 слоёв архитектуры</a></li>
-          <li><a href="#studios" class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">2. 6 студий Open Studio</a></li>
-          <li><a href="#workflow-sim" class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">3. Симулятор Trigger.dev</a></li>
-          <li><a href="#repo-db" class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">4. Репозиторий, БД и экономика</a></li>
-          <li><a href="#greptile-bugs" class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">5. Ревью Greptile и баги PR</a></li>
-          <li><a href="#self-healing" class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">6. Цикл Sentry Seer AutoFix</a></li>
-          <li><a href="#configs" class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">7. Конфиги и .env.local</a></li>
-          <li><a href="#prompts" class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">8. Реестр 19 промптов</a></li>
-          <li><a href="#matrix-checklist" class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">9. Матрица стека и чеклист</a></li>
-          <li><a href="#infographics-gallery" class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">10. Галерея 6 комикс-схем</a></li>
+          <li><a href="#sec-layers" class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">1. 7
+              слоёв архитектуры</a></li>
+          <li><a href="#studios" class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">2. 6
+              студий Open Studio</a></li>
+          <li><a href="#workflow-sim" class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">3.
+              Симулятор Trigger.dev</a></li>
+          <li><a href="#repo-db" class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">4.
+              Репозиторий, БД и экономика</a></li>
+          <li><a href="#greptile-bugs" class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">5.
+              Ревью Greptile и баги PR</a></li>
+          <li><a href="#self-healing" class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">6.
+              Цикл Sentry Seer AutoFix</a></li>
+          <li><a href="#configs" class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">7.
+              Конфиги и .env.local</a></li>
+          <li><a href="#prompts" class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">8. Реестр
+              19 промптов</a></li>
+          <li><a href="#matrix-checklist"
+              class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">9. Матрица стека и
+              чеклист</a></li>
+          <li><a href="#infographics-gallery"
+              class="block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">10. Галерея 6
+              комикс-схем</a></li>
         </ul>
       </div>
       <div class="pt-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500">
@@ -145,32 +188,56 @@
     <!-- Боковая панель навигации (Desktop) -->
     <aside class="hidden lg:block w-64 shrink-0">
       <div class="sticky top-24 space-y-5">
-        <div class="bg-white dark:bg-slate-900/70 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+        <div
+          class="bg-white dark:bg-slate-900/70 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-xs">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3 px-2">Оглавление монографии</p>
           <ul class="space-y-1 text-xs sm:text-sm font-medium">
-            <li><a href="#sec-layers" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>1. 7 слоёв архитектуры</a></li>
-            <li><a href="#studios" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-violet-500"></span>2. Студии Open Studio</a></li>
-            <li><a href="#workflow-sim" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>3. Симулятор Trigger.dev</a></li>
-            <li><a href="#repo-db" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>4. Репозиторий, БД и биллинг</a></li>
-            <li><a href="#greptile-bugs" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>5. Баги PR #1–#4 (Greptile)</a></li>
-            <li><a href="#self-healing" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>6. Цикл Sentry Seer AutoFix</a></li>
-            <li><a href="#configs" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>7. Конфиги и .env.local</a></li>
-            <li><a href="#prompts" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>8. Реестр 19 промптов</a></li>
-            <li><a href="#matrix-checklist" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-cyan-500"></span>9. Матрица и чеклист</a></li>
-            <li><a href="#infographics-gallery" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-fuchsia-500"></span>10. Все 6 комикс-схем</a></li>
+            <li><a href="#sec-layers"
+                class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span
+                  class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>1. 7 слоёв архитектуры</a></li>
+            <li><a href="#studios"
+                class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span
+                  class="w-1.5 h-1.5 rounded-full bg-violet-500"></span>2. Студии Open Studio</a></li>
+            <li><a href="#workflow-sim"
+                class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span
+                  class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>3. Симулятор Trigger.dev</a></li>
+            <li><a href="#repo-db"
+                class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span
+                  class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>4. Репозиторий, БД и биллинг</a></li>
+            <li><a href="#greptile-bugs"
+                class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span
+                  class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>5. Баги PR #1–#4 (Greptile)</a></li>
+            <li><a href="#self-healing"
+                class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span
+                  class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>6. Цикл Sentry Seer AutoFix</a></li>
+            <li><a href="#configs"
+                class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span
+                  class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>7. Конфиги и .env.local</a></li>
+            <li><a href="#prompts"
+                class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span
+                  class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>8. Реестр 19 промптов</a></li>
+            <li><a href="#matrix-checklist"
+                class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span
+                  class="w-1.5 h-1.5 rounded-full bg-cyan-500"></span>9. Матрица и чеклист</a></li>
+            <li><a href="#infographics-gallery"
+                class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"><span
+                  class="w-1.5 h-1.5 rounded-full bg-fuchsia-500"></span>10. Все 6 комикс-схем</a></li>
           </ul>
         </div>
 
         <!-- Мини-индикатор прогресса чеклиста в сайдбаре -->
-        <div class="bg-gradient-to-br from-slate-900 to-indigo-950 rounded-2xl p-4 text-white border border-indigo-500/20 shadow-lg">
-          <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-indigo-300 mb-1">
+        <div
+          class="bg-gradient-to-br from-slate-900 to-indigo-950 rounded-2xl p-4 text-white border border-indigo-500/20 shadow-lg">
+          <div
+            class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-indigo-300 mb-1">
             <span>Production Audit</span>
             <span id="sidebar-audit-badge" class="font-mono">0 / 8</span>
           </div>
           <p class="text-xs text-slate-300 leading-relaxed mb-3">
             Проверьте готовность вашей архитектуры по 8 инженерным воротам Open Studio.
           </p>
-          <a href="#matrix-checklist" class="inline-flex items-center justify-center w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold transition-colors">
+          <a href="#matrix-checklist"
+            class="inline-flex items-center justify-center w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold transition-colors">
             Перейти к чеклисту →
           </a>
         </div>
@@ -181,46 +248,75 @@
     <main class="flex-1 min-w-0 space-y-16">
 
       <!-- MASTHEAD / HERO БЛОК -->
-      <section class="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-10 shadow-sm">
-        <div class="absolute -top-24 -right-24 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-violet-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <section
+        class="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-10 shadow-sm">
+        <div class="absolute -top-24 -right-24 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none">
+        </div>
+        <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-violet-500/10 rounded-full blur-3xl pointer-events-none">
+        </div>
 
         <div class="relative">
           <div class="flex flex-wrap items-center gap-2 mb-4">
-            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">Systems Monograph • 2026</span>
-            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">Open-Source Higgsfield Clone</span>
-            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">Interactive Blueprint</span>
+            <span
+              class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">Systems
+              Monograph • 2026</span>
+            <span
+              class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">Open-Source
+              Higgsfield Clone</span>
+            <span
+              class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">Interactive
+              Blueprint</span>
           </div>
 
           <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4">
-            От хрупких промптов к <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-500">детерминированным ИИ-системам</span>
+            От хрупких промптов к <span
+              class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-500">детерминированным
+              ИИ-системам</span>
           </h1>
 
           <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed max-w-3xl mb-7">
-            Попытка сгенерировать продакшн-приложение одним расплывчатым запросом приводит к таймаутам HTTP, потере состояния в браузере и неконтролируемым расходам на API. Замена угадываний на <strong>7-слойный детерминированный стек</strong> превращает разработку с ИИ-агентами в отказоустойчивую, проверяемую и самовосстанавливающуюся инженерию.
+            Попытка сгенерировать продакшн-приложение одним расплывчатым запросом приводит к таймаутам HTTP, потере
+            состояния в браузере и неконтролируемым расходам на API. Замена угадываний на <strong>7-слойный
+              детерминированный стек</strong> превращает разработку с ИИ-агентами в отказоустойчивую, проверяемую и
+            самовосстанавливающуюся инженерию.
           </p>
 
           <!-- 4 ключевые метрики -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-indigo-500/30">
-              <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Прямой роутинг моделей</div>
-              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-indigo-600 dark:text-indigo-400 my-1">20 / 22</div>
-              <div class="text-xs text-slate-600 dark:text-slate-300">Семейств видеомоделей Higgsfield доступны через Vercel AI Gateway с 0% наценки.</div>
+              <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Прямой
+                роутинг моделей</div>
+              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-indigo-600 dark:text-indigo-400 my-1">20 /
+                22</div>
+              <div class="text-xs text-slate-600 dark:text-slate-300">Семейств видеомоделей Higgsfield доступны через
+                Vercel AI Gateway с 0% наценки.</div>
             </div>
-            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-              <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Потолок выполнения</div>
-              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-sky-600 dark:text-sky-400 my-1">30s–5m</div>
-              <div class="text-xs text-slate-600 dark:text-slate-300">Лимит HTTP против неограниченных фоновых воркеров Trigger.dev v4.9.3 ($0 в режиме сна).</div>
+            <div
+              class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Потолок
+                выполнения</div>
+              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-sky-600 dark:text-sky-400 my-1">30s–5m
+              </div>
+              <div class="text-xs text-slate-600 dark:text-slate-300">Лимит HTTP против неограниченных фоновых воркеров
+                Trigger.dev v4.9.3 ($0 в режиме сна).</div>
             </div>
-            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-              <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Графовое ревью кода</div>
-              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-amber-600 dark:text-amber-400 my-1">22,000+</div>
-              <div class="text-xs text-slate-600 dark:text-slate-300">Команд проверяют PR роем агентов Greptile, отлавливающим межфайловые баги и утечки кредитов.</div>
+            <div
+              class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Графовое
+                ревью кода</div>
+              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-amber-600 dark:text-amber-400 my-1">22,000+
+              </div>
+              <div class="text-xs text-slate-600 dark:text-slate-300">Команд проверяют PR роем агентов Greptile,
+                отлавливающим межфайловые баги и утечки кредитов.</div>
             </div>
-            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-              <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Авто-восстановление</div>
-              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-rose-600 dark:text-rose-400 my-1">5 стадий</div>
-              <div class="text-xs text-slate-600 dark:text-slate-300">Замкнутый цикл: Sentry Seer → PR → Greptile 5/5 auto-merge → редеплой на Railway.</div>
+            <div
+              class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Авто-восстановление</div>
+              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-rose-600 dark:text-rose-400 my-1">5 стадий
+              </div>
+              <div class="text-xs text-slate-600 dark:text-slate-300">Замкнутый цикл: Sentry Seer → PR → Greptile 5/5
+                auto-merge → редеплой на Railway.</div>
             </div>
           </div>
         </div>
@@ -229,35 +325,50 @@
       <!-- РАЗДЕЛ 1: 7-СЛОЙНЫЙ ИНТЕРАКТИВНЫЙ ИНСПЕКТОР АРХИТЕКТУРЫ -->
       <section id="sec-layers" class="scroll-mt-24 space-y-6">
         <div class="flex items-center gap-3">
-          <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">1</span>
+          <span
+            class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">1</span>
           <div>
-            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">7 слоёв детерминированной архитектуры (Интерактивный инспектор)</h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Закрепление строительных блоков в <code class="font-mono">AGENTS.md</code> и навыков <code class="font-mono">skills.sh</code> исключает выдумки агента</p>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">7 слоёв детерминированной архитектуры
+              (Интерактивный инспектор)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Закрепление строительных блоков в <code
+                class="font-mono">AGENTS.md</code> и навыков <code class="font-mono">skills.sh</code> исключает выдумки
+              агента</p>
           </div>
         </div>
 
         <div class="grid lg:grid-cols-12 gap-5 items-stretch">
           <!-- Список 7 слоёв -->
-          <div id="stack-list" class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800 shadow-xs">
+          <div id="stack-list"
+            class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800 shadow-xs">
             <!-- Рендерится JS -->
           </div>
 
           <!-- Детальная карточка выбранного слоя -->
-          <div id="stack-inspector" class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs flex flex-col justify-between">
+          <div id="stack-inspector"
+            class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs flex flex-col justify-between">
             <!-- Рендерится JS -->
           </div>
         </div>
 
         <!-- Инфографика 1 -->
-        <figure class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-          <div class="relative cursor-zoom-in overflow-hidden" onclick="openLightbox('https://i.postimg.cc/kGNsyCTH/ai-engineer-foundation-vs-vibe-coding.jpg', 'Схема 1: Инженерный фундамент Open Studio против хаотичного вайб-кодинга')">
-            <img src="https://i.postimg.cc/kGNsyCTH/ai-engineer-foundation-vs-vibe-coding.jpg" alt="Инженерный фундамент Open Studio против хаотичного вайб-кодинга" class="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300" loading="lazy" />
-            <div class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-slate-950/80 text-white text-xs font-medium backdrop-blur-xs flex items-center gap-1.5">
+        <figure
+          class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="relative cursor-zoom-in overflow-hidden"
+            onclick="openLightbox('https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/ai-engineer-foundation-vs-vibe-coding.jpg', 'Схема 1: Инженерный фундамент Open Studio против хаотичного вайб-кодинга')">
+            <img
+              src="https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/ai-engineer-foundation-vs-vibe-coding.jpg"
+              alt="Инженерный фундамент Open Studio против хаотичного вайб-кодинга"
+              class="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300"
+              loading="lazy" />
+            <div
+              class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-slate-950/80 text-white text-xs font-medium backdrop-blur-xs flex items-center gap-1.5">
               <span>🔍 Увеличить схему</span>
             </div>
           </div>
-          <figcaption class="px-5 py-3 text-xs sm:text-sm text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <span><strong>Схема 1:</strong> Инженерный фундамент Open Studio (строительные блоки и навыки) против хаотичного «вайб-кодинга».</span>
+          <figcaption
+            class="px-5 py-3 text-xs sm:text-sm text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <span><strong>Схема 1:</strong> Инженерный фундамент Open Studio (строительные блоки и навыки) против
+              хаотичного «вайб-кодинга».</span>
             <span class="font-mono text-xs text-slate-400">01_FOUNDATION</span>
           </figcaption>
         </figure>
@@ -266,68 +377,91 @@
       <!-- РАЗДЕЛ 2: ФУНКЦИОНАЛЬНЫЕ СТУДИИ OPEN STUDIO -->
       <section id="studios" class="scroll-mt-24 space-y-6">
         <div class="flex items-center gap-3">
-          <span class="w-8 h-8 rounded-xl bg-violet-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">2</span>
+          <span
+            class="w-8 h-8 rounded-xl bg-violet-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">2</span>
           <div>
             <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Функциональные студии и модули Open Studio</h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Спроектировано по UX-паттернам Higgsfield (Mobbin + Paper MCP) на компонентах shadcn/ui</p>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Спроектировано по UX-паттернам Higgsfield
+              (Mobbin + Paper MCP) на компонентах shadcn/ui</p>
           </div>
         </div>
 
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-violet-500/50 transition-colors">
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-violet-500/50 transition-colors">
             <div class="text-2xl mb-2">🎬</div>
             <h3 class="font-bold text-base mb-1.5">Cinema Studio</h3>
             <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Генерация кинематографичных кадров с режиссёрским контролем: выбор жанра, модели камеры, объектива (линзы) и траектории движения.
+              Генерация кинематографичных кадров с режиссёрским контролем: выбор жанра, модели камеры, объектива (линзы)
+              и траектории движения.
             </p>
           </div>
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-violet-500/50 transition-colors">
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-violet-500/50 transition-colors">
             <div class="text-2xl mb-2">🎙</div>
             <h3 class="font-bold text-base mb-1.5">Lipsync Studio</h3>
             <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Синхронизация мимики и движения губ на портретном фото или видео с загруженной или синтезированной речью (говорящие аватары).
+              Синхронизация мимики и движения губ на портретном фото или видео с загруженной или синтезированной речью
+              (говорящие аватары).
             </p>
           </div>
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-violet-500/50 transition-colors">
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-violet-500/50 transition-colors">
             <div class="text-2xl mb-2">📦</div>
             <h3 class="font-bold text-base mb-1.5">Marketing Studio</h3>
             <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Загрузка фотографии товара и автоматическая генерация рекламных видеороликов и креативов под разные форматы соцсетей.
+              Загрузка фотографии товара и автоматическая генерация рекламных видеороликов и креативов под разные
+              форматы соцсетей.
             </p>
           </div>
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-violet-500/50 transition-colors">
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-violet-500/50 transition-colors">
             <div class="text-2xl mb-2">🎥</div>
             <h3 class="font-bold text-base mb-1.5">Video Editing &amp; Motion Transfer</h3>
             <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Многошаговые пайплайны (аналог Genjutsu): перенос движения, замена объекта и окружения (например, бумажный кораблик → пиратский фрегат).
+              Многошаговые пайплайны (аналог Genjutsu): перенос движения, замена объекта и окружения (например, бумажный
+              кораблик → пиратский фрегат).
             </p>
           </div>
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-violet-500/50 transition-colors">
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-violet-500/50 transition-colors">
             <div class="text-2xl mb-2">🖼</div>
             <h3 class="font-bold text-base mb-1.5">Image &amp; Audio Generation</h3>
             <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Генерация изображений (Seedance, Grok Imagine) и синтез реалистичной озвучки на базе моделей <strong>ElevenLabs</strong>.
+              Генерация изображений (Seedance, Grok Imagine) и синтез реалистичной озвучки на базе моделей
+              <strong>ElevenLabs</strong>.
             </p>
           </div>
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-violet-500/50 transition-colors">
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-violet-500/50 transition-colors">
             <div class="text-2xl mb-2">👥</div>
             <h3 class="font-bold text-base mb-1.5">Team Credit Ledger &amp; Refunds</h3>
             <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Командный баланс организации в PostgreSQL, списание по себестоимости + маржа и мгновенный возврат кредитов при сбоях воркера.
+              Командный баланс организации в PostgreSQL, списание по себестоимости + маржа и мгновенный возврат кредитов
+              при сбоях воркера.
             </p>
           </div>
         </div>
 
         <!-- Инфографика 2 -->
-        <figure class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-          <div class="relative cursor-zoom-in overflow-hidden" onclick="openLightbox('https://i.postimg.cc/tJGDPJzG/mobbin-paper-nextjs-shadcnui-video-cinema-lip-sync-marketing_studios.jpg', 'Схема 2: Фронтенд и UI-архитектура: Mobbin, Paper, Next.js и студии')">
-            <img src="https://i.postimg.cc/tJGDPJzG/mobbin-paper-nextjs-shadcnui-video-cinema-lip-sync-marketing_studios.jpg" alt="Фронтенд и UI-архитектура Open Studio" class="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300" loading="lazy" />
-            <div class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-slate-950/80 text-white text-xs font-medium backdrop-blur-xs flex items-center gap-1.5">
+        <figure
+          class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="relative cursor-zoom-in overflow-hidden"
+            onclick="openLightbox('https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/mobbin-paper-nextjs-shadcnui-video-cinema-lip-sync-marketing_studios.jpg', 'Схема 2: Фронтенд и UI-архитектура: Mobbin, Paper, Next.js и студии')">
+            <img
+              src="https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/mobbin-paper-nextjs-shadcnui-video-cinema-lip-sync-marketing_studios.jpg"
+              alt="Фронтенд и UI-архитектура Open Studio"
+              class="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300"
+              loading="lazy" />
+            <div
+              class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-slate-950/80 text-white text-xs font-medium backdrop-blur-xs flex items-center gap-1.5">
               <span>🔍 Увеличить схему</span>
             </div>
           </div>
-          <figcaption class="px-5 py-3 text-xs sm:text-sm text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <span><strong>Схема 2:</strong> Дизайн и фронтенд-архитектура: от референсов Mobbin и холста Paper до Next.js, shadcn/ui и студий.</span>
+          <figcaption
+            class="px-5 py-3 text-xs sm:text-sm text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <span><strong>Схема 2:</strong> Дизайн и фронтенд-архитектура: от референсов Mobbin и холста Paper до
+              Next.js, shadcn/ui и студий.</span>
             <span class="font-mono text-xs text-slate-400">02_FRONTEND_UI</span>
           </figcaption>
         </figure>
@@ -336,19 +470,26 @@
       <!-- РАЗДЕЛ 3: ИНТЕРАКТИВНЫЙ СИМУЛЯТОР DURABLE WORKFLOWS (TRIGGER.DEV) -->
       <section id="workflow-sim" class="scroll-mt-24 space-y-6">
         <div class="flex items-center gap-3">
-          <span class="w-8 h-8 rounded-xl bg-sky-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">3</span>
+          <span
+            class="w-8 h-8 rounded-xl bg-sky-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">3</span>
           <div>
-            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Интерактивный симулятор: HTTP Route vs. Trigger.dev</h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Смоделируйте поведение системы при закрытии вкладки, редеплое или превышении таймаута 60s</p>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Интерактивный симулятор: HTTP Route vs. Trigger.dev
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Смоделируйте поведение системы при закрытии
+              вкладки, редеплое или превышении таймаута 60s</p>
           </div>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-6">
+        <div
+          class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-6">
           <!-- Панель управления симулятором -->
           <div class="grid md:grid-cols-3 gap-4">
             <div class="space-y-1.5">
-              <label for="sim-workflow" class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Паттерн задачи</label>
-              <select id="sim-workflow" onchange="setSimWorkflow(this.value)" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500/40">
+              <label for="sim-workflow"
+                class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Паттерн
+                задачи</label>
+              <select id="sim-workflow" onchange="setSimWorkflow(this.value)"
+                class="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500/40">
                 <option value="single">Одиночная генерация видео (Seedance 2.5)</option>
                 <option value="multistep">Многошаговый Motion Transfer (Genjutsu)</option>
                 <option value="hitl">Human-in-the-Loop Waitpoint (ожидание апрува)</option>
@@ -356,8 +497,11 @@
             </div>
 
             <div class="space-y-1.5">
-              <label for="sim-event" class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Событие / сбой в рантайме</label>
-              <select id="sim-event" onchange="setSimEvent(this.value)" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500/40">
+              <label for="sim-event"
+                class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Событие /
+                сбой в рантайме</label>
+              <select id="sim-event" onchange="setSimEvent(this.value)"
+                class="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500/40">
                 <option value="normal">Штатное завершение генерации</option>
                 <option value="tab_close">Пользователь закрыл вкладку на 12с</option>
                 <option value="redeploy">Редеплой веб-сервера на 20с</option>
@@ -366,10 +510,16 @@
             </div>
 
             <div class="space-y-1.5">
-              <label for="sim-duration-slider" class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Длительность инференса (сек)</label>
-              <div class="h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center gap-3">
-                <input id="sim-duration-slider" type="range" min="15" max="300" step="5" value="95" oninput="syncDurationFromSlider(this.value)" class="flex-1 accent-sky-600 cursor-pointer" />
-                <input id="sim-duration-input" type="number" min="15" max="300" step="5" value="95" oninput="syncDurationFromInput(this.value)" class="w-16 h-7 px-2 text-right font-mono text-xs font-bold rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600" />
+              <label for="sim-duration-slider"
+                class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Длительность
+                инференса (сек)</label>
+              <div
+                class="h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center gap-3">
+                <input id="sim-duration-slider" type="range" min="15" max="300" step="5" value="95"
+                  oninput="syncDurationFromSlider(this.value)" class="flex-1 accent-sky-600 cursor-pointer" />
+                <input id="sim-duration-input" type="number" min="15" max="300" step="5" value="95"
+                  oninput="syncDurationFromInput(this.value)"
+                  class="w-16 h-7 px-2 text-right font-mono text-xs font-bold rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600" />
               </div>
             </div>
           </div>
@@ -380,11 +530,13 @@
           </div>
 
           <!-- Динамический SVG-график -->
-          <div class="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+          <div
+            class="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
                 <h3 class="text-sm font-bold">Жизненный цикл запроса и биллинг активного CPU</h3>
-                <p class="text-xs text-slate-500">Порог HTTP-таймаута (60s Serverless) против режима сна Trigger.dev ($0 за ожидание API)</p>
+                <p class="text-xs text-slate-500">Порог HTTP-таймаута (60s Serverless) против режима сна Trigger.dev ($0
+                  за ожидание API)</p>
               </div>
               <div class="flex flex-wrap gap-3 text-[11px] font-mono">
                 <span class="text-rose-600 dark:text-rose-400 font-semibold">■ HTTP открыт</span>
@@ -392,20 +544,30 @@
                 <span class="text-emerald-600 dark:text-emerald-400 font-semibold">■ Trigger Sleep ($0)</span>
               </div>
             </div>
-            <svg id="sim-svg" class="w-full h-auto block" viewBox="0 0 760 215" role="img" aria-label="Сравнение времени HTTP и Trigger.dev"></svg>
+            <svg id="sim-svg" class="w-full h-auto block" viewBox="0 0 760 215" role="img"
+              aria-label="Сравнение времени HTTP и Trigger.dev"></svg>
           </div>
         </div>
 
         <!-- Инфографика 3 -->
-        <figure class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-          <div class="relative cursor-zoom-in overflow-hidden" onclick="openLightbox('https://i.postimg.cc/hvRMxv1Y/triggerdev-postgresql-object-storage-instead-of-localstorage.jpg', 'Схема 3: Отказоустойчивые задачи Trigger.dev и постоянное хранение в Railway PostgreSQL и S3')">
-            <img src="https://i.postimg.cc/hvRMxv1Y/triggerdev-postgresql-object-storage-instead-of-localstorage.jpg" alt="Trigger.dev и постоянное хранение в PostgreSQL и Object Storage" class="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300" loading="lazy" />
-            <div class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-slate-950/80 text-white text-xs font-medium backdrop-blur-xs flex items-center gap-1.5">
+        <figure
+          class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="relative cursor-zoom-in overflow-hidden"
+            onclick="openLightbox('https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/triggerdev-postgresql-object-storage-instead-of-localstorage.jpg', 'Схема 3: Отказоустойчивые задачи Trigger.dev и постоянное хранение в Railway PostgreSQL и S3')">
+            <img
+              src="https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/triggerdev-postgresql-object-storage-instead-of-localstorage.jpg"
+              alt="Trigger.dev и постоянное хранение в PostgreSQL и Object Storage"
+              class="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300"
+              loading="lazy" />
+            <div
+              class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-slate-950/80 text-white text-xs font-medium backdrop-blur-xs flex items-center gap-1.5">
               <span>🔍 Увеличить схему</span>
             </div>
           </div>
-          <figcaption class="px-5 py-3 text-xs sm:text-sm text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <span><strong>Схема 3:</strong> Отказоустойчивые фоновые задачи Trigger.dev и постоянное хранение в Railway PostgreSQL и S3 вместо <code>localStorage</code>.</span>
+          <figcaption
+            class="px-5 py-3 text-xs sm:text-sm text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <span><strong>Схема 3:</strong> Отказоустойчивые фоновые задачи Trigger.dev и постоянное хранение в Railway
+              PostgreSQL и S3 вместо <code>localStorage</code>.</span>
             <span class="font-mono text-xs text-slate-400">03_DURABLE_FLOW</span>
           </figcaption>
         </figure>
@@ -414,66 +576,97 @@
       <!-- РАЗДЕЛ 4: РЕПОЗИТОРИЙ, БД И КАЛЬКУЛЯТОР ЭКОНОМИКИ (RAILWAY + CLERK + GREPTILE) -->
       <section id="repo-db" class="scroll-mt-24 space-y-6">
         <div class="flex items-center gap-3">
-          <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">4</span>
+          <span
+            class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">4</span>
           <div>
-            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Репозиторий, база данных и калькулятор экономики SaaS</h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Структура кода <code class="font-mono">open-studio/</code>, эволюция инфраструктуры и расчёт расходов на ревью и биллинг</p>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Репозиторий, база данных и калькулятор экономики
+              SaaS</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Структура кода <code
+                class="font-mono">open-studio/</code>, эволюция инфраструктуры и расчёт расходов на ревью и биллинг</p>
           </div>
         </div>
 
         <!-- Интерактивное дерево репозитория -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
-          <h3 class="text-base sm:text-lg font-bold">4.1. Интерактивный проводник по структуре репозитория <code class="text-sm font-mono text-emerald-600 dark:text-emerald-400">open-studio/</code></h3>
+        <div
+          class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
+          <h3 class="text-base sm:text-lg font-bold">4.1. Интерактивный проводник по структуре репозитория <code
+              class="text-sm font-mono text-emerald-600 dark:text-emerald-400">open-studio/</code></h3>
           <div class="grid lg:grid-cols-12 gap-4 items-stretch">
-            <div class="lg:col-span-7 bg-slate-950 text-slate-200 rounded-xl p-4 font-mono text-xs sm:text-sm overflow-x-auto space-y-1 border border-slate-800">
-              <div class="text-slate-400 select-none pb-1.5 border-b border-slate-800 mb-2">open-studio/ (TypeScript 98.2%)</div>
-              <button onclick="selectTreeItem('app')" class="tree-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center justify-between transition-colors bg-indigo-500/20 text-indigo-300" data-key="app">
+            <div
+              class="lg:col-span-7 bg-slate-950 text-slate-200 rounded-xl p-4 font-mono text-xs sm:text-sm overflow-x-auto space-y-1 border border-slate-800">
+              <div class="text-slate-400 select-none pb-1.5 border-b border-slate-800 mb-2">open-studio/ (TypeScript
+                98.2%)</div>
+              <button onclick="selectTreeItem('app')"
+                class="tree-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center justify-between transition-colors bg-indigo-500/20 text-indigo-300"
+                data-key="app">
                 <span>├── 📁 app/ (auth, studio, api)</span>
                 <span class="text-[11px] text-slate-400">Next.js 16 App Router</span>
               </button>
-              <button onclick="selectTreeItem('proxy')" class="tree-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center justify-between transition-colors" data-key="proxy">
+              <button onclick="selectTreeItem('proxy')"
+                class="tree-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center justify-between transition-colors"
+                data-key="proxy">
                 <span>├── 📄 proxy.ts</span>
                 <span class="text-[11px] text-slate-400">Clerk Middleware (Next 16)</span>
               </button>
-              <button onclick="selectTreeItem('components')" class="tree-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center justify-between transition-colors" data-key="components">
+              <button onclick="selectTreeItem('components')"
+                class="tree-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center justify-between transition-colors"
+                data-key="components">
                 <span>├── 📁 components/</span>
                 <span class="text-[11px] text-slate-400">shadcn/ui примитивы</span>
               </button>
-              <button onclick="selectTreeItem('catalog')" class="tree-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center justify-between transition-colors" data-key="catalog">
+              <button onclick="selectTreeItem('catalog')"
+                class="tree-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center justify-between transition-colors"
+                data-key="catalog">
                 <span>├── 📄 lib/catalog.ts</span>
                 <span class="text-[11px] text-slate-400">Модели и цены</span>
               </button>
-              <button onclick="selectTreeItem('credits')" class="tree-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center justify-between transition-colors" data-key="credits">
+              <button onclick="selectTreeItem('credits')"
+                class="tree-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center justify-between transition-colors"
+                data-key="credits">
                 <span>├── 📄 lib/credits.ts</span>
                 <span class="text-[11px] text-slate-400">Credit Ledger + Refunds</span>
               </button>
-              <button onclick="selectTreeItem('storage')" class="tree-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center justify-between transition-colors" data-key="storage">
+              <button onclick="selectTreeItem('storage')"
+                class="tree-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center justify-between transition-colors"
+                data-key="storage">
                 <span>├── 📄 lib/storage.ts</span>
                 <span class="text-[11px] text-slate-400">Приватный Railway S3</span>
               </button>
-              <button onclick="selectTreeItem('schema')" class="tree-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center justify-between transition-colors" data-key="schema">
+              <button onclick="selectTreeItem('schema')"
+                class="tree-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center justify-between transition-colors"
+                data-key="schema">
                 <span>├── 📄 lib/db/schema.ts</span>
                 <span class="text-[11px] text-slate-400">Drizzle ORM схемы</span>
               </button>
-              <button onclick="selectTreeItem('trigger')" class="tree-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center justify-between transition-colors" data-key="trigger">
+              <button onclick="selectTreeItem('trigger')"
+                class="tree-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center justify-between transition-colors"
+                data-key="trigger">
                 <span>├── 📁 src/trigger/</span>
                 <span class="text-[11px] text-slate-400">Durable фоновые задачи</span>
               </button>
-              <button onclick="selectTreeItem('agents')" class="tree-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center justify-between transition-colors" data-key="agents">
+              <button onclick="selectTreeItem('agents')"
+                class="tree-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center justify-between transition-colors"
+                data-key="agents">
                 <span>└── 📄 AGENTS.md &amp; CLAUDE.md + .agents/skills/</span>
                 <span class="text-[11px] text-slate-400">Правила и навыки ИИ</span>
               </button>
             </div>
 
-            <div class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 rounded-xl p-5 border border-slate-200 dark:border-slate-700/70 flex flex-col justify-between">
+            <div
+              class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 rounded-xl p-5 border border-slate-200 dark:border-slate-700/70 flex flex-col justify-between">
               <div>
-                <span class="px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" id="inspector-badge">Next.js 16 App Router</span>
+                <span
+                  class="px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                  id="inspector-badge">Next.js 16 App Router</span>
                 <h4 class="text-base font-bold mt-2.5 mb-2" id="inspector-title">app/ — Маршруты, студии и API</h4>
                 <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed" id="inspector-desc">
-                  Содержит группы маршрутов (auth) для входа/регистрации Clerk, studio/ с интерфейсами Video, Cinema, Lipsync и Marketing, а также защищённые серверные api/ эндпоинты (запуск задач генерации и вебхук подписки Clerk /api/webhooks/clerk).
+                  Содержит группы маршрутов (auth) для входа/регистрации Clerk, studio/ с интерфейсами Video, Cinema,
+                  Lipsync и Marketing, а также защищённые серверные api/ эндпоинты (запуск задач генерации и вебхук
+                  подписки Clerk /api/webhooks/clerk).
                 </p>
               </div>
-              <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">
+              <div
+                class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">
                 Кликайте по элементам дерева слева для просмотра архитектурной роли каждого модуля.
               </div>
             </div>
@@ -483,12 +676,17 @@
         <!-- Калькулятор экономики и лимитов + Таблица эволюции -->
         <div class="grid lg:grid-cols-12 gap-5 items-start">
           <!-- Калькулятор -->
-          <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
-            <div class="text-xs font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold">Калькулятор лимитов и ревью</div>
+          <div
+            class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+            <div class="text-xs font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold">
+              Калькулятор лимитов и ревью</div>
             <div class="space-y-3">
               <div>
-                <label for="clerk-plan" class="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">Тариф организации (Clerk B2B)</label>
-                <select id="clerk-plan" onchange="updateEconomics()" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                <label for="clerk-plan"
+                  class="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">Тариф организации (Clerk
+                  B2B)</label>
+                <select id="clerk-plan" onchange="updateEconomics()"
+                  class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
                   <option value="free">Starter (1 разработчик • 50 кредитов Greptile/мес)</option>
                   <option value="studio" selected>Studio Org Plan (Общий командный леджер)</option>
                   <option value="scale">Scale Org Plan (Высокий объём генераций)</option>
@@ -496,16 +694,25 @@
               </div>
 
               <div>
-                <label for="econ-prs-slider" class="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">Pull Requests в месяц</label>
-                <div class="h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center gap-3">
-                  <input id="econ-prs-slider" type="range" min="5" max="150" step="5" value="40" oninput="syncPrsFromSlider(this.value)" class="flex-1 accent-emerald-600 cursor-pointer" />
-                  <input id="econ-prs-input" type="number" min="5" max="150" step="5" value="40" oninput="syncPrsFromInput(this.value)" class="w-16 h-7 px-2 text-right font-mono text-xs font-bold rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600" />
+                <label for="econ-prs-slider"
+                  class="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">Pull Requests в
+                  месяц</label>
+                <div
+                  class="h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center gap-3">
+                  <input id="econ-prs-slider" type="range" min="5" max="150" step="5" value="40"
+                    oninput="syncPrsFromSlider(this.value)" class="flex-1 accent-emerald-600 cursor-pointer" />
+                  <input id="econ-prs-input" type="number" min="5" max="150" step="5" value="40"
+                    oninput="syncPrsFromInput(this.value)"
+                    class="w-16 h-7 px-2 text-right font-mono text-xs font-bold rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600" />
                 </div>
               </div>
 
               <div>
-                <label for="greptile-tier" class="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">Глубина ИИ-ревью Greptile</label>
-                <select id="greptile-tier" onchange="updateEconomics()" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                <label for="greptile-tier"
+                  class="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">Глубина ИИ-ревью
+                  Greptile</label>
+                <select id="greptile-tier" onchange="updateEconomics()"
+                  class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
                   <option value="1">Base Review (1 кредит / PR)</option>
                   <option value="3" selected>Plus Review (3 кредита / PR)</option>
                   <option value="10">Apex Review (10 кредитов / PR)</option>
@@ -520,14 +727,17 @@
           </div>
 
           <!-- Таблица: Наивный MVP vs Продакшн фундамент -->
-          <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
-            <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+          <div
+            class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
+            <div
+              class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
               <h3 class="text-sm font-bold">Эволюция: Наивный MVP vs. Продакшн-фундамент Open Studio</h3>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
-                  <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500">
+                  <tr
+                    class="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500">
                     <th class="py-3 px-4 font-semibold">Подсистема</th>
                     <th class="py-3 px-4 font-semibold">Наивный MVP</th>
                     <th class="py-3 px-4 font-semibold">Продакшн Open Studio</th>
@@ -536,28 +746,35 @@
                 <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
                   <tr>
                     <td class="py-3 px-4 font-semibold">Авторизация</td>
-                    <td class="py-3 px-4 text-slate-500">Открытый <code>POST /api/video</code>; любой сжигает ваш баланс.</td>
-                    <td class="py-3 px-4"><code>clerkMiddleware()</code> в <code>proxy.ts</code>; отложенный промпт возобновляется после входа с кросс-вкладочной блокировкой.</td>
+                    <td class="py-3 px-4 text-slate-500">Открытый <code>POST /api/video</code>; любой сжигает ваш
+                      баланс.</td>
+                    <td class="py-3 px-4"><code>clerkMiddleware()</code> в <code>proxy.ts</code>; отложенный промпт
+                      возобновляется после входа с кросс-вкладочной блокировкой.</td>
                   </tr>
                   <tr>
                     <td class="py-3 px-4 font-semibold">Защита от абуза</td>
                     <td class="py-3 px-4 text-slate-500">Бесконечные клики параллельно.</td>
-                    <td class="py-3 px-4">Лимит <code>1</code> параллельная задача на пользователя + порог <code>10/день</code> или командный пул кредитов.</td>
+                    <td class="py-3 px-4">Лимит <code>1</code> параллельная задача на пользователя + порог
+                      <code>10/день</code> или командный пул кредитов.
+                    </td>
                   </tr>
                   <tr>
                     <td class="py-3 px-4 font-semibold">Хранение медиа</td>
                     <td class="py-3 px-4 text-slate-500">Ссылка в <code>localStorage</code>; сгорает через 24 часа.</td>
-                    <td class="py-3 px-4">Воркер загружает файл в приватный S3-бакет Railway и индексирует ключ в PostgreSQL (Drizzle).</td>
+                    <td class="py-3 px-4">Воркер загружает файл в приватный S3-бакет Railway и индексирует ключ в
+                      PostgreSQL (Drizzle).</td>
                   </tr>
                   <tr>
                     <td class="py-3 px-4 font-semibold">Биллинг и возвраты</td>
                     <td class="py-3 px-4 text-slate-500">Нет журнала; при сбое деньги теряются.</td>
-                    <td class="py-3 px-4">Атомарный Credit Ledger (себестоимость + маржа), вебхук Clerk и авто-возврат при ошибке задачи.</td>
+                    <td class="py-3 px-4">Атомарный Credit Ledger (себестоимость + маржа), вебхук Clerk и авто-возврат
+                      при ошибке задачи.</td>
                   </tr>
                   <tr>
                     <td class="py-3 px-4 font-semibold">Сеть и деплой</td>
                     <td class="py-3 px-4 text-slate-500">Ручной запуск на localhost.</td>
-                    <td class="py-3 px-4">Railway CI/CD, PR Preview окружения, приватная сеть <code>100 Gbps</code>, жёсткие лимиты трат (Hard Spend Caps) и бенчмарк &lt;50ms.</td>
+                    <td class="py-3 px-4">Railway CI/CD, PR Preview окружения, приватная сеть <code>100 Gbps</code>,
+                      жёсткие лимиты трат (Hard Spend Caps) и бенчмарк &lt;50ms.</td>
                   </tr>
                 </tbody>
               </table>
@@ -567,22 +784,41 @@
 
         <!-- Инфографики 3 и 5 в 2 колонки -->
         <div class="grid md:grid-cols-2 gap-5">
-          <figure class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-            <div class="relative cursor-zoom-in overflow-hidden" onclick="openLightbox('https://i.postimg.cc/1X1M6Xrr/repository-and-folder-structure.jpg', 'Схема 4: Структура репозитория и архитектура папок Open Studio')">
-              <img src="https://i.postimg.cc/1X1M6Xrr/repository-and-folder-structure.jpg" alt="Структура репозитория Open Studio" class="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300" loading="lazy" />
-              <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 text-white text-xs font-medium">🔍 Увеличить</div>
+          <figure
+            class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div class="relative cursor-zoom-in overflow-hidden"
+              onclick="openLightbox('https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/repository-and-folder-structure.jpg', 'Схема 4: Структура репозитория и архитектура папок Open Studio')">
+              <img
+                src="https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/repository-and-folder-structure.jpg"
+                alt="Структура репозитория Open Studio"
+                class="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300"
+                loading="lazy" />
+              <div
+                class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 text-white text-xs font-medium">
+                🔍 Увеличить</div>
             </div>
-            <figcaption class="px-4 py-3 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">
-              <strong>Схема 4:</strong> Структура папок репозитория и модулей <code>lib/</code> и <code>src/trigger/</code>.
+            <figcaption
+              class="px-4 py-3 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">
+              <strong>Схема 4:</strong> Структура папок репозитория и модулей <code>lib/</code> и
+              <code>src/trigger/</code>.
             </figcaption>
           </figure>
 
-          <figure class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-            <div class="relative cursor-zoom-in overflow-hidden" onclick="openLightbox('https://i.postimg.cc/D035s0Pg/postgresql-drizzle-orm-organizations-subscriptions-credits-and-refunds.jpg', 'Схема 5: Схема БД PostgreSQL, кредитный леджер и S3-бакет')">
-              <img src="https://i.postimg.cc/D035s0Pg/postgresql-drizzle-orm-organizations-subscriptions-credits-and-refunds.jpg" alt="Схема БД PostgreSQL и кредитный леджер" class="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300" loading="lazy" />
-              <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 text-white text-xs font-medium">🔍 Увеличить</div>
+          <figure
+            class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div class="relative cursor-zoom-in overflow-hidden"
+              onclick="openLightbox('https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/postgresql-drizzle-orm-organizations-subscriptions-credits-and-refunds.jpg', 'Схема 5: Схема БД PostgreSQL, кредитный леджер и S3-бакет')">
+              <img
+                src="https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/postgresql-drizzle-orm-organizations-subscriptions-credits-and-refunds.jpg"
+                alt="Схема БД PostgreSQL и кредитный леджер"
+                class="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300"
+                loading="lazy" />
+              <div
+                class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 text-white text-xs font-medium">
+                🔍 Увеличить</div>
             </div>
-            <figcaption class="px-4 py-3 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">
+            <figcaption
+              class="px-4 py-3 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">
               <strong>Схема 5:</strong> PostgreSQL (Drizzle ORM), кредитный леджер с возвратами и приватный S3.
             </figcaption>
           </figure>
@@ -593,10 +829,13 @@
       <section id="greptile-bugs" class="scroll-mt-24 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center gap-3">
-            <span class="w-8 h-8 rounded-xl bg-amber-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">5</span>
+            <span
+              class="w-8 h-8 rounded-xl bg-amber-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">5</span>
             <div>
-              <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Графовое ревью кода Greptile: реальные баги OpenStudio и OSS</h2>
-              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Рой агентов индексирует граф зависимостей всего репозитория и находит гонки, уязвимости и утечки кредитов</p>
+              <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Графовое ревью кода Greptile: реальные баги
+                OpenStudio и OSS</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Рой агентов индексирует граф зависимостей
+                всего репозитория и находит гонки, уязвимости и утечки кредитов</p>
             </div>
           </div>
           <span id="bug-count-label" class="text-xs font-mono text-slate-500">Показано 6 находок</span>
@@ -604,10 +843,18 @@
 
         <!-- Фильтры находок -->
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="filterBugs('all', this)" class="bug-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 transition-colors">Все находки (6)</button>
-          <button type="button" onclick="filterBugs('security', this)" class="bug-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors">Безопасность и Auth (2)</button>
-          <button type="button" onclick="filterBugs('billing', this)" class="bug-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors">Гонки и биллинг (2)</button>
-          <button type="button" onclick="filterBugs('oss', this)" class="bug-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors">Open-Source кейсы (3)</button>
+          <button type="button" onclick="filterBugs('all', this)"
+            class="bug-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 transition-colors">Все
+            находки (6)</button>
+          <button type="button" onclick="filterBugs('security', this)"
+            class="bug-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors">Безопасность
+            и Auth (2)</button>
+          <button type="button" onclick="filterBugs('billing', this)"
+            class="bug-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors">Гонки
+            и биллинг (2)</button>
+          <button type="button" onclick="filterBugs('oss', this)"
+            class="bug-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors">Open-Source
+            кейсы (3)</button>
         </div>
 
         <!-- Сетка карточек находок -->
@@ -616,7 +863,8 @@
         </div>
 
         <!-- Панель детального разбора выбранного бага -->
-        <div id="bug-detail-panel" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
+        <div id="bug-detail-panel"
+          class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
           <!-- Рендерится JS -->
         </div>
       </section>
@@ -624,27 +872,37 @@
       <!-- РАЗДЕЛ 6: ЦИКЛ АВТОНОМНОГО САМОВОССТАНОВЛЕНИЯ (SENTRY SEER + GREPTILE + RAILWAY) -->
       <section id="self-healing" class="scroll-mt-24 space-y-6">
         <div class="flex items-center gap-3">
-          <span class="w-8 h-8 rounded-xl bg-rose-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">6</span>
+          <span
+            class="w-8 h-8 rounded-xl bg-rose-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">6</span>
           <div>
-            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Цикл автономного самовосстановления (Self-Healing Loop)</h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Пройдите все 5 этапов от сбоя в продакшене до автоматического PR и редеплоя без участия разработчика</p>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Цикл автономного самовосстановления (Self-Healing
+              Loop)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Пройдите все 5 этапов от сбоя в продакшене
+              до автоматического PR и редеплоя без участия разработчика</p>
           </div>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-5">
+        <div
+          class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-5">
           <!-- Выбор инцидента и кнопки навигации по стадиям -->
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap gap-2">
-              <button type="button" id="inc-btn-ascii" onclick="selectIncident('ascii')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white transition-colors">
+              <button type="button" id="inc-btn-ascii" onclick="selectIncident('ascii')"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white transition-colors">
                 Сценарий A: TypeError при скачивании японского промпта
               </button>
-              <button type="button" id="inc-btn-replay" onclick="selectIncident('replay')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors">
+              <button type="button" id="inc-btn-replay" onclick="selectIncident('replay')"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors">
                 Сценарий B: Сбой Image Studio + Session Replay
               </button>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" onclick="stepLoop(-1)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">← Назад</button>
-              <button type="button" onclick="stepLoop(1)" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">Следующий этап →</button>
+              <button type="button" onclick="stepLoop(-1)"
+                class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">←
+                Назад</button>
+              <button type="button" onclick="stepLoop(1)"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">Следующий
+                этап →</button>
             </div>
           </div>
 
@@ -654,21 +912,30 @@
           </div>
 
           <!-- Детали активного этапа -->
-          <div id="loop-detail" class="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-5">
+          <div id="loop-detail"
+            class="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-5">
             <!-- Рендерится JS -->
           </div>
         </div>
 
         <!-- Инфографика 6 -->
-        <figure class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-          <div class="relative cursor-zoom-in overflow-hidden" onclick="openLightbox('https://i.postimg.cc/brfLbr9C/sentry-seer-greptile.jpg', 'Схема 6: Цикл автоматического самовосстановления багов Open Studio через Sentry, Seer и Greptile')">
-            <img src="https://i.postimg.cc/brfLbr9C/sentry-seer-greptile.jpg" alt="Цикл самовосстановления багов через Sentry, Seer и Greptile" class="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300" loading="lazy" />
-            <div class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-slate-950/80 text-white text-xs font-medium backdrop-blur-xs flex items-center gap-1.5">
+        <figure
+          class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="relative cursor-zoom-in overflow-hidden"
+            onclick="openLightbox('https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/sentry-seer-greptile.jpg', 'Схема 6: Цикл автоматического самовосстановления багов Open Studio через Sentry, Seer и Greptile')">
+            <img src="https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/sentry-seer-greptile.jpg"
+              alt="Цикл самовосстановления багов через Sentry, Seer и Greptile"
+              class="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300"
+              loading="lazy" />
+            <div
+              class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-slate-950/80 text-white text-xs font-medium backdrop-blur-xs flex items-center gap-1.5">
               <span>🔍 Увеличить схему</span>
             </div>
           </div>
-          <figcaption class="px-5 py-3 text-xs sm:text-sm text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <span><strong>Схема 6:</strong> Цикл самовосстановления: Sentry Session Replay → анализ агентом Seer → PR → ревью и auto-merge в Greptile.</span>
+          <figcaption
+            class="px-5 py-3 text-xs sm:text-sm text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <span><strong>Схема 6:</strong> Цикл самовосстановления: Sentry Session Replay → анализ агентом Seer → PR →
+              ревью и auto-merge в Greptile.</span>
             <span class="font-mono text-xs text-slate-400">06_SELF_HEALING</span>
           </figcaption>
         </figure>
@@ -677,23 +944,36 @@
       <!-- РАЗДЕЛ 7: ПРИМЕРЫ ПОДКЛЮЧЕНИЯ И КОНФИГУРАЦИИ -->
       <section id="configs" class="scroll-mt-24 space-y-6">
         <div class="flex items-center gap-3">
-          <span class="w-8 h-8 rounded-xl bg-teal-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">7</span>
+          <span
+            class="w-8 h-8 rounded-xl bg-teal-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">7</span>
           <div>
             <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Конфигурация сервисов и сниппеты кода</h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Шаблон переменных окружения, <code>proxy.ts</code> для Next.js 16, воркер Trigger.dev и подбор моделей</p>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Шаблон переменных окружения,
+              <code>proxy.ts</code> для Next.js 16, воркер Trigger.dev и подбор моделей
+            </p>
           </div>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
-          <div class="flex flex-wrap border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 px-3 pt-2.5 gap-1.5">
-            <button onclick="switchCodeTab('env')" id="code-tab-env" class="code-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-mono font-semibold bg-slate-950 text-indigo-400 border-t border-x border-slate-800">.env.local</button>
-            <button onclick="switchCodeTab('clerk')" id="code-tab-clerk" class="code-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-mono font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">proxy.ts (Clerk Next.js 16)</button>
-            <button onclick="switchCodeTab('trigger')" id="code-tab-trigger" class="code-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-mono font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">src/trigger/generate-media.ts</button>
-            <button onclick="switchCodeTab('models')" id="code-tab-models" class="code-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-mono font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Каталог моделей (AI Gateway)</button>
+        <div
+          class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
+          <div
+            class="flex flex-wrap border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 px-3 pt-2.5 gap-1.5">
+            <button onclick="switchCodeTab('env')" id="code-tab-env"
+              class="code-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-mono font-semibold bg-slate-950 text-indigo-400 border-t border-x border-slate-800">.env.local</button>
+            <button onclick="switchCodeTab('clerk')" id="code-tab-clerk"
+              class="code-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-mono font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">proxy.ts
+              (Clerk Next.js 16)</button>
+            <button onclick="switchCodeTab('trigger')" id="code-tab-trigger"
+              class="code-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-mono font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">src/trigger/generate-media.ts</button>
+            <button onclick="switchCodeTab('models')" id="code-tab-models"
+              class="code-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-mono font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Каталог
+              моделей (AI Gateway)</button>
           </div>
 
-          <div id="code-panel-env" class="code-panel relative bg-slate-950 text-slate-200 p-5 font-mono text-xs sm:text-sm overflow-x-auto">
-            <button onclick="copyCodeBlock('env-content')" class="absolute top-3.5 right-3.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-sans font-medium border border-slate-700">Копировать</button>
+          <div id="code-panel-env"
+            class="code-panel relative bg-slate-950 text-slate-200 p-5 font-mono text-xs sm:text-sm overflow-x-auto">
+            <button onclick="copyCodeBlock('env-content')"
+              class="absolute top-3.5 right-3.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-sans font-medium border border-slate-700">Копировать</button>
             <pre id="env-content" class="leading-relaxed"><code><span class="text-slate-500"># --- Аутентификация и биллинг (Clerk Core 3) ---</span>
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
 CLERK_SECRET_KEY=sk_test_...
@@ -720,8 +1000,10 @@ SENTRY_DSN=https://...
 SENTRY_AUTH_TOKEN=...</code></pre>
           </div>
 
-          <div id="code-panel-clerk" class="code-panel hidden relative bg-slate-950 text-slate-200 p-5 font-mono text-xs sm:text-sm overflow-x-auto">
-            <button onclick="copyCodeBlock('clerk-content')" class="absolute top-3.5 right-3.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-sans font-medium border border-slate-700">Копировать</button>
+          <div id="code-panel-clerk"
+            class="code-panel hidden relative bg-slate-950 text-slate-200 p-5 font-mono text-xs sm:text-sm overflow-x-auto">
+            <button onclick="copyCodeBlock('clerk-content')"
+              class="absolute top-3.5 right-3.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-sans font-medium border border-slate-700">Копировать</button>
             <pre id="clerk-content" class="leading-relaxed"><code><span class="text-slate-500">// proxy.ts (соглашение имён Next.js 16+; для Next.js &lt;=15 используется middleware.ts)</span>
 <span class="text-indigo-400">import</span> { clerkMiddleware, createRouteMatcher } <span class="text-indigo-400">from</span> <span class="text-emerald-400">'@clerk/nextjs/server'</span>;
 
@@ -741,8 +1023,10 @@ SENTRY_AUTH_TOKEN=...</code></pre>
 };</code></pre>
           </div>
 
-          <div id="code-panel-trigger" class="code-panel hidden relative bg-slate-950 text-slate-200 p-5 font-mono text-xs sm:text-sm overflow-x-auto">
-            <button onclick="copyCodeBlock('trigger-content')" class="absolute top-3.5 right-3.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-sans font-medium border border-slate-700">Копировать</button>
+          <div id="code-panel-trigger"
+            class="code-panel hidden relative bg-slate-950 text-slate-200 p-5 font-mono text-xs sm:text-sm overflow-x-auto">
+            <button onclick="copyCodeBlock('trigger-content')"
+              class="absolute top-3.5 right-3.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-sans font-medium border border-slate-700">Копировать</button>
             <pre id="trigger-content" class="leading-relaxed"><code><span class="text-slate-500">// src/trigger/generate-media.ts</span>
 <span class="text-indigo-400">import</span> { task } <span class="text-indigo-400">from</span> <span class="text-emerald-400">"@trigger.dev/sdk/v3"</span>;
 
@@ -758,8 +1042,11 @@ SENTRY_AUTH_TOKEN=...</code></pre>
 });</code></pre>
           </div>
 
-          <div id="code-panel-models" class="code-panel hidden p-5 bg-slate-950 text-slate-200 text-xs sm:text-sm space-y-3">
-            <p class="text-slate-400">Оптимизированный подбор моделей в <code class="text-amber-400">lib/catalog.ts</code> через единый ключ <code class="text-indigo-400">AI_GATEWAY_API_KEY</code> (наценка 0%, депозит от $10):</p>
+          <div id="code-panel-models"
+            class="code-panel hidden p-5 bg-slate-950 text-slate-200 text-xs sm:text-sm space-y-3">
+            <p class="text-slate-400">Оптимизированный подбор моделей в <code
+                class="text-amber-400">lib/catalog.ts</code> через единый ключ <code
+                class="text-indigo-400">AI_GATEWAY_API_KEY</code> (наценка 0%, депозит от $10):</p>
             <div class="grid sm:grid-cols-2 gap-3 font-sans">
               <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
                 <div class="text-xs font-bold text-emerald-400 uppercase mb-1">Лучшее цена / качество</div>
@@ -786,26 +1073,45 @@ SENTRY_AUTH_TOKEN=...</code></pre>
       <section id="prompts" class="scroll-mt-24 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center gap-3">
-            <span class="w-8 h-8 rounded-xl bg-orange-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">8</span>
+            <span
+              class="w-8 h-8 rounded-xl bg-orange-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">8</span>
             <div>
               <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Полный реестр промптов автора (19 шт.)</h2>
-              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Все промпты эволюции проекта с фильтрацией по этапам и копированием в один клик</p>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Все промпты эволюции проекта с
+                фильтрацией по этапам и копированием в один клик</p>
             </div>
           </div>
           <div class="relative w-full sm:w-64">
-            <input id="prompt-search" type="text" placeholder="Фильтр промптов..." class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/40" />
+            <input id="prompt-search" type="text" placeholder="Фильтр промптов..."
+              class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/40" />
           </div>
         </div>
 
         <div id="stage-filters" class="flex flex-wrap gap-2">
-          <button onclick="filterPrompts('all')" class="stage-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 transition-colors" data-stage="all">Все этапы (19)</button>
-          <button onclick="filterPrompts('1')" class="stage-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors" data-stage="1">1. Дизайн и UI (3)</button>
-          <button onclick="filterPrompts('2')" class="stage-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors" data-stage="2">2. Модели и MVP (3)</button>
-          <button onclick="filterPrompts('3')" class="stage-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors" data-stage="3">3. Trigger.dev (3)</button>
-          <button onclick="filterPrompts('4')" class="stage-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors" data-stage="4">4. Clerk и Railway (3)</button>
-          <button onclick="filterPrompts('5')" class="stage-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors" data-stage="5">5. Инструкции агента (1)</button>
-          <button onclick="filterPrompts('6')" class="stage-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors" data-stage="6">6. Студии и UI (4)</button>
-          <button onclick="filterPrompts('7')" class="stage-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors" data-stage="7">7. Генерация видео (2)</button>
+          <button onclick="filterPrompts('all')"
+            class="stage-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 transition-colors"
+            data-stage="all">Все этапы (19)</button>
+          <button onclick="filterPrompts('1')"
+            class="stage-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors"
+            data-stage="1">1. Дизайн и UI (3)</button>
+          <button onclick="filterPrompts('2')"
+            class="stage-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors"
+            data-stage="2">2. Модели и MVP (3)</button>
+          <button onclick="filterPrompts('3')"
+            class="stage-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors"
+            data-stage="3">3. Trigger.dev (3)</button>
+          <button onclick="filterPrompts('4')"
+            class="stage-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors"
+            data-stage="4">4. Clerk и Railway (3)</button>
+          <button onclick="filterPrompts('5')"
+            class="stage-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors"
+            data-stage="5">5. Инструкции агента (1)</button>
+          <button onclick="filterPrompts('6')"
+            class="stage-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors"
+            data-stage="6">6. Студии и UI (4)</button>
+          <button onclick="filterPrompts('7')"
+            class="stage-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors"
+            data-stage="7">7. Генерация видео (2)</button>
         </div>
 
         <div id="prompts-container" class="space-y-3"></div>
@@ -814,31 +1120,49 @@ SENTRY_AUTH_TOKEN=...</code></pre>
       <!-- РАЗДЕЛ 9: СОРТИРУЕМАЯ МАТРИЦА ПЛАТФОРМ И ИНТЕРАКТИВНЫЙ ЧЕКЛИСТ -->
       <section id="matrix-checklist" class="scroll-mt-24 space-y-6">
         <div class="flex items-center gap-3">
-          <span class="w-8 h-8 rounded-xl bg-cyan-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">9</span>
+          <span
+            class="w-8 h-8 rounded-xl bg-cyan-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">9</span>
           <div>
-            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Матрица платформ и чеклист готовности к продакшену</h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Сортируйте таблицы, фильтруйте сервисы и проверьте свой проект по 8 критериям Open Studio</p>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Матрица платформ и чеклист готовности к продакшену
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Сортируйте таблицы, фильтруйте сервисы и
+              проверьте свой проект по 8 критериям Open Studio</p>
           </div>
         </div>
 
         <!-- Сортируемая матрица платформ -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
-          <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-800/40">
-            <span class="text-xs font-mono uppercase tracking-wider font-bold text-slate-500">Матрица платформ (нажмите на заголовок колонки для сортировки)</span>
+        <div
+          class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
+          <div
+            class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-800/40">
+            <span class="text-xs font-mono uppercase tracking-wider font-bold text-slate-500">Матрица платформ (нажмите
+              на заголовок колонки для сортировки)</span>
             <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="filterPlatformTable('all', this)" class="plat-tab px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900">Все (7)</button>
-              <button type="button" onclick="filterPlatformTable('compute', this)" class="plat-tab px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Compute &amp; AI</button>
-              <button type="button" onclick="filterPlatformTable('infra', this)" class="plat-tab px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Auth &amp; Infra</button>
-              <button type="button" onclick="filterPlatformTable('qa', this)" class="plat-tab px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">QA &amp; Self-Healing</button>
+              <button type="button" onclick="filterPlatformTable('all', this)"
+                class="plat-tab px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900">Все
+                (7)</button>
+              <button type="button" onclick="filterPlatformTable('compute', this)"
+                class="plat-tab px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Compute
+                &amp; AI</button>
+              <button type="button" onclick="filterPlatformTable('infra', this)"
+                class="plat-tab px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Auth
+                &amp; Infra</button>
+              <button type="button" onclick="filterPlatformTable('qa', this)"
+                class="plat-tab px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">QA
+                &amp; Self-Healing</button>
             </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
-                <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500">
-                  <th class="py-3 px-4"><button type="button" onclick="sortPlatformTable('name')" class="font-bold hover:text-indigo-600">Платформа ↕</button></th>
-                  <th class="py-3 px-4"><button type="button" onclick="sortPlatformTable('layer')" class="font-bold hover:text-indigo-600">Слой архитектуры ↕</button></th>
-                  <th class="py-3 px-4"><button type="button" onclick="sortPlatformTable('license')" class="font-bold hover:text-indigo-600">Лицензия / Модель ↕</button></th>
+                <tr
+                  class="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4"><button type="button" onclick="sortPlatformTable('name')"
+                      class="font-bold hover:text-indigo-600">Платформа ↕</button></th>
+                  <th class="py-3 px-4"><button type="button" onclick="sortPlatformTable('layer')"
+                      class="font-bold hover:text-indigo-600">Слой архитектуры ↕</button></th>
+                  <th class="py-3 px-4"><button type="button" onclick="sortPlatformTable('license')"
+                      class="font-bold hover:text-indigo-600">Лицензия / Модель ↕</button></th>
                   <th class="py-3 px-4 font-bold">Тарифы и Free Tier</th>
                   <th class="py-3 px-4 font-bold">Предотвращаемый сбой</th>
                 </tr>
@@ -851,24 +1175,32 @@ SENTRY_AUTH_TOKEN=...</code></pre>
         </div>
 
         <!-- Интерактивный чеклист -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
+        <div
+          class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div class="text-xs font-mono uppercase tracking-wider text-cyan-600 dark:text-cyan-400 font-bold">Интерактивный аудит (сохраняется автоматически)</div>
+              <div class="text-xs font-mono uppercase tracking-wider text-cyan-600 dark:text-cyan-400 font-bold">
+                Интерактивный аудит (сохраняется автоматически)</div>
               <h3 class="text-lg font-bold mt-0.5">Чеклист готовности ИИ-приложения к продакшену</h3>
             </div>
             <div class="flex items-center gap-2.5 flex-wrap">
-              <span id="checklist-score" class="font-mono text-base font-extrabold text-indigo-600 dark:text-indigo-400">0 / 8 verified</span>
-              <button type="button" onclick="exportChecklist()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">Скопировать отчёт</button>
-              <button type="button" id="reset-checklist-btn" onclick="resetChecklist(this)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Сбросить</button>
+              <span id="checklist-score"
+                class="font-mono text-base font-extrabold text-indigo-600 dark:text-indigo-400">0 / 8 verified</span>
+              <button type="button" onclick="exportChecklist()"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">Скопировать
+                отчёт</button>
+              <button type="button" id="reset-checklist-btn" onclick="resetChecklist(this)"
+                class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Сбросить</button>
             </div>
           </div>
 
           <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-            <div id="checklist-progress" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%;"></div>
+            <div id="checklist-progress" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%;">
+            </div>
           </div>
 
-          <div id="checklist-list" class="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+          <div id="checklist-list"
+            class="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
             <!-- Рендерится JS -->
           </div>
         </div>
@@ -877,70 +1209,114 @@ SENTRY_AUTH_TOKEN=...</code></pre>
       <!-- РАЗДЕЛ 10: ГАЛЕРЕЯ ВСЕХ 6 КОМИКС-ИНФОГРАФИК -->
       <section id="infographics-gallery" class="scroll-mt-24 space-y-6">
         <div class="flex items-center gap-3">
-          <span class="w-8 h-8 rounded-xl bg-fuchsia-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">10</span>
+          <span
+            class="w-8 h-8 rounded-xl bg-fuchsia-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">10</span>
           <div>
-            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Визуальная карта проекта (все 6 комикс-инфографик)</h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Нажмите на любую карточку, чтобы открыть схему в высоком разрешении</p>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Визуальная карта проекта (все 6 комикс-инфографик)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Нажмите на любую карточку, чтобы открыть
+              схему в высоком разрешении</p>
           </div>
         </div>
 
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          <div onclick="openLightbox('https://i.postimg.cc/kGNsyCTH/ai-engineer-foundation-vs-vibe-coding.jpg', '1. Инженерный фундамент Open Studio против хаотичного вайб-кодинга')" class="group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md hover:border-indigo-500/50 transition-all">
+          <div
+            onclick="openLightbox('https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/ai-engineer-foundation-vs-vibe-coding.jpg', '1. Инженерный фундамент Open Studio против хаотичного вайб-кодинга')"
+            class="group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md hover:border-indigo-500/50 transition-all">
             <div class="aspect-video overflow-hidden bg-slate-100 dark:bg-slate-800">
-              <img src="https://i.postimg.cc/kGNsyCTH/ai-engineer-foundation-vs-vibe-coding.jpg" alt="Инфографика 1" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
+              <img
+                src="https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/ai-engineer-foundation-vs-vibe-coding.jpg"
+                alt="Инфографика 1"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                loading="lazy" />
             </div>
             <div class="p-4">
-              <span class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase">Схема №1 • Методология</span>
+              <span class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase">Схема №1 •
+                Методология</span>
               <h3 class="font-bold text-sm mt-1">AI Engineer Foundation vs. Vibe Coding</h3>
             </div>
           </div>
 
-          <div onclick="openLightbox('https://i.postimg.cc/tJGDPJzG/mobbin-paper-nextjs-shadcnui-video-cinema-lip-sync-marketing_studios.jpg', '2. Фронтенд и UI-архитектура: Mobbin, Paper, Next.js и студии')" class="group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md hover:border-indigo-500/50 transition-all">
+          <div
+            onclick="openLightbox('https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/mobbin-paper-nextjs-shadcnui-video-cinema-lip-sync-marketing_studios.jpg', '2. Фронтенд и UI-архитектура: Mobbin, Paper, Next.js и студии')"
+            class="group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md hover:border-indigo-500/50 transition-all">
             <div class="aspect-video overflow-hidden bg-slate-100 dark:bg-slate-800">
-              <img src="https://i.postimg.cc/tJGDPJzG/mobbin-paper-nextjs-shadcnui-video-cinema-lip-sync-marketing_studios.jpg" alt="Инфографика 2" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
+              <img
+                src="https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/mobbin-paper-nextjs-shadcnui-video-cinema-lip-sync-marketing_studios.jpg"
+                alt="Инфографика 2"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                loading="lazy" />
             </div>
             <div class="p-4">
-              <span class="text-[11px] font-bold text-violet-600 dark:text-violet-400 uppercase">Схема №2 • Дизайн и UI</span>
+              <span class="text-[11px] font-bold text-violet-600 dark:text-violet-400 uppercase">Схема №2 • Дизайн и
+                UI</span>
               <h3 class="font-bold text-sm mt-1">Mobbin, Paper, Next.js и 4 студии</h3>
             </div>
           </div>
 
-          <div onclick="openLightbox('https://i.postimg.cc/1X1M6Xrr/repository-and-folder-structure.jpg', '3. Структура репозитория и архитектура папок Open Studio')" class="group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md hover:border-indigo-500/50 transition-all">
+          <div
+            onclick="openLightbox('https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/repository-and-folder-structure.jpg', '3. Структура репозитория и архитектура папок Open Studio')"
+            class="group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md hover:border-indigo-500/50 transition-all">
             <div class="aspect-video overflow-hidden bg-slate-100 dark:bg-slate-800">
-              <img src="https://i.postimg.cc/1X1M6Xrr/repository-and-folder-structure.jpg" alt="Инфографика 3" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
+              <img
+                src="https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/repository-and-folder-structure.jpg"
+                alt="Инфографика 3"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                loading="lazy" />
             </div>
             <div class="p-4">
-              <span class="text-[11px] font-bold text-sky-600 dark:text-sky-400 uppercase">Схема №3 • Кодовая база</span>
+              <span class="text-[11px] font-bold text-sky-600 dark:text-sky-400 uppercase">Схема №3 • Кодовая
+                база</span>
               <h3 class="font-bold text-sm mt-1">Структура папок и модулей репозитория</h3>
             </div>
           </div>
 
-          <div onclick="openLightbox('https://i.postimg.cc/hvRMxv1Y/triggerdev-postgresql-object-storage-instead-of-localstorage.jpg', '4. Отказоустойчивые задачи Trigger.dev и хранение в PostgreSQL + S3')" class="group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md hover:border-indigo-500/50 transition-all">
+          <div
+            onclick="openLightbox('https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/triggerdev-postgresql-object-storage-instead-of-localstorage.jpg', '4. Отказоустойчивые задачи Trigger.dev и хранение в PostgreSQL + S3')"
+            class="group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md hover:border-indigo-500/50 transition-all">
             <div class="aspect-video overflow-hidden bg-slate-100 dark:bg-slate-800">
-              <img src="https://i.postimg.cc/hvRMxv1Y/triggerdev-postgresql-object-storage-instead-of-localstorage.jpg" alt="Инфографика 4" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
+              <img
+                src="https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/triggerdev-postgresql-object-storage-instead-of-localstorage.jpg"
+                alt="Инфографика 4"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                loading="lazy" />
             </div>
             <div class="p-4">
-              <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">Схема №4 • Durable Execution</span>
+              <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">Схема №4 • Durable
+                Execution</span>
               <h3 class="font-bold text-sm mt-1">Trigger.dev + PostgreSQL и Object Storage</h3>
             </div>
           </div>
 
-          <div onclick="openLightbox('https://i.postimg.cc/D035s0Pg/postgresql-drizzle-orm-organizations-subscriptions-credits-and-refunds.jpg', '5. Схема базы данных PostgreSQL, кредитный леджер и S3-бакет')" class="group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md hover:border-indigo-500/50 transition-all">
+          <div
+            onclick="openLightbox('https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/postgresql-drizzle-orm-organizations-subscriptions-credits-and-refunds.jpg', '5. Схема базы данных PostgreSQL, кредитный леджер и S3-бакет')"
+            class="group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md hover:border-indigo-500/50 transition-all">
             <div class="aspect-video overflow-hidden bg-slate-100 dark:bg-slate-800">
-              <img src="https://i.postimg.cc/D035s0Pg/postgresql-drizzle-orm-organizations-subscriptions-credits-and-refunds.jpg" alt="Инфографика 5" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
+              <img
+                src="https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/postgresql-drizzle-orm-organizations-subscriptions-credits-and-refunds.jpg"
+                alt="Инфографика 5"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                loading="lazy" />
             </div>
             <div class="p-4">
-              <span class="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase">Схема №5 • БД и Биллинг</span>
+              <span class="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase">Схема №5 • БД и
+                Биллинг</span>
               <h3 class="font-bold text-sm mt-1">Drizzle ORM, Credit Ledger и возвраты</h3>
             </div>
           </div>
 
-          <div onclick="openLightbox('https://i.postimg.cc/brfLbr9C/sentry-seer-greptile.jpg', '6. Цикл самовосстановления багов: Sentry, Seer и Greptile')" class="group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md hover:border-indigo-500/50 transition-all">
+          <div
+            onclick="openLightbox('https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/sentry-seer-greptile.jpg', '6. Цикл самовосстановления багов: Sentry, Seer и Greptile')"
+            class="group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md hover:border-indigo-500/50 transition-all">
             <div class="aspect-video overflow-hidden bg-slate-100 dark:bg-slate-800">
-              <img src="https://i.postimg.cc/brfLbr9C/sentry-seer-greptile.jpg" alt="Инфографика 6" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
+              <img src="https://sxidsvit.github.io/tech-knowledge-base/ai-open-studio/docs/sentry-seer-greptile.jpg"
+                alt="Инфографика 6"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                loading="lazy" />
             </div>
             <div class="p-4">
-              <span class="text-[11px] font-bold text-rose-600 dark:text-rose-400 uppercase">Схема №6 • Self-Healing</span>
+              <span class="text-[11px] font-bold text-rose-600 dark:text-rose-400 uppercase">Схема №6 •
+                Self-Healing</span>
               <h3 class="font-bold text-sm mt-1">Sentry Seer + Greptile Auto-Merge</h3>
             </div>
           </div>
@@ -948,9 +1324,11 @@ SENTRY_AUTH_TOKEN=...</code></pre>
       </section>
 
       <!-- ФУТЕР -->
-      <footer class="pt-8 pb-12 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <footer
+        class="pt-8 pb-12 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
         <div>
-          <strong>Open Studio</strong> — Объединённая интерактивная монография и техническая документация (Code with Antonio / <code class="font-mono">code-with-antonio/open-studio</code>).
+          <strong>Open Studio</strong> — Объединённая интерактивная монография и техническая документация (Code with
+          Antonio / <code class="font-mono">code-with-antonio/open-studio</code>).
         </div>
         <a href="#" class="hover:text-indigo-500 font-semibold transition-colors">Наверх ↑</a>
       </footer>
@@ -1437,7 +1815,7 @@ SENTRY_AUTH_TOKEN=...</code></pre>
           simEvent: appState.simEvent,
           simDuration: appState.simDuration
         }));
-      } catch (e) {}
+      } catch (e) { }
     }
 
     function loadState() {
@@ -1451,7 +1829,7 @@ SENTRY_AUTH_TOKEN=...</code></pre>
           if (parsed.simEvent) appState.simEvent = parsed.simEvent;
           if (typeof parsed.simDuration === 'number') appState.simDuration = parsed.simDuration;
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     // =========================================================================
@@ -2168,4 +2546,5 @@ SENTRY_AUTH_TOKEN=...</code></pre>
     renderChecklist();
   </script>
 </body>
+
 </html>
