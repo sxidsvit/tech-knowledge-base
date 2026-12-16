@@ -14,7 +14,7 @@
 
 ---
 
-## Ключевые инструменты: Fingerprint и Claude для Google Chrome
+## Ключевые инструменты
 
 ![Рабочий процесс самовосстановления](./infographics/self-healing-pipeline.gif)
 
