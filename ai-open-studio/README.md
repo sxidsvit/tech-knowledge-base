@@ -4,6 +4,8 @@
 
 ![Структурная схема и последовательность разработки приложения](./infographics/ai_engineer_foundation_vs_vibe_coding.jpeg)
 
+---![](./infographics/Project%20stack%20and%20agent%20building%20blocks%20.jpeg)
+
 ---
 
 ## Документация
