@@ -6,7 +6,7 @@
 
 ![Архитектурный поток](./infographics/drape_architecture_flow.gif)
 
-## ![Test](https://sxidsvit.github.io/tech-knowledge-base/ai-dgital-wardrobe/infographics/drape_architecture_and_ai_stack.jpeg)
+## ![Test](https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/infographics/drape_architecture_and_ai_stack.jpeg)
 
 ## Документация
 
