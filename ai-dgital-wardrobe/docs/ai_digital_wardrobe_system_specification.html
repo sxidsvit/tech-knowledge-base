@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Drape AI Wardrobe — Technical Specification &amp; Architecture Explainer</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0043ce;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --tertiary-container: #defbe6;
+      --error: #da1e28;
+      --error-container: #fff1f1;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --state-bar-blue: 3px solid var(--primary);
+      --state-bar-green: 3px solid var(--tertiary);
+      --state-bar-red: 3px solid var(--error);
+
+      /* Semantic & focus */
+      --positive: #198038;
+      --warning: #8a6d00;
+      --warning-container: #fcf4d6;
+      --focus: var(--primary);
+
+      /* Narrative type scale */
+      --display-size: clamp(2.25rem, 1.5rem + 2.8vw, 3.75rem);
+      --headline-size: clamp(1.625rem, 1.25rem + 1.5vw, 2.25rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+    }
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 68ch;
+      color: var(--on-surface);
+    }
+    ul, ol {
+      margin: 0 0 var(--space-md) 0;
+      padding-left: var(--space-lg);
+      max-width: 68ch;
+    }
+    li { margin-bottom: var(--space-xs); }
+    code {
+      font-family: var(--font-label);
+      font-size: 0.875em;
+      background: var(--surface-container);
+      padding: 0.1rem var(--space-xs);
+      color: var(--on-surface);
+    }
+
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 2rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .headline-display {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+    .headline-display strong { font-weight: 600; }
+    .headline-section {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+    .headline-section strong { font-weight: 600; }
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    .helper-text {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    /* Header Masthead */
+    .masthead {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-xl) var(--space-lg) var(--space-lg) var(--space-lg);
+      border-bottom: var(--rule);
+    }
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .masthead-lede {
+      font-size: 1.125rem;
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin-top: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-tile.is-primary-tile {
+      border-bottom: var(--indicator);
+    }
+
+    /* Side Navigation */
+    .side-nav {
+      position: sticky;
+      top: var(--space-lg);
+      align-self: start;
+      background: var(--surface-container);
+      padding: var(--space-md);
+    }
+    .side-nav-list {
+      list-style: none;
+      margin: var(--space-sm) 0 0 0;
+      padding: 0;
+    }
+    .side-nav-link {
+      display: block;
+      padding: var(--space-sm) var(--space-sm);
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      font-size: 0.875rem;
+      border-left: 2px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .side-nav-link:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .side-nav-link.is-active {
+      border-left: var(--indicator);
+      color: var(--on-surface);
+      font-weight: 600;
+      background: var(--background);
+    }
+    .side-nav-progress {
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--rule);
+    }
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--surface-container-high);
+      margin-top: var(--space-xs);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Mobile inline nav */
+    .mobile-nav {
+      display: none;
+      background: var(--surface-container);
+      padding: var(--space-sm);
+      margin-bottom: var(--space-lg);
+      overflow-x: auto;
+      gap: var(--space-xs);
+    }
+    .mobile-nav-link {
+      white-space: nowrap;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      text-decoration: none;
+      background: var(--background);
+      border-bottom: 2px solid transparent;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .mobile-nav-link.is-active {
+      border-bottom: var(--indicator);
+      font-weight: 600;
+    }
+
+    /* Main narrative column & sections */
+    .main-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xl);
+      padding-bottom: var(--space-3xl);
+    }
+    .spec-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      padding-top: var(--space-sm);
+    }
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Flat gray layers */
+    .layer {
+      background: var(--surface-container);
+      padding: var(--space-md);
+    }
+    .layer-nested {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+    }
+    .layer-white {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border: 1px solid transparent;
+      border-radius: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-container);
+    }
+    .btn-compact {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+    }
+    .btn[disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Tags (only rounded element per Carbon) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    .tag-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag-positive {
+      background: var(--tertiary-container);
+      color: var(--on-surface);
+    }
+    .tag-warning {
+      background: var(--warning-container);
+      color: var(--on-surface);
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: var(--space-xs);
+    }
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .tab-btn.is-active {
+      border-bottom: var(--indicator);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Inputs & Selects */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .field-input, .field-select {
+      height: 40px;
+      background: var(--surface-container);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: 0 var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      width: 100%;
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+    .field-input:focus-visible, .field-select:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+
+    /* Notifications / Callouts */
+    .callout {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: var(--state-bar-blue);
+      display: flex;
+      gap: var(--space-md);
+      align-items: flex-start;
+    }
+    .callout-success { border-left: var(--state-bar-green); }
+    .callout-danger { border-left: var(--state-bar-red); }
+
+    /* Card Grids */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .asymmetric-split {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .asymmetric-split-wide {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Architecture Diagram */
+    .arch-shell {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .arch-svg-wrap {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      overflow-x: auto;
+    }
+    .arch-node {
+      cursor: pointer;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .arch-node rect.node-box {
+      fill: var(--surface-container);
+      stroke: var(--outline-variant);
+      stroke-width: 1.5;
+    }
+    .arch-node.is-selected rect.node-box {
+      fill: var(--primary-container);
+      stroke: var(--primary);
+      stroke-width: 2;
+    }
+    .arch-node:hover rect.node-box {
+      stroke: var(--primary);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+      text-align: left;
+    }
+    .carbon-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 500;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    .carbon-table tbody tr:nth-child(odd) {
+      background: var(--background);
+    }
+    .carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      vertical-align: top;
+    }
+    .mono-cell {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+    }
+    .num-cell {
+      font-family: var(--font-label);
+      text-align: right;
+    }
+
+    /* Code blocks */
+    .code-panel {
+      background: var(--surface-container);
+      border-top: var(--indicator);
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-high);
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    pre.code-block {
+      margin: 0;
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      color: var(--on-surface);
+      background: var(--surface-container);
+      white-space: pre;
+    }
+
+    /* Protocol Checklist */
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border-top: var(--rule);
+    }
+    .check-row:last-child {
+      border-bottom: var(--rule);
+    }
+    .check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-row label {
+      cursor: pointer;
+      flex: 1;
+    }
+    .check-row.is-done {
+      background: var(--surface-container);
+    }
+    .check-row.is-done .check-title {
+      text-decoration: line-through;
+      color: var(--on-surface-variant);
+    }
+
+    /* Prompt Registry */
+    .filter-toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: end;
+      background: var(--surface-container);
+      padding: var(--space-md);
+    }
+    .prompt-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      border-left: 2px solid transparent;
+    }
+    .prompt-card.is-runtime {
+      border-left: var(--indicator);
+    }
+    .prompt-card.is-bookmarked {
+      background: var(--primary-container);
+    }
+    .prompt-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .prompt-tag-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .prompt-text-box {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .prompt-contract-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .prompt-contract-box {
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+    }
+
+    /* Expandable details */
+    details.carbon-details {
+      background: var(--background);
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+    details.carbon-details summary {
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 44px;
+    }
+    details.carbon-details summary::-webkit-details-marker { display: none; }
+    details.carbon-details[open] summary {
+      background: var(--surface-container);
+      border-bottom: var(--rule);
+    }
+    .details-body {
+      padding: var(--space-md);
+    }
+
+    /* Simulator bars */
+    .sim-bar-track {
+      height: 12px;
+      background: var(--surface-container-high);
+      width: 100%;
+      margin-top: var(--space-xs);
+    }
+    .sim-bar-fill {
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .sim-bar-fill.is-over {
+      background: var(--error);
+    }
+
+    /* Inline status toast */
+    .inline-status {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      min-height: 1.2em;
+    }
+
+    /* Sources Footer */
+    .sources-list > * + * {
+      border-top: var(--rule);
+      padding-top: var(--space-sm);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+      }
+      aside.side-nav {
+        display: none;
+      }
+      .mobile-nav {
+        display: flex;
+      }
+      .arch-shell,
+      .asymmetric-split,
+      .asymmetric-split-wide,
+      .filter-toolbar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-sm);
+      }
+      aside { display: none; }
+      body { padding: var(--space-xs); }
+      .masthead {
+        padding: var(--space-lg) var(--space-sm);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Masthead -->
+  <header class="masthead">
+    <div class="masthead-top">
+      <span class="label">TECHNICAL SPECIFICATION · ARCHITECTURE &amp; IMPLEMENTATION HANDBOOK</span>
+      <span class="tag">Target: iOS &amp; Android (Expo SDK)</span>
+    </div>
+    <h1 class="headline-display">Drape: <strong>AI Digital Wardrobe</strong> System Specification</h1>
+    <p class="masthead-lede">
+      A complete engineering reference for building an AI-powered wardrobe organizer, outfit recommender, and virtual try-on application using React Native, Expo Router, NativeWind, Drizzle ORM, CloudHike backend services, Mobbin MCP, RevenueCat, and Gemini multimodal models.
+    </p>
+
+    <div class="kpi-grid">
+      <div class="kpi-tile is-primary-tile">
+        <span class="label">Core AI Pipeline</span>
+        <span class="key-value">4 Stages</span>
+        <span class="helper-text">Nano Banana 2 renders + Gemini 3.5 Flashlight bounding boxes + Image Manipulator + Jobs</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="label">CloudHike Primitives</span>
+        <span class="key-value">5 Services</span>
+        <span class="helper-text">Postgres 16, Auth (Email &amp; Google), S3 Storage, Serverless Functions (:8080), Async Jobs</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="label">Expo Router Surface</span>
+        <span class="key-value">4 Tabs</span>
+        <span class="helper-text">Bottom navigation across <code>home</code>, <code>closet</code>, <code>tryon</code>, and <code>profile</code></span>
+      </div>
+      <div class="kpi-tile">
+        <span class="label">Design Grounding</span>
+        <span class="key-value">600k+</span>
+        <span class="helper-text">Real shipped UI screens queried via Mobbin MCP into NativeWind design tokens</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-grid">
+    <!-- Desktop Sticky TOC -->
+    <aside class="side-nav" aria-label="Specification Sections">
+      <span class="label">Contents Index</span>
+      <ul class="side-nav-list" id="side-nav-list">
+        <li><a class="side-nav-link is-active" href="#sec-architecture">01 · Purpose &amp; Architecture</a></li>
+        <li><a class="side-nav-link" href="#sec-stack">02 · Technology Stack</a></li>
+        <li><a class="side-nav-link" href="#sec-integrations">03 · Service &amp; MCP Setup</a></li>
+        <li><a class="side-nav-link" href="#sec-database">04 · Database &amp; Migrations</a></li>
+        <li><a class="side-nav-link" href="#sec-code">05 · Code Connections</a></li>
+        <li><a class="side-nav-link" href="#sec-prompts">06 · AI Prompt Registry</a></li>
+        <li><a class="side-nav-link" href="#sec-synthesis">07 · Project Notes Synthesis</a></li>
+        <li><a class="side-nav-link" href="#sec-monetization">08 · Monetization &amp; Sources</a></li>
+      </ul>
+      <div class="side-nav-progress">
+        <span class="label">Setup Checklist Progress</span>
+        <div class="helper-text" id="sidebar-progress-text">0 of 12 steps verified</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="sidebar-progress-fill"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Narrative Column -->
+    <main class="main-column">
+
+      <!-- Mobile Inline Nav -->
+      <nav class="mobile-nav" aria-label="Jump to section">
+        <a class="mobile-nav-link is-active" href="#sec-architecture">01 Architecture</a>
+        <a class="mobile-nav-link" href="#sec-stack">02 Stack</a>
+        <a class="mobile-nav-link" href="#sec-integrations">03 Setup</a>
+        <a class="mobile-nav-link" href="#sec-database">04 Database</a>
+        <a class="mobile-nav-link" href="#sec-code">05 Code</a>
+        <a class="mobile-nav-link" href="#sec-prompts">06 Prompts</a>
+        <a class="mobile-nav-link" href="#sec-synthesis">07 Notes</a>
+        <a class="mobile-nav-link" href="#sec-monetization">08 Monetization</a>
+      </nav>
+
+      <!-- SECTION 01: PURPOSE & ARCHITECTURE -->
+      <section id="sec-architecture" class="spec-section">
+        <div class="section-head">
+          <span class="label">Section 01 · Project Purpose &amp; Architecture Overview</span>
+          <h2 class="headline-section">A single photo becomes a <strong>3D-style closet</strong>, stylist, and fitting room</h2>
+        </div>
+
+        <p>
+          <strong>Drape</strong> is a full-stack cross-platform mobile application built for iOS and Android from a single TypeScript codebase. Instead of manually cataloging clothes, a user uploads one outfit photograph. Behind the scenes, a serverless AI pipeline isolates each garment and accessory, removes backgrounds, renders front-facing and side-facing hanger views, crops each item via bounding-box coordinates, and indexes everything into PostgreSQL and S3-compatible object storage.
+        </p>
+
+        <p>
+          On the client, React Native's New Architecture (with JavaScript Interface, or JSI) drives fluid horizontal scrolling across hanging garments, smooth transitions into front-facing detail sheets, category filtering in a dedicated closet grid, an occasion-aware <strong>Style Me</strong> recommendation engine, and a <strong>Virtual Try-On</strong> studio powered by asynchronous background jobs.
+        </p>
+
+        <div class="callout">
+          <i data-lucide="shield-check" aria-hidden="true"></i>
+          <div>
+            <strong>Security Boundary Principle:</strong> All database connection strings (<code>DATABASE_URL</code>), S3 secret keys, and AI model API keys live strictly inside CloudHike serverless functions (listening on port <code>8080</code>). The Expo mobile app holds only session tokens and public auth configuration.
+          </div>
+        </div>
+
+        <!-- Interactive Architecture Schematic -->
+        <div class="layer">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-md);">
+            <div>
+              <span class="label">Interactive System Schematic</span>
+              <h3 class="subhead">Inspect Data Flow &amp; Layer Responsibilities</h3>
+            </div>
+            <div class="tab-bar" role="tablist" aria-label="Workflow focus modes">
+              <button type="button" class="tab-btn is-active" onclick="setArchFlow('all', this)">Full Topology</button>
+              <button type="button" class="tab-btn" onclick="setArchFlow('ingest', this)">1. Garment Ingestion</button>
+              <button type="button" class="tab-btn" onclick="setArchFlow('styleme', this)">2. Style Me</button>
+              <button type="button" class="tab-btn" onclick="setArchFlow('tryon', this)">3. Virtual Try-On</button>
+            </div>
+          </div>
+
+          <div class="arch-shell">
+            <div class="arch-svg-wrap">
+              <svg viewBox="0 0 720 390" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Drape four-layer system architecture schematic">
+                <!-- Background column dividers -->
+                <line x1="230" y1="16" x2="230" y2="374" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="4 4"/>
+                <line x1="470" y1="16" x2="470" y2="374" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="4 4"/>
+
+                <text x="16" y="24" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">CLIENT (EXPO / RN)</text>
+                <text x="246" y="24" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">SERVERLESS API &amp; JOBS</text>
+                <text x="486" y="24" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">AI MODELS &amp; DATA</text>
+
+                <!-- Flow connectors -->
+                <path id="edge-client-fn" d="M 210 90 L 250 90" stroke="var(--outline)" stroke-width="2" fill="none"/>
+                <path id="edge-client-crop" d="M 210 185 L 250 185" stroke="var(--outline)" stroke-width="2" fill="none"/>
+                <path id="edge-fn-ai" d="M 450 90 L 490 90" stroke="var(--outline)" stroke-width="2" fill="none"/>
+                <path id="edge-fn-vision" d="M 450 115 L 490 175" stroke="var(--outline)" stroke-width="2" fill="none"/>
+                <path id="edge-fn-db" d="M 450 205 L 490 255" stroke="var(--outline)" stroke-width="2" fill="none"/>
+                <path id="edge-jobs-s3" d="M 450 285 L 490 335" stroke="var(--outline)" stroke-width="2" fill="none"/>
+
+                <!-- Node: Mobile Client -->
+                <g class="arch-node is-selected" id="node-client" onclick="selectArchNode('client')">
+                  <rect class="node-box" x="16" y="46" width="194" height="92" rx="0"/>
+                  <text x="28" y="68" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--primary)">EXPO ROUTER + NATIVEWIND</text>
+                  <text x="28" y="88" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Drape Mobile App</text>
+                  <text x="28" y="106" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">home · closet · tryon · profile</text>
+                  <text x="28" y="122" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">RN New Arch (JSI) + Lucide</text>
+                </g>
+
+                <!-- Node: Image Picker / Manipulator -->
+                <g class="arch-node" id="node-media" onclick="selectArchNode('media')">
+                  <rect class="node-box" x="16" y="154" width="194" height="84" rx="0"/>
+                  <text x="28" y="176" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">ON-DEVICE MEDIA</text>
+                  <text x="28" y="196" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Picker &amp; Manipulator</text>
+                  <text x="28" y="214" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Gallery capture + bbox crop</text>
+                </g>
+
+                <!-- Node: MCP Tooling -->
+                <g class="arch-node" id="node-mcp" onclick="selectArchNode('mcp')">
+                  <rect class="node-box" x="16" y="256" width="194" height="106" rx="0"/>
+                  <text x="28" y="278" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--data-2)">DEV &amp; DESIGN MCP</text>
+                  <text x="28" y="298" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Mobbin + CloudHike MCP</text>
+                  <text x="28" y="316" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">600k+ UI screens · Codex Astra</text>
+                  <text x="28" y="332" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">SQL migrations &amp; deploy</text>
+                </g>
+
+                <!-- Node: Serverless Functions -->
+                <g class="arch-node" id="node-functions" onclick="selectArchNode('functions')">
+                  <rect class="node-box" x="250" y="46" width="200" height="176" rx="0"/>
+                  <text x="262" y="68" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--primary)">CLOUDHIKE FUNCTION (:8080)</text>
+                  <text x="262" y="88" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">backend/index.ts</text>
+                  <text x="262" y="108" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">POST /analysis</text>
+                  <text x="262" y="126" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">POST /suggestion</text>
+                  <text x="262" y="144" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">POST /tryon</text>
+                  <text x="262" y="162" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">DELETE /pieces/:id</text>
+                  <text x="262" y="184" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Drizzle ORM · Auth verification</text>
+                  <text x="262" y="202" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Isolates API keys &amp; DB URL</text>
+                </g>
+
+                <!-- Node: CloudHike Jobs -->
+                <g class="arch-node" id="node-jobs" onclick="selectArchNode('jobs')">
+                  <rect class="node-box" x="250" y="242" width="200" height="120" rx="0"/>
+                  <text x="262" y="264" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--data-3)">ASYNC EXECUTION</text>
+                  <text x="262" y="284" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">CloudHike Jobs</text>
+                  <text x="262" y="304" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Background garment extraction</text>
+                  <text x="262" y="322" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Background 1K virtual try-on</text>
+                  <text x="262" y="340" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Continues if app is closed</text>
+                </g>
+
+                <!-- Node: Nano Banana 2 -->
+                <g class="arch-node" id="node-nanobanana" onclick="selectArchNode('nanobanana')">
+                  <rect class="node-box" x="490" y="46" width="214" height="82" rx="0"/>
+                  <text x="502" y="68" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--data-4)">IMAGE GENERATION</text>
+                  <text x="502" y="88" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Gemini Nano Banana 2</text>
+                  <text x="502" y="106" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Front/side hangers &amp; 1K try-ons</text>
+                </g>
+
+                <!-- Node: Gemini 3.5 Flashlight -->
+                <g class="arch-node" id="node-flashlight" onclick="selectArchNode('flashlight')">
+                  <rect class="node-box" x="490" y="138" width="214" height="82" rx="0"/>
+                  <text x="502" y="160" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--data-2)">VISION &amp; REASONING</text>
+                  <text x="502" y="180" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Gemini 3.5 Flashlight</text>
+                  <text x="502" y="198" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">JSON bbox + Style Me pairings</text>
+                </g>
+
+                <!-- Node: Postgres + Drizzle -->
+                <g class="arch-node" id="node-postgres" onclick="selectArchNode('postgres')">
+                  <rect class="node-box" x="490" y="230" width="214" height="66" rx="0"/>
+                  <text x="502" y="250" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--tertiary)">CLOUDHIKE POSTGRES 16</text>
+                  <text x="502" y="270" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">drape_profile · drape_pieces</text>
+                </g>
+
+                <!-- Node: S3 Storage + Auth -->
+                <g class="arch-node" id="node-storage" onclick="selectArchNode('storage')">
+                  <rect class="node-box" x="490" y="306" width="214" height="62" rx="0"/>
+                  <text x="502" y="326" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">S3 STORAGE &amp; AUTH</text>
+                  <text x="502" y="346" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">wardrobe/ PNGs &amp; OAuth</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="layer-nested" id="arch-inspector" aria-live="polite">
+              <span class="label" id="arch-ins-tag">Selected Component</span>
+              <h4 class="subhead" id="arch-ins-title" style="margin-top:var(--space-xs); margin-bottom:var(--space-sm);">Drape Mobile App (Expo Router + NativeWind)</h4>
+              <p class="helper-text" id="arch-ins-desc">
+                Single JavaScript/TypeScript codebase running natively on iOS and Android via React Native's New Architecture (JSI). Uses file-based routing in <code>src/app/</code> with a 4-tab bottom navigator (<code>home</code>, <code>closet</code>, <code>tryon</code>, <code>profile</code>) and centralized NativeWind design tokens.
+              </p>
+              <div style="border-top:var(--rule); padding-top:var(--space-sm); margin-top:var(--space-sm);">
+                <span class="label">Key Interfaces</span>
+                <div class="mono-cell" id="arch-ins-meta" style="margin-top:var(--space-xs);">src/app/(tabs)/_layout.tsx · Lucide icons · Fast Refresh</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 02: TECHNOLOGY STACK -->
+      <section id="sec-stack" class="spec-section">
+        <div class="section-head">
+          <span class="label">Section 02 · Complete Technology Stack &amp; Frameworks</span>
+          <h2 class="headline-section">Every runtime, SDK, AI model, and <strong>MCP server</strong> in the stack</h2>
+        </div>
+
+        <p>
+          Drape pairs an Expo-managed React Native client with CloudHike's unified backend platform so one developer or AI coding agent can provision database tables, authentication, S3 object storage, serverless functions, and AI endpoints without juggling separate dashboards or billing accounts.
+        </p>
+
+        <div class="tab-bar" role="tablist" aria-label="Filter technology stack">
+          <button type="button" class="tab-btn is-active" onclick="filterStack('all', this)">All Layers (12)</button>
+          <button type="button" class="tab-btn" onclick="filterStack('mobile', this)">Mobile &amp; UI</button>
+          <button type="button" class="tab-btn" onclick="filterStack('backend', this)">Backend &amp; Data</button>
+          <button type="button" class="tab-btn" onclick="filterStack('ai', this)">AI &amp; Design MCP</button>
+          <button type="button" class="tab-btn" onclick="filterStack('monetization', this)">Monetization</button>
+        </div>
+
+        <div class="card-grid" id="stack-grid"></div>
+      </section>
+
+      <!-- SECTION 03: SERVICE INTEGRATION & SETUP PROTOCOLS -->
+      <section id="sec-integrations" class="spec-section">
+        <div class="section-head">
+          <span class="label">Section 03 · Service Integration &amp; Setup Protocols</span>
+          <h2 class="headline-section">Ordered provisioning across <strong>Expo, Mobbin MCP, CloudHike,</strong> and RevenueCat</h2>
+        </div>
+
+        <p>
+          Building with AI coding assistants (Codex / GPT-6.3 Astra) fails quickly when screens are generated before a shared design system and backend boundary exist. The Drape build protocol enforces four sequential setup phases—locking tokens first, wiring MCP servers second, provisioning backend primitives third, and planning EAS build monetization fourth.
+        </p>
+
+        <div class="asymmetric-split">
+          <!-- Protocols breakdown -->
+          <div style="display:flex; flex-direction:column; gap:var(--space-md);">
+            <div class="layer">
+              <span class="label">Protocol 01 · Mobile Workspace &amp; Design Tokens</span>
+              <h3 class="subhead" style="margin:var(--space-xs) 0 var(--space-sm) 0;">Expo Initialization &amp; NativeWind Setup</h3>
+              <ol>
+                <li>Scaffold project with <code>npx create-expo-app@latest</code> (project named <code>drip</code> / <code>Drape</code>), then clear starter template files using <code>npm run reset-project</code>.</li>
+                <li>Start Metro bundler via <code>npm run start</code> and scan the QR code in <strong>Expo Go</strong> on a physical device (same Wi-Fi) or press <code>R</code> to launch inside an Android Studio virtual device.</li>
+                <li>Attach <code>nativewind.dev</code> documentation URL to Codex to configure Tailwind CSS in React Native, then <strong>stop and restart</strong> the dev server so Tailwind transforms compile.</li>
+                <li>Feed the design system reference image to generate centralized tokens: <code>palette.json</code>, <code>color.js</code>, <code>tailwind.config.js</code>, <code>global.css</code>, and <code>Design System Guideline</code>.</li>
+              </ol>
+            </div>
+
+            <div class="layer">
+              <span class="label">Protocol 02 · Design Reference Grounding</span>
+              <h3 class="subhead" style="margin:var(--space-xs) 0 var(--space-sm) 0;">Mobbin MCP Connection</h3>
+              <ol>
+                <li>Open <code>mobbin.com</code> MCP setup and enable the Mobbin plugin inside ChatGPT or Codex VS Code settings.</li>
+                <li>Authenticate the plugin so Codex can query Mobbin's 600,000+ real product screens, user flows, animations, and UI elements (filtering fashion/wardrobe patterns).</li>
+                <li>Generate original, non-generic UI/UX mockups for welcome/onboarding, auth, animated 3D closet, accessories shelf, virtual try-on, Style Me, and profile/settings.</li>
+              </ol>
+            </div>
+
+            <div class="layer">
+              <span class="label">Protocol 03 · Unified Backend &amp; Auth</span>
+              <h3 class="subhead" style="margin:var(--space-xs) 0 var(--space-sm) 0;">CloudHike MCP, Drizzle ORM &amp; OAuth</h3>
+              <ol>
+                <li>Create <code>.vscode/mcp.json</code> with the CloudHike MCP server configuration, open Codex Settings &rarr; MCP Servers, and click <strong>Authenticate</strong>.</li>
+                <li>Verify connection under CloudHike Settings &rarr; AI Applications, then prompt Codex to deploy <strong>Auth</strong> and <strong>PostgreSQL</strong> and save credentials to <code>.env.local</code>.</li>
+                <li>In CloudHike Auth &rarr; Providers, enable Email/Password and Google OAuth, and add both <code>localhost:8081</code> and the production CloudHike callback URL to the allowlist.</li>
+                <li>Let Codex auto-provision <strong>CloudHike Storage</strong> (private S3 bucket), <strong>AI Models</strong> (Nano Banana 2 &amp; Gemini 3.5 Flashlight), <strong>Serverless Functions</strong> (port <code>8080</code>), and <strong>CloudHike Jobs</strong>.</li>
+              </ol>
+            </div>
+
+            <div class="layer">
+              <span class="label">Protocol 04 · Store Billing Readiness</span>
+              <h3 class="subhead" style="margin:var(--space-xs) 0 var(--space-sm) 0;">RevenueCat &amp; EAS Build Transition</h3>
+              <p class="helper-text" style="margin-bottom:0;">
+                Expo Go cannot test real native in-app purchases. Before integrating RevenueCat's iOS/Android SDK, generate a custom development build using <code>eas build</code> (Expo Application Services) and wire subscription entitlements to server-side credit balances.
+              </p>
+            </div>
+          </div>
+
+          <!-- Interactive Persisted Setup Checklist -->
+          <div class="layer" id="checklist-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+              <div>
+                <span class="label">Interactive Verification</span>
+                <h3 class="subhead">Provisioning Checklist</h3>
+              </div>
+              <button type="button" class="btn btn-ghost btn-compact" id="reset-checklist-btn" onclick="resetChecklist(this)">Reset checklist</button>
+            </div>
+            <p class="helper-text" style="margin-bottom:var(--space-md);">
+              Check off completed environment steps. Progress persists across sessions via <code>notebookAppApi</code>.
+            </p>
+            <div id="checklist-items"></div>
+            <div class="inline-status" id="checklist-status" style="margin-top:var(--space-sm);"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 04: DATABASE MIGRATIONS & ENVIRONMENT SETUP -->
+      <section id="sec-database" class="spec-section">
+        <div class="section-head">
+          <span class="label">Section 04 · Database Migrations &amp; Environment Setup</span>
+          <h2 class="headline-section">Type-safe <strong>Drizzle ORM</strong> schemas and automated SQL migrations via MCP</h2>
+        </div>
+
+        <p>
+          CloudHike provisions a managed <strong>PostgreSQL 16</strong> database per project, scoped strictly to that project's backend. Drape uses <strong>Drizzle ORM</strong> for type-safe TypeScript table definitions and parameterized queries, keeping SQL migration files inside the <code>backend/</code> directory alongside serverless endpoints.
+        </p>
+
+        <div class="asymmetric-split-wide">
+          <!-- Step-by-step migration workflow -->
+          <div class="layer">
+            <span class="label">4-Step Migration Protocol</span>
+            <h3 class="subhead" style="margin:var(--space-xs) 0 var(--space-md) 0;">How Schema Changes Ship</h3>
+
+            <div style="display:flex; flex-direction:column; gap:var(--space-sm);">
+              <div class="layer-white">
+                <span class="label">Step 01 · Env Provisioning</span>
+                <p class="helper-text" style="margin:var(--space-xs) 0 0 0;">
+                  Copy credentials from CloudHike Environment tab (or via MCP) into <code>.env.local</code> / <code>.env</code> and add to <code>.gitignore</code>. Test connectivity with <code>psql "$DATABASE_URL" -c "select version();"</code>.
+                </p>
+              </div>
+              <div class="layer-white">
+                <span class="label">Step 02 · Schema &amp; SQL Files</span>
+                <p class="helper-text" style="margin:var(--space-xs) 0 0 0;">
+                  Define Drizzle tables in TypeScript and generate corresponding SQL migration files under <code>backend/</code> alongside <code>index.ts</code>.
+                </p>
+              </div>
+              <div class="layer-white">
+                <span class="label">Step 03 · MCP Execution</span>
+                <p class="helper-text" style="margin:var(--space-xs) 0 0 0;">
+                  Codex invokes the CloudHike MCP server to apply SQL migrations against Postgres 16 and redeploy the live serverless function API.
+                </p>
+              </div>
+              <div class="layer-white">
+                <span class="label">Step 04 · SQL Studio Audit</span>
+                <p class="helper-text" style="margin:var(--space-xs) 0 0 0;">
+                  Inspect populated rows (<code>drape_profile</code>, <code>drape_pieces</code>, saved try-on looks) inside CloudHike's Database Explorer and inbuilt SQL Studio.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- .env.local + Schema Table -->
+          <div style="display:flex; flex-direction:column; gap:var(--space-md);">
+            <div class="code-panel">
+              <div class="code-header">
+                <span class="label">.env.local — CloudHike Project Credentials (Server-Only Secrets)</span>
+                <button type="button" class="btn btn-secondary btn-compact" onclick="copyCodeById('env-code-block', this)">Copy .env.local</button>
+              </div>
+              <pre class="code-block" id="env-code-block">DATABASE_URL=postgresql://u_abc123:password@db.example.com:15432/app?sslmode=require
+AUTH_URL=https://example.com/api/auth-service/my-shop
+AUTH_PUBLISHABLE_KEY=pk_...
+AUTH_SECRET_KEY=sk_...
+S3_ENDPOINT=https://s3.example.com
+S3_REGION=us-east-1
+S3_BUCKET=proj-my-shop
+S3_ACCESS_KEY_ID=...
+S3_SECRET_ACCESS_KEY=...
+REDIS_URL=rediss://:password@db.example.com:16379</pre>
+            </div>
+
+            <div class="callout callout-danger">
+              <i data-lucide="alert-triangle" aria-hidden="true"></i>
+              <div>
+                <strong>Client Exposure Guardrail:</strong> Never bundle <code>DATABASE_URL</code>, <code>AUTH_SECRET_KEY</code>, or <code>S3_SECRET_ACCESS_KEY</code> into React Native client code. Per CloudHike docs, only <code>AUTH_URL</code> and <code>AUTH_PUBLISHABLE_KEY</code> are safe for client environments.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Observed Relational Schema Table -->
+        <div class="table-wrap">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Table / Entity</th>
+                <th>Key Columns &amp; Types</th>
+                <th>Purpose &amp; Relationships</th>
+                <th>Storage Linkage</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono-cell"><strong>drape_profile</strong></td>
+                <td class="mono-cell">user_id (PK), email, username, preferences (JSON), tryon_photo_url</td>
+                <td>Stores authenticated user profile and onboarding style/color/occasion selections linked to CloudHike Auth ID.</td>
+                <td class="mono-cell">User try-on base portrait in S3</td>
+              </tr>
+              <tr>
+                <td class="mono-cell"><strong>drape_pieces</strong></td>
+                <td class="mono-cell">id (PK), product_id, user_id (FK), name, category, color, view_type, is_favorite, front_url, side_url</td>
+                <td>Indexes every extracted garment and accessory with matching front/side product IDs for closet filtering and Style Me queries.</td>
+                <td class="mono-cell">wardrobe/&lt;product_id&gt;/front &amp; side PNGs</td>
+              </tr>
+              <tr>
+                <td class="mono-cell"><strong>tryon_looks</strong></td>
+                <td class="mono-cell">look_id (PK), user_id (FK), generated_image_url, wardrobe_item_ids (JSON/Array), is_saved, created_at</td>
+                <td>Persists 1K virtual try-on history, bookmarked looks, and exact <code>wardrobe_item_ids</code> rendered in the detail strip.</td>
+                <td class="mono-cell">Generated look PNGs in CloudHike S3</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 05: CODE CONNECTION EXAMPLES -->
+      <section id="sec-code" class="spec-section">
+        <div class="section-head">
+          <span class="label">Section 05 · Code Connection Examples</span>
+          <h2 class="headline-section">Client routing, styling, and <strong>serverless backend</strong> integration snippets</h2>
+        </div>
+
+        <p>
+          Select any module below to inspect how Drape wires its Expo Router entry screens, bottom tab navigation with Lucide icons, PostgreSQL connection pool, CloudHike serverless function routes, and VS Code MCP configuration.
+        </p>
+
+        <div class="layer">
+          <div class="tab-bar" role="tablist" aria-label="Code module selector">
+            <button type="button" class="tab-btn is-active" onclick="selectCodeTab('db', this)">backend/db.ts</button>
+            <button type="button" class="tab-btn" onclick="selectCodeTab('tabs', this)">src/app/(tabs)/_layout.tsx</button>
+            <button type="button" class="tab-btn" onclick="selectCodeTab('index', this)">src/app/index.tsx</button>
+            <button type="button" class="tab-btn" onclick="selectCodeTab('server', this)">backend/index.ts</button>
+            <button type="button" class="tab-btn" onclick="selectCodeTab('mcp', this)">.vscode/mcp.json</button>
+          </div>
+
+          <div class="code-panel" style="margin-top:var(--space-md);">
+            <div class="code-header">
+              <div>
+                <span class="label" id="code-file-role">Server-Side PostgreSQL Connection</span>
+                <div class="mono-cell" id="code-file-path" style="font-weight:600;">backend/db.ts</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-compact" onclick="copyCodeById('active-code-display', this)">Copy snippet</button>
+            </div>
+            <pre class="code-block" id="active-code-display"></pre>
+          </div>
+
+          <p class="helper-text" id="code-file-notes" style="margin-top:var(--space-md); margin-bottom:0;"></p>
+        </div>
+      </section>
+
+      <!-- SECTION 06: COMPLETE AI PROMPT LIBRARY & REGISTRY -->
+      <section id="sec-prompts" class="spec-section">
+        <div class="section-head">
+          <span class="label">Section 06 · Complete AI Prompt Library &amp; Registry</span>
+          <h2 class="headline-section">Runtime AI pipelines and <strong>build-time Codex prompts</strong></h2>
+        </div>
+
+        <p>
+          Every AI operation in Drape falls into one of two categories: the <strong>4 Runtime Application AI Pipelines</strong> executed inside CloudHike serverless functions and background jobs, and the <strong>Build-Time Agent Prompts</strong> used in Codex (GPT-6.3 Astra) and CloudHike to scaffold the app. Runtime entries include the exact source specification, model parameters, and expected JSON/media output contracts.
+        </p>
+
+        <!-- Search & Filter Controls (always-visible labels above inputs) -->
+        <div class="filter-toolbar">
+          <div class="field-group">
+            <label class="field-label" for="prompt-search">Search prompts, outputs, or keywords</label>
+            <input type="text" id="prompt-search" class="field-input" placeholder="e.g. bounding box, hanger, Style Me, Drizzle..." oninput="filterPrompts()">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="prompt-category">Filter by category</label>
+            <select id="prompt-category" class="field-select" onchange="filterPrompts()">
+              <option value="all">All Categories</option>
+              <option value="runtime">Runtime AI Pipelines (4)</option>
+              <option value="design">UI &amp; Design System</option>
+              <option value="backend">Backend, Auth &amp; DB</option>
+              <option value="features">App Screens &amp; Features</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="prompt-model">Filter by AI model / agent</label>
+            <select id="prompt-model" class="field-select" onchange="filterPrompts()">
+              <option value="all">All Models &amp; Agents</option>
+              <option value="Nano Banana 2">Gemini Nano Banana 2</option>
+              <option value="Gemini 3.5 Flashlight">Gemini 3.5 Flashlight</option>
+              <option value="GPT-6.3 Astra / Codex">GPT-6.3 Astra / Codex</option>
+              <option value="CloudHike Agent">CloudHike Agent</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+          <span class="label" id="prompt-count-label">Showing 18 prompts</span>
+          <div style="display:flex; gap:var(--space-sm); align-items:center;">
+            <button type="button" class="btn btn-ghost btn-compact" onclick="toggleBookmarkedOnly(this)" id="bookmark-filter-btn">Show bookmarked only (0)</button>
+            <button type="button" class="btn btn-secondary btn-compact" onclick="exportPromptSpec()">Download JSON spec</button>
+          </div>
+        </div>
+
+        <div id="prompt-registry-list" style="display:flex; flex-direction:column; gap:var(--space-md);"></div>
+      </section>
+
+      <!-- SECTION 07: SYNTHESIS OF KEY PROJECT NOTES -->
+      <section id="sec-synthesis" class="spec-section">
+        <div class="section-head">
+          <span class="label">Section 07 · Synthesis of Key Project Notes</span>
+          <h2 class="headline-section">Five architectural pillars synthesized from <strong>project research notes</strong></h2>
+        </div>
+
+        <p>
+          These five core engineering notes synthesize how Drape connects UI design inspiration, file-based mobile navigation, multimodal garment processing, AI outfit recommendation, and automated database migrations into one cohesive workflow.
+        </p>
+
+        <div class="card-grid">
+          <article class="layer">
+            <span class="label">Note 01 · Библиотека Mobbin</span>
+            <h3 class="subhead" style="margin:var(--space-xs) 0 var(--space-sm) 0;">Mobbin Design Reference Library</h3>
+            <p class="helper-text">
+              Catalogs <strong>600,000+ real shipped screens</strong>, flows, UI elements, and animations across iOS, Android, and Web. Connected via its MCP server to ChatGPT, Claude, Cursor, and Codex, Mobbin prevents generic "AI-generated" card/gradient sameness by grounding NativeWind design tokens and mockups in proven production UX patterns.
+            </p>
+          </article>
+
+          <article class="layer">
+            <span class="label">Note 02 · Конвейер обработки одежды</span>
+            <h3 class="subhead" style="margin:var(--space-xs) 0 var(--space-sm) 0;">6-Stage Clothing Processing Pipeline</h3>
+            <p class="helper-text">
+              1) <strong>Expo Image Picker</strong> captures gallery/camera photo &rarr; 2) <strong>Gemini Nano Banana 2</strong> generates transparent front/side hanger renders (accessories without hangers) &rarr; 3) <strong>Gemini 3.5 Flashlight</strong> outputs JSON metadata &amp; normalized bounding boxes &rarr; 4) <strong>Expo Image Manipulator</strong> crops items &rarr; 5) <strong>CloudHike Storage &amp; Postgres</strong> persist URLs/records &rarr; 6) <strong>CloudHike Jobs</strong> runs processing asynchronously.
+            </p>
+          </article>
+
+          <article class="layer">
+            <span class="label">Note 03 · ИИ Стилист</span>
+            <h3 class="subhead" style="margin:var(--space-xs) 0 var(--space-sm) 0;">Style Me AI Fashion Stylist</h3>
+            <p class="helper-text">
+              Users pick an occasion (work, brunch, date night, travel, wedding, gym) and vibe (e.g., chic). A <code>POST /suggestion</code> serverless endpoint queries owned items from Postgres, asks Gemini to group compatible garments and accessories into visual <strong>product collages</strong>, and passes 1–2 selected collages (retaining all <code>wardrobe_item_ids</code>) directly into Virtual Try-On.
+            </p>
+          </article>
+
+          <article class="layer">
+            <span class="label">Note 04 · Маршрутизация Expo Router</span>
+            <h3 class="subhead" style="margin:var(--space-xs) 0 var(--space-sm) 0;">Expo Router File-Based Navigation</h3>
+            <p class="helper-text">
+              Mirrors Next.js routing conventions: files in <code>src/app/</code> register automatically as screens (<code>index.tsx</code> as entry), nested directories define route groups like <code>(tabs)/</code>, square brackets (<code>[id].tsx</code>) create dynamic routes, and <code>_layout.tsx</code> configures Stack, Tab (with Lucide icons), or Drawer navigators.
+            </p>
+          </article>
+
+          <article class="layer">
+            <span class="label">Note 05 · Миграции баз данных</span>
+            <h3 class="subhead" style="margin:var(--space-xs) 0 var(--space-sm) 0;">Drizzle ORM &amp; MCP Migrations</h3>
+            <p class="helper-text">
+              Schemas are declared in TypeScript via <strong>Drizzle ORM</strong> for type-safe, parameterized queries while <code>DATABASE_URL</code> stays strictly on the backend. SQL migration files live in <code>backend/</code>, execute automatically through <strong>CloudHike MCP</strong> when features evolve, and can be audited in CloudHike's inbuilt SQL Studio.
+            </p>
+          </article>
+        </div>
+
+        <!-- Clothing Pipeline Step-by-Step Interactive Matrix -->
+        <details class="carbon-details" open>
+          <summary>
+            <span>Clothing Processing Pipeline — Stage-by-Stage Execution Contract</span>
+            <span class="tag">6 Stages</span>
+          </summary>
+          <div class="details-body">
+            <div class="table-wrap">
+              <table class="carbon-table">
+                <thead>
+                  <tr>
+                    <th>Stage</th>
+                    <th>Tool / Model</th>
+                    <th>Input</th>
+                    <th>Output Artifact</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="num-cell">01</td>
+                    <td class="mono-cell">Expo Image Picker</td>
+                    <td>Device camera or photo gallery</td>
+                    <td>Original outfit photograph URI</td>
+                  </tr>
+                  <tr>
+                    <td class="num-cell">02</td>
+                    <td class="mono-cell">Gemini Nano Banana 2</td>
+                    <td>Uploaded photo + extraction prompt</td>
+                    <td>Front &amp; side garments on hangers; accessories without hangers; transparent BG</td>
+                  </tr>
+                  <tr>
+                    <td class="num-cell">03</td>
+                    <td class="mono-cell">Gemini 3.5 Flashlight</td>
+                    <td>Generated product sheet image</td>
+                    <td>JSON: name, category, color, view_type, product_id, normalized bbox</td>
+                  </tr>
+                  <tr>
+                    <td class="num-cell">04</td>
+                    <td class="mono-cell">Expo Image Manipulator</td>
+                    <td>Sheet image + normalized coordinates</td>
+                    <td>Cropped individual front &amp; side PNGs with &ge;5% padding</td>
+                  </tr>
+                  <tr>
+                    <td class="num-cell">05</td>
+                    <td class="mono-cell">CloudHike S3 &amp; Postgres</td>
+                    <td>Cropped PNGs + metadata JSON</td>
+                    <td><code>wardrobe/&lt;id&gt;/</code> URLs + <code>drape_pieces</code> rows</td>
+                  </tr>
+                  <tr>
+                    <td class="num-cell">06</td>
+                    <td class="mono-cell">CloudHike Jobs</td>
+                    <td>Queued extraction or try-on task</td>
+                    <td>Background completion even after user closes app</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- SECTION 08: MONETIZATION & SOURCES -->
+      <section id="sec-monetization" class="spec-section">
+        <div class="section-head">
+          <span class="label">Section 08 · Monetization Economics &amp; Grounded Sources</span>
+          <h2 class="headline-section">Credit-based pricing with <strong>RevenueCat</strong> and full source attribution</h2>
+        </div>
+
+        <p>
+          Because every AI garment extraction and virtual try-on image generation incurs real compute cost, the course pairs a capped Free tier with a $9.99/month Pro subscription managed via <strong>RevenueCat</strong> (requiring an EAS development build beyond Expo Go for live store IAP verification).
+        </p>
+
+        <div class="asymmetric-split">
+          <!-- Interactive Credit Simulator -->
+          <div class="layer">
+            <span class="label">Interactive Credit &amp; Revenue Modeler</span>
+            <h3 class="subhead" style="margin:var(--space-xs) 0 var(--space-md) 0;">Pro Plan Allowance &amp; Monthly Cohort Estimator</h3>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-md); margin-bottom:var(--space-md);">
+              <div class="field-group">
+                <label class="field-label" for="sim-scans-range">Outfit Scans / User / Mo (<span id="sim-scans-val">20</span>)</label>
+                <input type="range" id="sim-scans-range" min="0" max="50" value="20" oninput="syncScansFromSlider(this.value)">
+                <input type="number" id="sim-scans-num" class="field-input" min="0" max="50" value="20" oninput="syncScansFromNumber(this.value)">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="sim-tryons-range">Virtual Try-Ons / User / Mo (<span id="sim-tryons-val">25</span>)</label>
+                <input type="range" id="sim-tryons-range" min="0" max="50" value="25" oninput="syncTryonsFromSlider(this.value)">
+                <input type="number" id="sim-tryons-num" class="field-input" min="0" max="50" value="25" oninput="syncTryonsFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="field-group" style="margin-bottom:var(--space-md);">
+              <label class="field-label" for="sim-subs-num">Active Pro Subscribers ($9.99/mo, 3-day free trial)</label>
+              <input type="number" id="sim-subs-num" class="field-input" min="1" max="100000" value="250" oninput="updateMonetizationSim()">
+            </div>
+
+            <div class="layer-nested">
+              <div style="display:flex; justify-content:space-between; align-items:baseline; gap:var(--space-sm);">
+                <span class="label">Pro Monthly Credit Consumption (100 Credit Cap)</span>
+                <span class="mono-cell" id="sim-credit-summary" style="font-weight:600;">90 / 100 credits (45 ops)</span>
+              </div>
+              <div class="sim-bar-track">
+                <div class="sim-bar-fill" id="sim-credit-bar" style="width:90%;"></div>
+              </div>
+              <p class="helper-text" id="sim-credit-status" style="margin-top:var(--space-sm); margin-bottom:0;">
+                Within the 100-credit monthly Pro budget (2 credits per outfit scan, 2 credits per virtual try-on).
+              </p>
+            </div>
+          </div>
+
+          <!-- Tier Comparison & Gross MRR -->
+          <div style="display:flex; flex-direction:column; gap:var(--space-md);">
+            <div class="kpi-tile is-primary-tile">
+              <span class="label">Estimated Monthly Gross Subscription Revenue</span>
+              <span class="key-value" id="sim-mrr-output">$2,497.50</span>
+              <span class="helper-text" id="sim-mrr-caption">250 Pro subscribers &times; $9.99/month (excl. app store fees &amp; AI inference spend)</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="carbon-table">
+                <thead>
+                  <tr>
+                    <th>Plan Tier</th>
+                    <th>Price</th>
+                    <th>Allowance</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Free Plan</strong></td>
+                    <td class="mono-cell">$0.00</td>
+                    <td>Up to 3 outfit photo scans + 2 virtual try-ons</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Pro Plan</strong></td>
+                    <td class="mono-cell">$9.99 / mo</td>
+                    <td>3-day free trial; 100 AI credits/mo (2 credits/scan, 2 credits/try-on = max 50 AI ops/mo)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grounded Sources Attribution -->
+        <div class="layer">
+          <span class="label">Grounded Source Material</span>
+          <h3 class="subhead" style="margin:var(--space-xs) 0 var(--space-md) 0;">Primary References Used in This Specification</h3>
+          <div class="sources-list">
+            <div>
+              <strong>React Native Full Course 2026 | Build a Full Stack AI Wardrobe App with GPT-6.3 Astra</strong> — YouTube transcript (channel: TubeGuruji). Source for Drape architecture, NativeWind design system, Mobbin &amp; CloudHike MCP workflows, Drizzle ORM tables, runtime Gemini pipelines, Style Me, Virtual Try-On, Profile/Settings, and RevenueCat pricing.
+            </div>
+            <div>
+              <strong>Quick Start: Postgres Database in 5 Minutes | CloudHike Docs</strong> — Source for CloudHike service matrix (Postgres 16, Auth, Storage, Redis), <code>.env.local</code> credentials, Node.js <code>Pool</code> connection snippet, <code>psql</code> test command, and CloudHike AI Quick Start prompt.
+            </div>
+            <div>
+              <strong>Expo documentation</strong> — Source for <code>npx create-expo-app@latest</code>, Expo Router file-based navigation, SDK modules (Image, Camera, Notifications), Snack, EAS CLI deployment, and TestFlight/web workflows.
+            </div>
+            <div>
+              <strong>Introduction · React Native (v0.89)</strong> — Source for React Native core primitives (<code>View</code>, <code>Text</code>, <code>Image</code>), cross-platform developer notes (Android, iOS, Web), and interactive Snack examples.
+            </div>
+            <div>
+              <strong>Mobbin — UI &amp; UX design inspiration for mobile &amp; web apps</strong> — Source for 600,000+ shipped screens, MCP server connectivity (Cursor, ChatGPT, Claude, Figma, Grok), and screen/flow/element filtering.
+            </div>
+            <div>
+              <strong>Saved Project Notes</strong> — Synthesized notes: <em>Библиотека Mobbin</em>, <em>ИИ Стилист</em>, <em>Конвейер обработки одежды</em>, <em>Маршрутизация Expo Router</em>, and <em>Миграции баз данных</em>.
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       DATA DEFINITIONS (ALL STRINGS IN BACKTICK TEMPLATE LITERALS)
+       ========================================================================= */
+
+    var ARCH_NODES = {
+      client: {
+        tag: `Client Layer`,
+        title: `Drape Mobile App (Expo Router + NativeWind)`,
+        desc: `Single TypeScript/React Native codebase built on the New Architecture (JSI) for smooth 3D-style hanger scrolling and front-view transitions. Organized via Expo Router into (tabs) for home, closet, tryon, and profile.`,
+        meta: `src/app/(tabs)/_layout.tsx · Lucide icons · Fast Refresh`
+      },
+      media: {
+        tag: `On-Device Media`,
+        title: `Expo Image Picker & Image Manipulator`,
+        desc: `Captures outfit photos from the camera or photo library via Expo Image Picker, then uses normalized bounding-box coordinates returned by Gemini 3.5 Flashlight to crop each garment and accessory into standalone images.`,
+        meta: `expo-image-picker · expo-image-manipulator · >=5% padding`
+      },
+      mcp: {
+        tag: `AI Dev & Design MCP`,
+        title: `Mobbin MCP + CloudHike MCP in Codex`,
+        desc: `Mobbin MCP grounds UI mockups in 600,000+ real product screens to prevent generic AI styling. CloudHike MCP (.vscode/mcp.json) lets GPT-6.3 Astra/Codex provision Auth, Postgres, S3, and deploy SQL migrations directly from VS Code.`,
+        meta: `.vscode/mcp.json · GPT-6.3 Astra · Plan Mode`
+      },
+      functions: {
+        tag: `Serverless API (:8080)`,
+        title: `CloudHike Function App (backend/index.ts)`,
+        desc: `Hosts authenticated HTTP routes (/analysis, /suggestion, /tryon, DELETE endpoints) on port 8080. Verifies user identity, runs Drizzle ORM queries against Postgres 16, and keeps AI API keys and DATABASE_URL off the mobile device.`,
+        meta: `backend/index.ts · backend/analysis.ts · Drizzle ORM`
+      },
+      jobs: {
+        tag: `Async Background Worker`,
+        title: `CloudHike Jobs`,
+        desc: `Executes long-running garment extraction and multi-look 1K virtual try-on generation asynchronously so users can continue browsing the closet or close the app completely while processing finishes.`,
+        meta: `Background extraction · Virtual try-on batch queue`
+      },
+      nanobanana: {
+        tag: `Image Generation Model`,
+        title: `Gemini Nano Banana 2`,
+        desc: `Transforms uploaded outfit photos into clean front-view and side-view garments on hangers (and accessories without hangers) with transparent backgrounds, and renders 1K medium-quality virtual try-on looks.`,
+        meta: `CloudHike AI Models · 1K output · Medium quality`
+      },
+      flashlight: {
+        tag: `Vision & Recommendation Model`,
+        title: `Gemini 3.5 Flashlight (3.1 Flashlight)`,
+        desc: `Analyzes generated product sheets to return structured JSON (name, category, color, view_type, product_id, normalized bounding box), and powers POST /suggestion to match owned garments to an occasion and vibe.`,
+        meta: `Structured JSON detection · /suggestion outfit pairing`
+      },
+      postgres: {
+        tag: `Relational Database`,
+        title: `CloudHike PostgreSQL 16 + Drizzle ORM`,
+        desc: `Stores user profiles and onboarding JSON preferences (drape_profile), extracted garment metadata and S3 URLs (drape_pieces), and saved try-on look records with linked wardrobe_item_ids.`,
+        meta: `DATABASE_URL · SQL migrations · CloudHike SQL Studio`
+      },
+      storage: {
+        tag: `Object Storage & Identity`,
+        title: `CloudHike S3 Storage & Auth`,
+        desc: `Private S3-compatible bucket storing wardrobe/<product_id>/front and side transparent PNGs, user full-length portraits, and generated looks. CloudHike Auth manages email/password and Google OAuth sessions.`,
+        meta: `S3_BUCKET · AUTH_URL · localhost:8081 allowlist`
+      }
+    };
+
+    var STACK_ITEMS = [
+      {
+        name: `React Native (0.89 / New Architecture)`,
+        group: `mobile`,
+        role: `Cross-Platform UI Runtime`,
+        details: `Compiles JavaScript/TypeScript and React components (View, Text, Image) into native iOS and Android views. Uses JSI (JavaScript Interface) to reduce bridge overhead for gesture-driven hanger scrolling and smooth animations.`
+      },
+      {
+        name: `Expo SDK & Expo Go`,
+        group: `mobile`,
+        role: `Framework, Dev Server & Device Testing`,
+        details: `Initialized via npx create-expo-app@latest. Supports instant QR-code testing on physical phones via Expo Go with Fast Refresh, plus EAS Build, EAS Submit, and EAS Update for production releases.`
+      },
+      {
+        name: `Expo Router`,
+        group: `mobile`,
+        role: `File-Based Navigation`,
+        details: `Maps files under src/app/ directly to screens. Configures Stack, Tab, and Drawer navigators inside _layout.tsx, groups bottom tabs in (tabs)/, and supports dynamic [id].tsx routes.`
+      },
+      {
+        name: `TypeScript & NativeWind`,
+        group: `mobile`,
+        role: `Type Safety & Design Token Styling`,
+        details: `Brings Tailwind CSS utility classes (p-4, rounded-xl, text-2xl) to React Native, backed by centralized tokens in palette.json, color.js, tailwind.config.js, and global.css.`
+      },
+      {
+        name: `Expo Image Picker & Manipulator`,
+        group: `mobile`,
+        role: `Capture & Bounding-Box Cropping`,
+        details: `Selects photos from gallery or camera and crops individual garments and accessories cleanly using normalized bounding-box coordinates returned by the vision model.`
+      },
+      {
+        name: `Lucide Icons`,
+        group: `mobile`,
+        role: `Consistent UI Iconography`,
+        details: `Free, cross-platform outline icon library rendered across bottom tab navigation (home, closet, tryon, profile), favorite hearts, and action controls.`
+      },
+      {
+        name: `CloudHike PostgreSQL 16 + Drizzle ORM`,
+        group: `backend`,
+        role: `Relational Data & Type-Safe Queries`,
+        details: `Managed Postgres 16 per project paired with Drizzle ORM schemas and parameterized queries. Stores drape_profile, drape_pieces, and tryon_looks with SQL migrations in backend/.`
+      },
+      {
+        name: `CloudHike Auth & S3 Storage`,
+        group: `backend`,
+        role: `User Identity & Private Object Bucket`,
+        details: `Handles email/password and Google OAuth (stored in project Postgres) alongside an S3-compatible private bucket storing transparent front/side wardrobe PNGs and generated try-ons.`
+      },
+      {
+        name: `CloudHike Functions (:8080) & Jobs`,
+        group: `backend`,
+        role: `Serverless API & Async Background Tasks`,
+        details: `Executes AI analysis, /suggestion, try-on, and delete endpoints securely off-device. CloudHike Jobs ensures heavy image generation continues even if the user closes the mobile app.`
+      },
+      {
+        name: `Gemini Nano Banana 2 & 3.5 Flashlight`,
+        group: `ai`,
+        role: `Multimodal Extraction, Styling & Try-On`,
+        details: `Nano Banana 2 renders transparent front/side hanger garments and 1K virtual try-on looks; Gemini 3.5 Flashlight (3.1 Flashlight in picker) outputs JSON bounding boxes and Style Me pairings.`
+      },
+      {
+        name: `Mobbin MCP & CloudHike MCP`,
+        group: `ai`,
+        role: `Design Reference & Infra Automation`,
+        details: `Mobbin MCP connects 600,000+ real app screens to Codex/GPT-6.3 Astra to avoid generic UI; CloudHike MCP (.vscode/mcp.json) provisions services and runs DB migrations from the IDE.`
+      },
+      {
+        name: `RevenueCat + EAS Development Build`,
+        group: `monetization`,
+        role: `Subscriptions & AI Credit Enforcement`,
+        details: `Manages cross-platform iOS/Android subscriptions ($9.99/mo Pro with 3-day trial, 100 monthly credits at 2 credits per scan or try-on). Requires an EAS development build beyond Expo Go.`
+      }
+    ];
+
+    var CHECKLIST_STEPS = [
+      { id: `chk_1`, phase: `Expo`, text: `Run npx create-expo-app@latest and npm run reset-project for a clean src/app structure` },
+      { id: `chk_2`, phase: `Expo`, text: `Verify Fast Refresh in Expo Go (QR scan) or Android Studio virtual device (press R)` },
+      { id: `chk_3`, phase: `Design`, text: `Attach nativewind.dev docs to Codex, configure NativeWind, and restart the Metro server` },
+      { id: `chk_4`, phase: `Design`, text: `Connect Mobbin MCP plugin in ChatGPT/Codex and generate UI/UX mockups for all flows` },
+      { id: `chk_5`, phase: `Design`, text: `Generate Design System Guideline, palette.json, color.js, tailwind.config.js, and global.css` },
+      { id: `chk_6`, phase: `CloudHike`, text: `Add .vscode/mcp.json and authenticate CloudHike MCP inside Codex Settings -> MCP Servers` },
+      { id: `chk_7`, phase: `CloudHike`, text: `Deploy Auth + Postgres 16 via MCP and save credentials to git-ignored .env.local` },
+      { id: `chk_8`, phase: `CloudHike`, text: `Enable Google OAuth provider and allowlist localhost:8081 + production callback URL` },
+      { id: `chk_9`, phase: `Data`, text: `Run Drizzle ORM SQL migrations and verify drape_profile & drape_pieces in SQL Studio` },
+      { id: `chk_10`, phase: `AI & S3`, text: `Verify CloudHike S3 Storage, Nano Banana 2, Gemini 3.5 Flashlight, and Jobs deployment` },
+      { id: `chk_11`, phase: `API`, text: `Confirm CloudHike serverless function (:8080) includes live DELETE and /suggestion routes` },
+      { id: `chk_12`, phase: `Billing`, text: `Create EAS development build (eas build) before testing RevenueCat in-app purchases` }
+    ];
+
+    var CODE_SNIPPETS = {
+      db: {
+        role: `Server-Side PostgreSQL Connection (CloudHike Docs + Drizzle Context)`,
+        path: `backend/db.ts`,
+        code: `import { Pool } from "pg";
+
+// Credentials stay strictly inside CloudHike serverless functions (.env.local / project env)
+export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+
+export async function checkDbHealth() {
+  const { rows } = await pool.query("select now()");
+  console.log(rows[0]);
+  return rows[0];
+}
+
+// Local CLI verification from CloudHike Docs:
+// psql "$DATABASE_URL" -c "select version();"`,
+        notes: `Grounded directly in CloudHike Docs ("5. Connect your app"). In Drape, Drizzle ORM wraps this server-side PostgreSQL 16 connection to perform type-safe, parameterized reads/writes on drape_profile, drape_pieces, and tryon_looks.`
+      },
+      tabs: {
+        role: `Expo Router Bottom Tab Navigator with Lucide Icons`,
+        path: `src/app/(tabs)/_layout.tsx`,
+        code: `import { Tabs } from 'expo-router';
+import { Home, Shirt, Sparkles, User } from 'lucide-react-native';
+
+const TAB_SCREENS = [
+  { name: 'home',    title: 'Home',    Icon: Home },
+  { name: 'closet',  title: 'Closet',  Icon: Shirt },
+  { name: 'tryon',   title: 'Try On',  Icon: Sparkles },
+  { name: 'profile', title: 'Profile', Icon: User }
+];
+
+export default function TabLayout() {
+  return (
+    <Tabs screenOptions={{ headerShown: false }}>
+      {TAB_SCREENS.map(({ name, title, Icon }) => (
+        <Tabs.Screen
+          key={name}
+          name={name}
+          options={{
+            title,
+            tabBarIcon: ({ color, size }) => <Icon color={color} size={size} />
+          }}
+        />
+      ))}
+    </Tabs>
+  );
+}`,
+        notes: `Reflects the course architecture described for src/app/(tabs)/_layout.tsx: iterating over the four tab definitions (home, closet, tryon, profile) with Lucide icons mapped to each route file.`
+      },
+      index: {
+        role: `React Native + NativeWind Entry Component`,
+        path: `src/app/index.tsx`,
+        code: `import { Text, View } from 'react-native';
+
+// Replaces HTML <div> / <p> with native <View> / <Text> styled via NativeWind
+const YourApp = () => {
+  return (
+    <View className="flex-1 items-center justify-center bg-background">
+      <Text className="text-2xl font-semibold text-primary">
+        Drape AI Wardrobe
+      </Text>
+    </View>
+  );
+};
+
+export default YourApp;`,
+        notes: `Combines the React Native Introduction component primitives (View, Text) with the NativeWind className verification shown in the course (items-center, justify-center, text-2xl, bg-primary).`
+      },
+      server: {
+        role: `CloudHike Serverless Function Gateway & Routes`,
+        path: `backend/index.ts (Port 8080)`,
+        code: `// Deployed as a CloudHike Serverless Function listening on port 8080
+// Keeps AI API keys, S3_SECRET_ACCESS_KEY, and DATABASE_URL off the mobile client
+
+// Route map built across the Drape course:
+// 1. Auth & Onboarding -> verify CloudHike token, upsert drape_profile + JSON preferences
+// 2. POST /analysis    -> trigger CloudHike Job:
+//                         a) Gemini Nano Banana 2 (front/side hanger PNGs, transparent BG)
+//                         b) Gemini 3.5 Flashlight (JSON: name, category, color, view_type, product_id, bbox)
+//                         c) Expo Image Manipulator crop -> S3 wardrobe/<id>/ + drape_pieces insert
+// 3. POST /suggestion  -> Style Me: query drape_pieces, Gemini 3.5 Flashlight returns grouped collages
+// 4. POST /tryon       -> CloudHike Job + Nano Banana 2 (1K medium quality, 2-3 looks + item IDs)
+// 5. DELETE /pieces/:id -> remove garment from drape_pieces & refresh client list (deployed to prod)`,
+        notes: `Summarizes the serverless endpoints and CloudHike Function (:8080) responsibilities documented in the course walkthrough (authentication sync, analysis.ts, /suggestion, /tryon, and production-deployed delete routes).`
+      },
+      mcp: {
+        role: `VS Code MCP Configuration & Quick Start Agent Setup`,
+        path: `.vscode/mcp.json`,
+        code: `{
+  "servers": {
+    "cloudhike": {
+      "type": "http",
+      "url": "https://example.com/mcp"
+    }
+  }
+}
+
+// Setup workflow in VS Code + Codex:
+// 1. Copy the official CloudHike MCP snippet from cloudhike.dev/docs/mcp into .vscode/mcp.json
+// 2. Open Codex Settings -> MCP Servers -> Click "Authenticate"
+// 3. Verify connected status under CloudHike -> Settings -> AI Applications
+// 4. Prompt Codex to deploy Auth, Postgres, S3, AI Models, and Jobs automatically`,
+        notes: `Note: Replace the placeholder URL with the exact CloudHike MCP endpoint provided on your CloudHike dashboard (cloudhike.dev/docs/mcp), then authenticate in Codex Settings.`
+      }
+    };
+
+    var PROMPT_REGISTRY = [
+      {
+        id: `rt-1`,
+        category: `runtime`,
+        isRuntime: true,
+        title: `Runtime Pipeline 01 — Garment Extraction & Hanger Render`,
+        model: `Nano Banana 2`,
+        sourceRef: `TubeGuruji Course · Home Screen Workflow & Animated Wardrobe`,
+        parameters: `Model: Gemini Nano Banana 2 (CloudHike AI) | Background: Transparent | Padding: >=5% empty margin | Garments: Front & side view on hanger | Accessories: No hanger`,
+        expectedOutput: `Clean isolated product-sheet image(s) containing both front-facing and side-facing views on hangers for clothes (and standalone views for shoes/bags/accessories) with transparent backgrounds, ready for bounding-box cropping and upload to S3 wardrobe/<product_id>/.`,
+        promptText: `Use CloudHike AI model Gemini Nano Banana 2 to extract every clothing item and accessory from the uploaded outfit photograph. Generate two images for each clothing item—a front view and a side view—displayed on a hanger with a transparent background, and render accessories without hangers with a transparent background. Maintain at least 5% empty space around every product so full sleeves, legs, and silhouettes never merge.`
+      },
+      {
+        id: `rt-2`,
+        category: `runtime`,
+        isRuntime: true,
+        title: `Runtime Pipeline 02 — Bounding Box & Metadata JSON Detection`,
+        model: `Gemini 3.5 Flashlight`,
+        sourceRef: `TubeGuruji Course & Saved Note: Конвейер обработки одежды`,
+        parameters: `Model: Gemini 3.5 Flashlight (3.1 Flashlight in CloudHike picker) | Output Format: Structured JSON Array | Coordinates: Normalized bounding boxes`,
+        expectedOutput: `JSON array where each detected garment/accessory includes { name, category, color, view_type ("front" | "side"), product_id (matching front/side pair), bounding_box }. Consumed by Expo Image Manipulator to crop individual PNGs and index rows in drape_pieces.`,
+        promptText: `Analyze the generated product image using Gemini 3.5 Flashlight to detect each individual garment and accessory. Return structured JSON identifying every item's name, category, color, view type (front or side), matching product ID linking its front and side views, and normalized bounding box coordinates so Expo Image Manipulator can automatically crop each item for CloudHike S3 Storage and PostgreSQL indexing.`
+      },
+      {
+        id: `rt-3`,
+        category: `runtime`,
+        isRuntime: true,
+        title: `Runtime Pipeline 03 — Style Me Outfit Recommendation`,
+        model: `Gemini 3.5 Flashlight`,
+        sourceRef: `TubeGuruji Course & Saved Note: ИИ Стилист`,
+        parameters: `Endpoint: POST /suggestion | Model: Gemini 3.5 Flashlight | Inputs: User occasion (work, brunch, date night, travel, wedding, gym), selected vibe (e.g., chic), user's drape_pieces inventory`,
+        expectedOutput: `Multiple grouped outfit combinations (tops, bottoms/dresses, accessories) rendered as visual product collages using only garments owned in Postgres, preserving all wardrobe_item_ids for 1–2 collage handoff to Virtual Try-On.`,
+        promptText: `Given the user's selected occasion and preferred style vibe, fetch all available clothing items and accessories from the user's PostgreSQL wardrobe (drape_pieces). Analyze item categories, colors, and styles using Gemini 3.5 Flashlight on POST /suggestion to recommend compatible outfit combinations using only clothes the user already owns, returning grouped product collages with preserved wardrobe item IDs.`
+      },
+      {
+        id: `rt-4`,
+        category: `runtime`,
+        isRuntime: true,
+        title: `Runtime Pipeline 04 — Virtual Try-On Synthesis`,
+        model: `Nano Banana 2`,
+        sourceRef: `TubeGuruji Course · Virtual Try-On Tab & Saved Look Item IDs`,
+        parameters: `Model: Gemini Nano Banana 2 | Execution: CloudHike Jobs (async) | Resolution: 1K output | Quality: Medium | Batch Cap: 2 to 3 looks per batch`,
+        expectedOutput: `Up to 3 distinct photorealistic 1K images showing the user's full-length portrait wearing the selected outfit combinations, uploaded to CloudHike Storage and saved to Postgres alongside the exact wardrobe_item_ids used in each look.`,
+        promptText: `Using Gemini Nano Banana 2 executed asynchronously via CloudHike Jobs (1K output resolution, medium quality), render 2 to 3 virtual try-on variations applying the selected garments and accessories from the try-on list onto the user's uploaded full-length photograph. Save each generated look to CloudHike Storage and PostgreSQL along with the exact corresponding wardrobe item IDs for the clothing and accessories used in that specific look.`
+      },
+      {
+        id: `dev-1`,
+        category: `design`,
+        isRuntime: false,
+        title: `Mobbin UI/UX Mockup Generation`,
+        model: `GPT-6.3 Astra / Codex`,
+        sourceRef: `TubeGuruji Course · Mobbin MCP Setup`,
+        parameters: `Plugin: Mobbin MCP enabled in ChatGPT / Codex`,
+        expectedOutput: `Original, non-generic mobile UI/UX mockup images for wardrobe home, closet, try-on, occasion styling, and settings.`,
+        promptText: `Use the Mobbin MCP integration to inspect real-world fashion and wardrobe application screens and flows, and generate original UI/UX mockup images for the Drape AI digital wardrobe app covering onboarding, animated closet, accessories shelf, virtual try-on, occasion styling, and profile settings.`
+      },
+      {
+        id: `dev-2`,
+        category: `design`,
+        isRuntime: false,
+        title: `NativeWind & Tailwind CSS Setup`,
+        model: `GPT-6.3 Astra / Codex`,
+        sourceRef: `TubeGuruji Course · Design System Setup`,
+        parameters: `Attachment: nativewind.dev documentation URL`,
+        expectedOutput: `Configured NativeWind packages, babel/metro/tailwind config, and verified Tailwind className rendering in Expo.`,
+        promptText: `Set up NativeWind for the application to use Tailwind CSS for app development.`
+      },
+      {
+        id: `dev-3`,
+        category: `design`,
+        isRuntime: false,
+        title: `Centralized Design System & Tokens`,
+        model: `GPT-6.3 Astra / Codex`,
+        sourceRef: `TubeGuruji Course · Design System Lesson`,
+        parameters: `Attachment: Design system reference image`,
+        expectedOutput: `palette.json, color.js, tailwind.config.js, global.css, Design System Guideline, custom garment icons, and reusable UI components + showcase screen.`,
+        promptText: `Implement the design system along with the color palette and reusable components from the attached design system reference so any future color, typography, or component updates reflect consistently throughout the project.`
+      },
+      {
+        id: `dev-4`,
+        category: `features`,
+        isRuntime: false,
+        title: `Onboarding & Welcome Screen Implementation`,
+        model: `GPT-6.3 Astra / Codex`,
+        sourceRef: `TubeGuruji Course · Onboarding Lesson`,
+        parameters: `Attachment: Mobbin welcome & 3-step onboarding mockups`,
+        expectedOutput: `Welcome screen + 3-step onboarding flow (style picker, color texture picker, occasion selector) using Unsplash placeholder images.`,
+        promptText: `Implement the onboarding and welcome screen from the attached design. Match the design closely and implement it, and for the images use Unsplash images.`
+      },
+      {
+        id: `dev-5`,
+        category: `design`,
+        isRuntime: false,
+        title: `Consistent Persona Image Generation (Style & Welcome)`,
+        model: `GPT-6.3 Astra / Codex`,
+        sourceRef: `TubeGuruji Course · Onboarding Image Consistency`,
+        parameters: `Follow-up prompt for welcome zoom + consistent outfit persona`,
+        expectedOutput: `Cohesive AI-generated persona portraits replacing mismatched stock photos across style picker cards and welcome screen.`,
+        promptText: `Generate an image featuring the same person in a different outfit and fashion style for the style picker and use this image throughout the style selection step. Update the welcome screen with a little bit of zoom to the person's image and generate the same person image.`
+      },
+      {
+        id: `dev-6`,
+        category: `backend`,
+        isRuntime: false,
+        title: `CloudHike Auth & PostgreSQL Provisioning`,
+        model: `CloudHike Agent`,
+        sourceRef: `TubeGuruji Course · CloudHike MCP Provisioning`,
+        parameters: `MCP: CloudHike MCP authenticated in VS Code`,
+        expectedOutput: `New "drape" project on CloudHike with Auth + Postgres 16 deployed and credentials written to .env.local.`,
+        promptText: `Let's deploy Auth and database services and save credentials to the .env.local file to set up Auth and DB for later.`
+      },
+      {
+        id: `dev-7`,
+        category: `backend`,
+        isRuntime: false,
+        title: `Email/Password, Google Auth & Drizzle ORM Setup`,
+        model: `GPT-6.3 Astra / Codex`,
+        sourceRef: `TubeGuruji Course · Authentication Flow`,
+        parameters: `Attachment: Auth UI/UX mockup | Allowlist: localhost:8081 & prod URL`,
+        expectedOutput: `Login/signup screens, Google OAuth flow, password recovery, secure session storage, Drizzle ORM schema, and backend profile API.`,
+        promptText: `Implement email/password and Google authentication using cloudhike.dev following the attached UI/UX mockup, and set up PostgreSQL with Drizzle ORM to securely store user information and onboarding preferences through the backend API.`
+      },
+      {
+        id: `dev-8`,
+        category: `features`,
+        isRuntime: false,
+        title: `Bottom Tab Navigation with Lucide Icons`,
+        model: `GPT-6.3 Astra / Codex`,
+        sourceRef: `TubeGuruji Course · Navigation Setup`,
+        parameters: `Directory: src/app/(tabs)/_layout.tsx`,
+        expectedOutput: `4-tab Expo Router navigator (home, closet, tryon, profile) with Lucide outline icons.`,
+        promptText: `Once user signs in, implement the tab navigation with the home, closet, tryon, and profile options with the proper icons using the Lucide icon library.`
+      },
+      {
+        id: `dev-9`,
+        category: `features`,
+        isRuntime: false,
+        title: `Home Screen Ingestion & Empty State`,
+        model: `GPT-6.3 Astra / Codex`,
+        sourceRef: `TubeGuruji Course · Home Screen Workflow`,
+        parameters: `Attachment: Home empty-state mockup | Services: Nano Banana 2, Gemini 3.5 Flashlight, S3, Postgres`,
+        expectedOutput: `Empty state, gallery/camera picker, preview, loading state, Nano Banana 2 + Gemini 3.5 Flashlight pipeline, cropping, and DB/S3 persistence.`,
+        promptText: `Implement the home screen based on the attached mockup and build the following workflow: use CloudHike AI models (Gemini Nano Banana 2) to generate front and side product images of clothing on a hanger and accessories without hangers with a transparent background; then use Gemini 3.5 Flashlight to detect each item with a name, category, color, view type, matching product ID, and normalized bounding boxes so Expo Image Manipulator crops it and saves it to storage and the database.`
+      },
+      {
+        id: `dev-10`,
+        category: `features`,
+        isRuntime: false,
+        title: `Interactive 3D-Style Hanger Wardrobe & Accessories Shelf`,
+        model: `GPT-6.3 Astra / Codex`,
+        sourceRef: `TubeGuruji Course · Home Screen Animation`,
+        parameters: `Model Setting: GPT-6.3 Astra High | Attachment: Animated closet & shelf mockups`,
+        expectedOutput: `Horizontal scrollable hanger rack using stored side-view PNGs, tap-to-front animation, clothing/accessories switcher, >=5% item spacing, and + add button.`,
+        promptText: `Implement the home screen as per the attached mockup. Use the existing side-view outfit image to display hanging clothes with smooth horizontal scrolling, animate to show the front view when an item is selected, include a clothing and accessories filter, smooth gestures, and realistic wardrobe animation while maintaining at least 5% empty space around every product.`
+      },
+      {
+        id: `dev-11`,
+        category: `features`,
+        isRuntime: false,
+        title: `Closet Grid, Favorites & Synchronized Try-On List`,
+        model: `GPT-6.3 Astra / Codex`,
+        sourceRef: `TubeGuruji Course · Closet Tab`,
+        parameters: `Attachment: Closet grid & bottom preview strip mockup`,
+        expectedOutput: `Searchable, category-filterable closet grid with favorite toggle, + try-on button, and synchronized bottom horizontal preview strip across Home and Closet.`,
+        promptText: `Implement the closet tab as per the attached mockup and allow the user to mark items as favorites and add them to a virtual try-on list. Display selected items in a horizontal preview strip at the bottom with an option to remove them, and add the same virtual try-on functionality to the home screen front view while keeping the selection synchronized across both tabs.`
+      },
+      {
+        id: `dev-12`,
+        category: `features`,
+        isRuntime: false,
+        title: `Virtual Try-On Tab (Plan Mode + CloudHike Jobs)`,
+        model: `GPT-6.3 Astra / Codex`,
+        sourceRef: `TubeGuruji Course · Virtual Try-On Tab`,
+        parameters: `Mode: Plan Mode | Cap: 2–3 looks | Model: Nano Banana 2 (1K medium)`,
+        expectedOutput: `Full-length user photo upload/persistence, 2–3 look batch generation via CloudHike Jobs, progress state, and saved looks view.`,
+        promptText: `Implement the virtual try-on tab as per the attached UI/UX mockup. Display items from the try-on list, allow the user to select or upload their photo if it is not stored yet, persist the photo for future use, and use Gemini Nano Banana to generate up to three virtual try-on variations with different outfit combinations via CloudHike Jobs.`
+      },
+      {
+        id: `dev-13`,
+        category: `backend`,
+        isRuntime: false,
+        title: `Delete Outfits & Deploy API to Production`,
+        model: `GPT-6.3 Astra / Codex`,
+        sourceRef: `TubeGuruji Course · Delete Functionality & Prod Hotfix`,
+        parameters: `Follow-up: Deploy tested DELETE routes to live CloudHike Function`,
+        expectedOutput: `3-dot delete menus on Home, Closet, Detail view, and Accessories + live production DELETE endpoint with immediate list refresh.`,
+        promptText: `Add delete functionality for added outfits from the closet and from the homepage. On deleting any item, refresh the list immediately and deploy the tested delete API routes to the live CloudHike production function.`
+      },
+      {
+        id: `dev-14`,
+        category: `features`,
+        isRuntime: false,
+        title: `Style Me Tab & Profile/Settings Replacement`,
+        model: `GPT-6.3 Astra / Codex`,
+        sourceRef: `TubeGuruji Course · Style Me & Profile/Settings`,
+        parameters: `Includes 8 bundled 3D occasion illustrations + Profile/Settings migration`,
+        expectedOutput: `Style Me tab (3D occasion cards, vibe selector, /suggestion collages, 1–2 look handoff) + Profile tab (stats, saved looks, favorites, try-on history, edit profile, settings, sign out/delete account).`,
+        promptText: `Implement the Style Me tab as per the attached mockup with 3D occasion illustrations and vibe selection, use Gemini to suggest outfit combinations from the user's wardrobe as grouped product collages, and confirm adding 1–2 looks to the virtual try-on list. Then replace the saved tab with a Profile tab featuring statistics, saved looks, favorite items, try-on history, edit profile, and settings (account, notifications, privacy, sign out) connected to the CloudHike backend.`
+      },
+      {
+        id: `dev-15`,
+        category: `backend`,
+        isRuntime: false,
+        title: `CloudHike Quick Start AI Agent Prompt`,
+        model: `CloudHike Agent`,
+        sourceRef: `CloudHike Docs · Quick Start: Postgres Database in 5 Minutes`,
+        parameters: `Tools: Claude Code, Codex, Cursor | Placeholders: Project ID & Access Token`,
+        expectedOutput: `Downloads project .env, configures .gitignore, and wires Postgres, Auth, Storage, and Redis without printing secrets in chat.`,
+        promptText: `Read cloudhike.dev/docs/md/quick-start and cloudhike.dev/prompt.md, then connect my app to CloudHike.dev.\n\nProject id: <paste from the Overview tab>\nAccess token: <paste from the Overview tab>\n\nDownload the project's .env, save it to my env file (and make sure it is git-ignored), and wire up the services my app needs. Do not print secret values in chat.`
+      }
+    ];
+
+    /* =========================================================================
+       STATE & PERSISTENCE
+       ========================================================================= */
+    var appState = {
+      completedChecks: [],
+      bookmarkedPrompts: [],
+      showBookmarkedOnly: false,
+      scansPerMonth: 20,
+      tryonsPerMonth: 25,
+      subscribers: 250
+    };
+
+    async function saveState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState({
+            completedChecks: appState.completedChecks,
+            bookmarkedPrompts: appState.bookmarkedPrompts,
+            scansPerMonth: appState.scansPerMonth,
+            tryonsPerMonth: appState.tryonsPerMonth,
+            subscribers: appState.subscribers
+          });
+        }
+      } catch (err) {
+        // Non-fatal in preview environments
+      }
+    }
+
+    async function loadState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          var loaded = await window.notebookAppApi.getAppState();
+          if (loaded && typeof loaded === 'object') {
+            if (Array.isArray(loaded.completedChecks)) appState.completedChecks = loaded.completedChecks;
+            if (Array.isArray(loaded.bookmarkedPrompts)) appState.bookmarkedPrompts = loaded.bookmarkedPrompts;
+            if (typeof loaded.scansPerMonth === 'number') appState.scansPerMonth = loaded.scansPerMonth;
+            if (typeof loaded.tryonsPerMonth === 'number') appState.tryonsPerMonth = loaded.tryonsPerMonth;
+            if (typeof loaded.subscribers === 'number') appState.subscribers = loaded.subscribers;
+          }
+        }
+      } catch (err) {
+        // Ignore if shim unavailable
+      }
+    }
+
+    /* =========================================================================
+       SECTION 01: ARCHITECTURE SCHEMATIC INTERACTION
+       ========================================================================= */
+    function selectArchNode(nodeKey) {
+      var data = ARCH_NODES[nodeKey];
+      if (!data) return;
+      var nodes = document.querySelectorAll('.arch-node');
+      for (var i = 0; i < nodes.length; i++) {
+        nodes[i].classList.remove('is-selected');
+      }
+      var target = document.getElementById('node-' + nodeKey);
+      if (target) target.classList.add('is-selected');
+
+      var tagEl = document.getElementById('arch-ins-tag');
+      var titleEl = document.getElementById('arch-ins-title');
+      var descEl = document.getElementById('arch-ins-desc');
+      var metaEl = document.getElementById('arch-ins-meta');
+      if (tagEl) tagEl.textContent = data.tag;
+      if (titleEl) titleEl.textContent = data.title;
+      if (descEl) descEl.textContent = data.desc;
+      if (metaEl) metaEl.textContent = data.meta;
+    }
+
+    function setArchFlow(flowKey, btnEl) {
+      if (btnEl && btnEl.parentElement) {
+        var btns = btnEl.parentElement.querySelectorAll('.tab-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('is-active');
+        btnEl.classList.add('is-active');
+      }
+
+      var flowMap = {
+        all: ['client', 'media', 'mcp', 'functions', 'jobs', 'nanobanana', 'flashlight', 'postgres', 'storage'],
+        ingest: ['client', 'media', 'functions', 'jobs', 'nanobanana', 'flashlight', 'postgres', 'storage'],
+        styleme: ['client', 'functions', 'flashlight', 'postgres'],
+        tryon: ['client', 'functions', 'jobs', 'nanobanana', 'postgres', 'storage']
+      };
+      var activeIds = flowMap[flowKey] || flowMap.all;
+
+      var allNodes = document.querySelectorAll('.arch-node');
+      for (var j = 0; j < allNodes.length; j++) {
+        var idShort = allNodes[j].id.replace('node-', '');
+        allNodes[j].style.opacity = activeIds.indexOf(idShort) !== -1 ? '1' : '0.28';
+      }
+
+      if (flowKey === 'ingest') selectArchNode('nanobanana');
+      else if (flowKey === 'styleme') selectArchNode('flashlight');
+      else if (flowKey === 'tryon') selectArchNode('jobs');
+      else selectArchNode('client');
+    }
+
+    /* =========================================================================
+       SECTION 02: TECHNOLOGY STACK FILTER
+       ========================================================================= */
+    function renderStack(filterGroup) {
+      var grid = document.getElementById('stack-grid');
+      if (!grid) return;
+      var filtered = STACK_ITEMS.filter(function(item) {
+        return filterGroup === 'all' || item.group === filterGroup;
+      });
+      var html = '';
+      for (var i = 0; i < filtered.length; i++) {
+        var item = filtered[i];
+        html += `<article class="layer">
+          <span class="label">${item.role}</span>
+          <h3 class="subhead" style="margin:var(--space-xs) 0 var(--space-sm) 0;">${item.name}</h3>
+          <p class="helper-text" style="margin-bottom:0;">${item.details}</p>
+        </article>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function filterStack(groupKey, btnEl) {
+      if (btnEl && btnEl.parentElement) {
+        var btns = btnEl.parentElement.querySelectorAll('.tab-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('is-active');
+        btnEl.classList.add('is-active');
+      }
+      renderStack(groupKey);
+    }
+
+    /* =========================================================================
+       SECTION 03: SETUP CHECKLIST
+       ========================================================================= */
+    function renderChecklist() {
+      var container = document.getElementById('checklist-items');
+      if (!container) return;
+      var html = '';
+      for (var i = 0; i < CHECKLIST_STEPS.length; i++) {
+        var step = CHECKLIST_STEPS[i];
+        var isDone = appState.completedChecks.indexOf(step.id) !== -1;
+        html += `<div class="check-row ${isDone ? 'is-done' : ''}">
+          <input type="checkbox" id="${step.id}" ${isDone ? 'checked' : ''} onchange="toggleCheckStep('${step.id}')">
+          <label for="${step.id}">
+            <span class="label">${step.phase}</span>
+            <span class="check-title">${step.text}</span>
+          </label>
+        </div>`;
+      }
+      container.innerHTML = html;
+      updateChecklistProgress();
+    }
+
+    function updateChecklistProgress() {
+      var count = appState.completedChecks.length;
+      var total = CHECKLIST_STEPS.length;
+      var pct = Math.round((count / total) * 100);
+      var textEl = document.getElementById('sidebar-progress-text');
+      var fillEl = document.getElementById('sidebar-progress-fill');
+      var statusEl = document.getElementById('checklist-status');
+      if (textEl) textEl.textContent = `${count} of ${total} steps verified`;
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (statusEl) {
+        statusEl.textContent = count === total
+          ? `All ${total} setup steps verified.`
+          : `${count} / ${total} steps completed (${pct}%).`;
+      }
+    }
+
+    function toggleCheckStep(stepId) {
+      var idx = appState.completedChecks.indexOf(stepId);
+      if (idx === -1) appState.completedChecks.push(stepId);
+      else appState.completedChecks.splice(idx, 1);
+      renderChecklist();
+      saveState();
+    }
+
+    function resetChecklist(btnEl) {
+      if (!btnEl) return;
+      if (btnEl.dataset.armed !== 'true') {
+        btnEl.dataset.armed = 'true';
+        btnEl.textContent = `Confirm reset`;
+        return;
+      }
+      btnEl.dataset.armed = 'false';
+      btnEl.textContent = `Reset checklist`;
+      appState.completedChecks = [];
+      renderChecklist();
+      saveState();
+    }
+
+    /* =========================================================================
+       SECTION 05: CODE EXAMPLES
+       ========================================================================= */
+    function selectCodeTab(tabKey, btnEl) {
+      if (btnEl && btnEl.parentElement) {
+        var btns = btnEl.parentElement.querySelectorAll('.tab-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('is-active');
+        btnEl.classList.add('is-active');
+      }
+      var snippet = CODE_SNIPPETS[tabKey];
+      if (!snippet) return;
+      var roleEl = document.getElementById('code-file-role');
+      var pathEl = document.getElementById('code-file-path');
+      var codeEl = document.getElementById('active-code-display');
+      var notesEl = document.getElementById('code-file-notes');
+      if (roleEl) roleEl.textContent = snippet.role;
+      if (pathEl) pathEl.textContent = snippet.path;
+      if (codeEl) codeEl.textContent = snippet.code;
+      if (notesEl) notesEl.textContent = snippet.notes;
+    }
+
+    function copyTextWithFeedback(text, btnEl) {
+      if (!btnEl) return;
+      var originalText = btnEl.dataset.originalLabel || btnEl.textContent;
+      btnEl.dataset.originalLabel = originalText;
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(function() {
+          btnEl.textContent = `Copied`;
+          setTimeout(function() { btnEl.textContent = originalText; }, 1600);
+        }).catch(function() {
+          fallbackCopy(text, btnEl, originalText);
+        });
+      } else {
+        fallbackCopy(text, btnEl, originalText);
+      }
+    }
+
+    function fallbackCopy(text, btnEl, originalText) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        btnEl.textContent = `Copied`;
+      } catch (err) {
+        btnEl.textContent = `Select & copy manually`;
+      }
+      document.body.removeChild(ta);
+      setTimeout(function() { btnEl.textContent = originalText; }, 1600);
+    }
+
+    function copyCodeById(elementId, btnEl) {
+      var el = document.getElementById(elementId);
+      if (!el) return;
+      copyTextWithFeedback(el.textContent, btnEl);
+    }
+
+    /* =========================================================================
+       SECTION 06: AI PROMPT LIBRARY & REGISTRY
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function filterPrompts() {
+      var searchInput = document.getElementById('prompt-search');
+      var catSelect = document.getElementById('prompt-category');
+      var modelSelect = document.getElementById('prompt-model');
+      var listEl = document.getElementById('prompt-registry-list');
+      var countEl = document.getElementById('prompt-count-label');
+      var bookmarkBtn = document.getElementById('bookmark-filter-btn');
+      if (!listEl) return;
+
+      var query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      var cat = catSelect ? catSelect.value : 'all';
+      var model = modelSelect ? modelSelect.value : 'all';
+
+      if (bookmarkBtn) {
+        bookmarkBtn.textContent = appState.showBookmarkedOnly
+          ? `Showing bookmarked (${appState.bookmarkedPrompts.length})`
+          : `Show bookmarked only (${appState.bookmarkedPrompts.length})`;
+      }
+
+      var matches = PROMPT_REGISTRY.filter(function(item) {
+        if (appState.showBookmarkedOnly && appState.bookmarkedPrompts.indexOf(item.id) === -1) return false;
+        if (cat !== 'all' && item.category !== cat) return false;
+        if (model !== 'all' && item.model !== model) return false;
+        if (query) {
+          var haystack = (item.title + ' ' + item.model + ' ' + item.parameters + ' ' + item.expectedOutput + ' ' + item.promptText + ' ' + item.sourceRef).toLowerCase();
+          if (haystack.indexOf(query) === -1) return false;
+        }
+        return true;
+      });
+
+      if (countEl) {
+        countEl.textContent = `Showing ${matches.length} of ${PROMPT_REGISTRY.length} prompts`;
+      }
+
+      if (matches.length === 0) {
+        listEl.innerHTML = `<div class="layer">
+          <h3 class="subhead">No prompts match the current filters</h3>
+          <p class="helper-text" style="margin-top:var(--space-xs);">Clear your search query or reset the category/model dropdowns to inspect all ${PROMPT_REGISTRY.length} project prompts.</p>
+          <button type="button" class="btn btn-secondary btn-compact" onclick="clearPromptFilters()">Reset prompt filters</button>
+        </div>`;
+        return;
+      }
+
+      var html = '';
+      for (var i = 0; i < matches.length; i++) {
+        var p = matches[i];
+        var isBookmarked = appState.bookmarkedPrompts.indexOf(p.id) !== -1;
+        var kindTag = p.isRuntime
+          ? `<span class="tag tag-positive">Runtime AI Pipeline</span>`
+          : `<span class="tag tag-neutral">Build / Infra Prompt</span>`;
+
+        html += `<article class="prompt-card ${p.isRuntime ? 'is-runtime' : ''} ${isBookmarked ? 'is-bookmarked' : ''}">
+          <div class="prompt-meta-row">
+            <div class="prompt-tag-group">
+              ${kindTag}
+              <span class="tag">${escapeHtml(p.model)}</span>
+              <span class="label" style="display:inline-block; align-self:center;">${escapeHtml(p.sourceRef)}</span>
+            </div>
+            <div style="display:flex; gap:var(--space-xs); flex-wrap:wrap;">
+              <button type="button" class="btn btn-ghost btn-compact" onclick="togglePromptBookmark('${p.id}')">
+                ${isBookmarked ? 'Bookmarked' : 'Bookmark'}
+              </button>
+              <button type="button" class="btn btn-secondary btn-compact" onclick="copyPromptById('${p.id}', this)">Copy prompt</button>
+            </div>
+          </div>
+
+          <h3 class="subhead">${escapeHtml(p.title)}</h3>
+
+          <div class="prompt-text-box">${escapeHtml(p.promptText)}</div>
+
+          <div class="prompt-contract-grid">
+            <div class="prompt-contract-box">
+              <span class="label">Parameters &amp; Attachments</span>
+              <div class="helper-text" style="margin-top:var(--space-xs);">${escapeHtml(p.parameters)}</div>
+            </div>
+            <div class="prompt-contract-box">
+              <span class="label">Expected Output Contract</span>
+              <div class="helper-text" style="margin-top:var(--space-xs);">${escapeHtml(p.expectedOutput)}</div>
+            </div>
+          </div>
+        </article>`;
+      }
+
+      listEl.innerHTML = html;
+    }
+
+    function clearPromptFilters() {
+      var searchInput = document.getElementById('prompt-search');
+      var catSelect = document.getElementById('prompt-category');
+      var modelSelect = document.getElementById('prompt-model');
+      if (searchInput) searchInput.value = '';
+      if (catSelect) catSelect.value = 'all';
+      if (modelSelect) modelSelect.value = 'all';
+      appState.showBookmarkedOnly = false;
+      filterPrompts();
+    }
+
+    function toggleBookmarkedOnly(btnEl) {
+      appState.showBookmarkedOnly = !appState.showBookmarkedOnly;
+      filterPrompts();
+    }
+
+    function togglePromptBookmark(promptId) {
+      var idx = appState.bookmarkedPrompts.indexOf(promptId);
+      if (idx === -1) appState.bookmarkedPrompts.push(promptId);
+      else appState.bookmarkedPrompts.splice(idx, 1);
+      filterPrompts();
+      saveState();
+    }
+
+    function copyPromptById(promptId, btnEl) {
+      for (var i = 0; i < PROMPT_REGISTRY.length; i++) {
+        if (PROMPT_REGISTRY[i].id === promptId) {
+          copyTextWithFeedback(PROMPT_REGISTRY[i].promptText, btnEl);
+          return;
+        }
+      }
+    }
+
+    function exportPromptSpec() {
+      var payload = JSON.stringify(PROMPT_REGISTRY, null, 2);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: payload,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'drape-ai-prompt-registry.json'
+        });
+        return;
+      }
+      var blob = new Blob([payload], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'drape-ai-prompt-registry.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /* =========================================================================
+       SECTION 08: MONETIZATION SIMULATOR (DEDICATED SLIDER/NUMBER HANDLERS)
+       ========================================================================= */
+    function clampInt(val, min, max) {
+      var num = parseInt(val, 10);
+      if (isNaN(num)) return min;
+      if (num < min) return min;
+      if (num > max) return max;
+      return num;
+    }
+
+    function syncScansFromSlider(val) {
+      var v = clampInt(val, 0, 50);
+      var numEl = document.getElementById('sim-scans-num');
+      if (numEl) numEl.value = v;
+      appState.scansPerMonth = v;
+      updateMonetizationSim();
+    }
+
+    function syncScansFromNumber(val) {
+      var v = clampInt(val, 0, 50);
+      var sliderEl = document.getElementById('sim-scans-range');
+      if (sliderEl) sliderEl.value = v;
+      appState.scansPerMonth = v;
+      updateMonetizationSim();
+    }
+
+    function syncTryonsFromSlider(val) {
+      var v = clampInt(val, 0, 50);
+      var numEl = document.getElementById('sim-tryons-num');
+      if (numEl) numEl.value = v;
+      appState.tryonsPerMonth = v;
+      updateMonetizationSim();
+    }
+
+    function syncTryonsFromNumber(val) {
+      var v = clampInt(val, 0, 50);
+      var sliderEl = document.getElementById('sim-tryons-range');
+      if (sliderEl) sliderEl.value = v;
+      appState.tryonsPerMonth = v;
+      updateMonetizationSim();
+    }
+
+    function updateMonetizationSim() {
+      var subsEl = document.getElementById('sim-subs-num');
+      var scansValEl = document.getElementById('sim-scans-val');
+      var tryonsValEl = document.getElementById('sim-tryons-val');
+      var creditSummaryEl = document.getElementById('sim-credit-summary');
+      var creditBarEl = document.getElementById('sim-credit-bar');
+      var creditStatusEl = document.getElementById('sim-credit-status');
+      var mrrOutputEl = document.getElementById('sim-mrr-output');
+      var mrrCaptionEl = document.getElementById('sim-mrr-caption');
+
+      var subs = subsEl ? clampInt(subsEl.value, 1, 100000) : 250;
+      appState.subscribers = subs;
+
+      var scans = appState.scansPerMonth;
+      var tryons = appState.tryonsPerMonth;
+      var ops = scans + tryons;
+      var creditsUsed = ops * 2;
+      var pct = Math.min(100, Math.round((creditsUsed / 100) * 100));
+
+      if (scansValEl) scansValEl.textContent = scans;
+      if (tryonsValEl) tryonsValEl.textContent = tryons;
+      if (creditSummaryEl) creditSummaryEl.textContent = `${creditsUsed} / 100 credits (${ops} ops)`;
+      if (creditBarEl) {
+        creditBarEl.style.width = `${pct}%`;
+        if (creditsUsed > 100) creditBarEl.classList.add('is-over');
+        else creditBarEl.classList.remove('is-over');
+      }
+      if (creditStatusEl) {
+        if (creditsUsed > 100) {
+          creditStatusEl.textContent = `Exceeds the 100-credit monthly Pro limit by ${creditsUsed - 100} credits (${ops - 50} extra operations). Requires top-up or rate limiting.`;
+        } else {
+          creditStatusEl.textContent = `Within the 100-credit monthly Pro allowance (${100 - creditsUsed} credits remaining for ${50 - ops} additional AI operations).`;
+        }
+      }
+
+      var mrr = (subs * 9.99).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (mrrOutputEl) mrrOutputEl.textContent = `$${mrr}`;
+      if (mrrCaptionEl) mrrCaptionEl.textContent = `${subs.toLocaleString('en-US')} Pro subscribers × $9.99/month (excl. store commissions & AI inference spend)`;
+
+      saveState();
+    }
+
+    /* =========================================================================
+       SCROLLSPY FOR STICKY INDEX
+       ========================================================================= */
+    function initScrollSpy() {
+      if (!('IntersectionObserver' in window)) return;
+      var sections = document.querySelectorAll('.spec-section');
+      var sideLinks = document.querySelectorAll('.side-nav-link');
+      var mobileLinks = document.querySelectorAll('.mobile-nav-link');
+
+      var observer = new IntersectionObserver(function(entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) {
+            var activeId = '#' + entries[i].target.id;
+            for (var j = 0; j < sideLinks.length; j++) {
+              sideLinks[j].classList.toggle('is-active', sideLinks[j].getAttribute('href') === activeId);
+            }
+            for (var k = 0; k < mobileLinks.length; k++) {
+              mobileLinks[k].classList.toggle('is-active', mobileLinks[k].getAttribute('href') === activeId);
+            }
+          }
+        }
+      }, { rootMargin: '-20% 0px -65% 0px', threshold: 0.05 });
+
+      for (var s = 0; s < sections.length; s++) {
+        observer.observe(sections[s]);
+      }
+    }
+
+    /* =========================================================================
+       BOOTSTRAP
+       ========================================================================= */
+    document.addEventListener('DOMContentLoaded', async function() {
+      await loadState();
+
+      renderStack('all');
+      renderChecklist();
+      selectCodeTab('db', null);
+      filterPrompts();
+
+      var scansRange = document.getElementById('sim-scans-range');
+      var scansNum = document.getElementById('sim-scans-num');
+      var tryonsRange = document.getElementById('sim-tryons-range');
+      var tryonsNum = document.getElementById('sim-tryons-num');
+      var subsInput = document.getElementById('sim-subs-num');
+
+      if (scansRange) scansRange.value = appState.scansPerMonth;
+      if (scansNum) scansNum.value = appState.scansPerMonth;
+      if (tryonsRange) tryonsRange.value = appState.tryonsPerMonth;
+      if (tryonsNum) tryonsNum.value = appState.tryonsPerMonth;
+      if (subsInput) subsInput.value = appState.subscribers;
+
+      updateMonetizationSim();
+      initScrollSpy();
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    });
+  </script>
+</body>
+</html>
