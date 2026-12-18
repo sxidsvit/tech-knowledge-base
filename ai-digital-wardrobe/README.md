@@ -6,11 +6,11 @@
 
 ![Архитектурный поток](./infographics/drape_architecture_flow.gif)
 
-## ![Test](https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/infographics/drape_architecture_and_ai_stack.jpeg)
+## ![](https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/infographics/drape_architecture_and_ai_stack.jpeg)
 
 ## Документация
 
-- 🌐 [Full online technical documentation and case review](https://sxidsvit.github.io/tech-knowledge-base/ai-dgital-wardrobe/docs/ai_digital_wardrobe_system_specification.html)
+- 🌐 [Full online technical documentation of the project](https://sxidsvit.github.io/tech-knowledge-base/ai-dgital-wardrobe/docs/drape.html)
 
 - 📄 [Technical documentation of the Digital Wardrobe project (PDF)](./docs/drape_ai_wardrobe.pdf)
 

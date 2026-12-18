@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drape (AI Wardrobe) — Техническая документация</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Плавный скроллбар для блоков кода */
+        pre::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        pre::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        pre::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        .nav-link.active {
+            background-color: rgba(99, 102, 241, 0.12);
+            color: #4f46e5;
+            font-weight: 600;
+        }
+        .dark .nav-link.active {
+            background-color: rgba(99, 102, 241, 0.22);
+            color: #a5b4fc;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+
+    <!-- Мобильная шапка -->
+    <header class="lg:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-bold text-sm shadow-sm">
+                D
+            </div>
+            <span class="font-bold text-base tracking-tight">Drape Docs</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button id="themeToggleMobile" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Переключить тему">
+                <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+                <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+            </button>
+            <button id="menuToggle" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Открыть меню">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Затемнение для мобильного меню -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+    <div class="max-w-[1440px] mx-auto flex">
+        <!-- Левая боковая панель навигации (Sidebar) -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+            <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-extrabold shadow-md">
+                        D
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base leading-tight">Drape Docs</h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">AI Wardrobe • v1.0</p>
+                    </div>
+                </div>
+                <button id="themeToggleDesktop" class="hidden lg:flex p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Переключить тему">
+                    <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                </button>
+            </div>
+
+            <!-- Быстрый поиск по навигации -->
+            <div class="p-4 pb-2">
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="navSearch" placeholder="Поиск по разделам..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition-all">
+                </div>
+            </div>
+
+            <!-- Список разделов -->
+            <nav id="toc" class="flex-1 overflow-y-auto px-3 py-2 space-y-1 text-sm">
+                <a href="#sec-1" class="nav-link flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i><span>1. Описание проекта</span>
+                </a>
+                <a href="#sec-2" class="nav-link flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="list-checks" class="w-4 h-4 shrink-0"></i><span>2. Этапы создания (8 шагов)</span>
+                </a>
+                <a href="#sec-3" class="nav-link flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="layers" class="w-4 h-4 shrink-0"></i><span>3. Стек технологий и RevenueCat</span>
+                </a>
+                <a href="#sec-4" class="nav-link flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="plug-zap" class="w-4 h-4 shrink-0"></i><span>4. Подключение технологий</span>
+                </a>
+                <a href="#sec-5" class="nav-link flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="cpu" class="w-4 h-4 shrink-0"></i><span>5. Особенности использования</span>
+                </a>
+                <a href="#sec-6" class="nav-link flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="terminal" class="w-4 h-4 shrink-0"></i><span>6. Все промпты (10 шт.)</span>
+                </a>
+                <a href="#sec-7" class="nav-link flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="database" class="w-4 h-4 shrink-0"></i><span>7. Структура базы данных</span>
+                </a>
+                <a href="#sec-8" class="nav-link flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="workflow" class="w-4 h-4 shrink-0"></i><span>8. Весь пайплайн (A / B / C)</span>
+                </a>
+                <a href="#sec-9" class="nav-link flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="code-2" class="w-4 h-4 shrink-0"></i><span>9. Примеры кода и конфиги</span>
+                </a>
+            </nav>
+
+            <div class="p-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+                <p>Интерактивный портал на базе документации проекта <strong>Drape</strong> (TubeGuruji).</p>
+            </div>
+        </aside>
+
+        <!-- Основной контент -->
+        <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-8 lg:py-12 space-y-16">
+
+            <!-- Hero блок -->
+            <header class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-white p-8 sm:p-12 shadow-xl">
+                <div class="relative z-10 max-w-3xl space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-semibold uppercase tracking-wider">
+                        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                        Full Stack React Native &bull; AI-Assisted Course
+                    </div>
+                    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                        Drape: AI Digital Wardrobe &amp; Personal Stylist
+                    </h1>
+                    <p class="text-indigo-100 text-base sm:text-lg leading-relaxed">
+                        Подробная техническая документация кроссплатформенного мобильного приложения с автоматической оцифровкой одежды, ИИ-стилистом <strong>Style Me</strong> и виртуальной примерочной на базе <strong>CloudHike</strong>, <strong>Mobbin MCP</strong> и моделей <strong>Google Gemini</strong>.
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <a href="#sec-8" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-indigo-700 font-semibold text-sm hover:bg-indigo-50 transition-colors shadow-sm">
+                            <i data-lucide="play" class="w-4 h-4"></i> Смотреть пайплайны
+                        </a>
+                        <a href="#sec-6" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm backdrop-blur transition-colors">
+                            <i data-lucide="copy" class="w-4 h-4"></i> Все промпты
+                        </a>
+                    </div>
+                </div>
+                <div class="absolute -right-20 -bottom-20 w-72 h-72 rounded-full bg-white/10 blur-3xl pointer-events-none"></div>
+            </header>
+
+            <!-- РАЗДЕЛ 1: Описание проекта -->
+            <section id="sec-1" class="scroll-mt-24 space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm">1</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Описание проекта</h2>
+                </div>
+
+                <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-base sm:text-lg">
+                    <strong>Drape</strong> — это полноценное кроссплатформенное мобильное приложение (iOS и Android) на базе React Native и Expo, представляющее собой цифровой гардероб и персонального ИИ-стилиста.
+                </p>
+
+                <!-- Примечание о подходе автора -->
+                <div class="p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 flex gap-4">
+                    <i data-lucide="info" class="w-6 h-6 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
+                    <div class="text-sm text-amber-900 dark:text-amber-200 leading-relaxed">
+                        <strong class="block mb-1 font-semibold">Примечание о подходе автора в видео:</strong>
+                        Это не просто обзор нейросетей. Автор курса <strong>создает реальное мобильное приложение с нуля</strong> (Full Stack React Native course), используя ИИ-ассистентов (Codex / GPT, Claude Code, Cursor) как инструмент для написания кода. <strong>Mobbin</strong> выступает источником реальных UI/UX референсов (чтобы приложение не выглядело как типичная генерация ИИ), а модели <strong>Google Gemini</strong> являются встроенным бэкенд-движком для обработки изображений.
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-semibold pt-2">Ключевые возможности</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                            <i data-lucide="scan-line" class="w-5 h-5"></i>
+                        </div>
+                        <h4 class="font-bold text-base">Автоматическая оцифровка гардероба</h4>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                            Пользователь загружает одну фотографию из галереи, после чего ИИ автоматически распознает все элементы одежды и аксессуары, отделяет их от фона, генерирует отдельные изображения на вешалках (вид спереди и сбоку), кадрирует их и сохраняет в личный гардероб.
+                        </p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-400 flex items-center justify-center">
+                            <i data-lucide="wand-2" class="w-5 h-5"></i>
+                        </div>
+                        <h4 class="font-bold text-base">ИИ-стилист («Style Me»)</h4>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                            На основе выбранного повода (occasion) и настроения/вайба (vibe) ИИ подбирает комбинации образов исключительно из вещей, уже имеющихся в гардеробе пользователя, и формирует из них коллажи.
+                        </p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                            <i data-lucide="shirt" class="w-5 h-5"></i>
+                        </div>
+                        <h4 class="font-bold text-base">Виртуальная примерочная («Virtual Try-On»)</h4>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                            Пользователь загружает свою фотографию в полный рост и выбирает вещи (или готовый коллаж от стилиста). ИИ генерирует от 2 до 3 вариантов виртуальной примерки выбранных образов.
+                        </p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                            <i data-lucide="user-check" class="w-5 h-5"></i>
+                        </div>
+                        <h4 class="font-bold text-base">Управление гардеробом и профилем</h4>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                            Просмотр, фильтрация, добавление в избранное, удаление вещей, сохранение готовых образов и просмотр истории примерок.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- РАЗДЕЛ 2: Пошаговые этапы создания -->
+            <section id="sec-2" class="scroll-mt-24 space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm">2</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Пошаговые этапы создания мобильного приложения</h2>
+                </div>
+                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Автор выстраивает процесс разработки так, чтобы при активном использовании ИИ-агентов код не «разваливался» после добавления новых экранов. Весь цикл разработки разделен на <strong>8 четких этапов</strong>:
+                </p>
+
+                <div class="relative border-l-2 border-indigo-200 dark:border-indigo-900 pl-6 space-y-6 ml-3">
+                    <div class="relative">
+                        <span class="absolute -left-[33px] top-1 w-4 h-4 rounded-full bg-indigo-600 ring-4 ring-white dark:ring-slate-950"></span>
+                        <h3 class="font-bold text-base">1. Инициализация и настройка окружения</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Создание React Native проекта через Expo (<code>npx create-expo-app</code>), разбор структуры папок (<code>src/app</code>, <code>assets</code>, <code>app.json</code>) и запуск на реальном устройстве или эмуляторе через <strong>Expo Go</strong> (по QR-коду с поддержкой Hot Reload).</p>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute -left-[33px] top-1 w-4 h-4 rounded-full bg-indigo-600 ring-4 ring-white dark:ring-slate-950"></span>
+                        <h3 class="font-bold text-base">2. Проектирование UI/UX через Mobbin (MCP)</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Подключение плагина <strong>Mobbin</strong> к AI-редактору (ChatGPT / Codex / Cursor). Поиск референсов реальных fashion-приложений среди 600 000+ экранов и генерация консистентных мокапов для всех экранов будущего приложения.</p>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute -left-[33px] top-1 w-4 h-4 rounded-full bg-indigo-600 ring-4 ring-white dark:ring-slate-950"></span>
+                        <h3 class="font-bold text-base">3. Создание дизайн-системы (NativeWind / Tailwind CSS)</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Прежде чем кодить экраны, фиксируются единые цвета, шрифты, отступы и переиспользуемые компоненты (кнопки, карточки, инпуты) через <strong>NativeWind</strong>. Это гарантирует, что ИИ-агент будет соблюдать единый стиль на всех страницах.</p>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute -left-[33px] top-1 w-4 h-4 rounded-full bg-indigo-600 ring-4 ring-white dark:ring-slate-950"></span>
+                        <h3 class="font-bold text-base">4. Настройка бэкенда (CloudHike.dev через MCP)</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Подключение платформы CloudHike к VS Code через <code>.vscode/mcp.json</code>. Деплой аутентификации (Email/Password + Google OAuth), базы данных PostgreSQL 16 и настройка Drizzle ORM.</p>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute -left-[33px] top-1 w-4 h-4 rounded-full bg-indigo-600 ring-4 ring-white dark:ring-slate-950"></span>
+                        <h3 class="font-bold text-base">5. Архитектура навигации (Expo Router)</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Реализация файловой маршрутизации (<code>src/app/</code>): настройка корневого <code>Stack</code> и нижней панели вкладок (<code>Tabs</code>: <em>Home, Closet, Try-On, Profile</em>) с иконками Lucide.</p>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute -left-[33px] top-1 w-4 h-4 rounded-full bg-indigo-600 ring-4 ring-white dark:ring-slate-950"></span>
+                        <h3 class="font-bold text-base">6. Реализация оцифровки гардероба (Home &amp; Closet)</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Внедрение выбора фото из галереи (<code>Expo Image Picker</code>), вызов Serverless-функций CloudHike, генерация ракурсов (<code>Gemini Nano Banana</code>), детекция координат (<code>Gemini Flashlight</code>), автокроппинг (<code>Expo Image Manipulator</code>) и сохранение в S3 и БД.</p>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute -left-[33px] top-1 w-4 h-4 rounded-full bg-indigo-600 ring-4 ring-white dark:ring-slate-950"></span>
+                        <h3 class="font-bold text-base">7. Планирование и разработка сложных ИИ-модулей (<code>Plan Mode</code>)</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Для вкладок <em>Virtual Try-On</em> и <em>Style Me</em> автор использует <strong>Plan Mode</strong> в Codex. Сначала ИИ-агент формирует архитектурный план, задает уточняющие вопросы (например, про приватность фото) и только после одобрения приступает к написанию кода.</p>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute -left-[33px] top-1 w-4 h-4 rounded-full bg-indigo-600 ring-4 ring-white dark:ring-slate-950"></span>
+                        <h3 class="font-bold text-base">8. Профиль, история и подготовка к монетизации</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Добавление экрана настроек, статистики, истории примерок, функции удаления вещей и планирование подписки с кредитной системой через <strong>RevenueCat</strong> (для продакшена потребуется <em>EAS Build</em>).</p>
+                    </div>
+                </div>
+
+                <!-- Инфографика: AI-assisted development (Mobbin MCP & Plan Mode) -->
+                <figure class="mt-6 rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <img src="https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/infographics/ai_assisted_development_mobbin_mcp_and_plan_mode.jpeg"
+                         alt="AI-assisted development: Mobbin MCP & Plan Mode"
+                         class="w-full h-auto cursor-zoom-in hover:opacity-95 transition-opacity lightbox-trigger"
+                         onerror="this.src='https://placehold.co/1200x675/1e293b/f8fafc?text=AI-Assisted+Development:+Mobbin+MCP+%26+Plan+Mode'">
+                    <figcaption class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between border-t border-slate-100 dark:border-slate-800">
+                        <span>Инфографика: Методология разработки через Mobbin MCP и Plan Mode (нажмите для увеличения)</span>
+                        <a href="https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/infographics/ai_assisted_development_mobbin_mcp_and_plan_mode.jpeg" target="_blank" class="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">Источник <i data-lucide="external-link" class="w-3 h-3"></i></a>
+                    </figcaption>
+                </figure>
+            </section>
+
+            <!-- РАЗДЕЛ 3: Используемые технологии -->
+            <section id="sec-3" class="scroll-mt-24 space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm">3</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Используемые технологии</h2>
+                </div>
+
+                <!-- Инфографика: Архитектура и AI Stack -->
+                <figure class="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <img src="https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/infographics/drape_architecture_and_ai_stack.jpeg"
+                         alt="Архитектура Drape и стек ИИ"
+                         class="w-full h-auto cursor-zoom-in hover:opacity-95 transition-opacity lightbox-trigger"
+                         onerror="this.src='https://placehold.co/1200x675/1e293b/f8fafc?text=Drape+Architecture+%26+AI+Stack'">
+                    <figcaption class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between border-t border-slate-100 dark:border-slate-800">
+                        <span>Инфографика: Полная архитектура Drape и стек ИИ (нажмите для увеличения)</span>
+                        <a href="https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/infographics/drape_architecture_and_ai_stack.jpeg" target="_blank" class="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">Источник <i data-lucide="external-link" class="w-3 h-3"></i></a>
+                    </figcaption>
+                </figure>
+            </section>
+
+            <!-- РАЗДЕЛ 3: Используемые технологии -->
+            <section id="sec-3" class="scroll-mt-24 space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm">3</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Используемые технологии</h2>
+                </div>
+
+                <!-- Инфографика: Архитектура и AI Stack -->
+                <figure class="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <img src="https://i.postimg.cc/G2QRD566/Drape-architecture-and-AI-stack.jpg"
+                         alt="Архитектура Drape и стек ИИ"
+                         class="w-full h-auto cursor-zoom-in hover:opacity-95 transition-opacity lightbox-trigger"
+                         onerror="this.src='https://placehold.co/1200x675/1e293b/f8fafc?text=Drape+Architecture+%26+AI+Stack'">
+                    <figcaption class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between border-t border-slate-100 dark:border-slate-800">
+                        <span>Инфографика: Полная архитектура Drape и стек ИИ (нажмите для увеличения)</span>
+                        <a href="https://postimg.cc/njCNb0F1" target="_blank" class="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">Источник <i data-lucide="external-link" class="w-3 h-3"></i></a>
+                    </figcaption>
+                </figure>
+
+                <!-- Адаптивная таблица стека -->
+                <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 uppercase text-xs font-semibold tracking-wider">
+                            <tr>
+                                <th class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">Категория</th>
+                                <th class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">Технология / Сервис</th>
+                                <th class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">Назначение в проекте</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80 text-slate-600 dark:text-slate-300">
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-slate-100">Мобильный фреймворк</td>
+                                <td class="px-5 py-3.5"><strong>React Native + Expo</strong> (Expo Go)</td>
+                                <td class="px-5 py-3.5">Кроссплатформенная разработка для iOS и Android, быстрое тестирование через QR-код, EAS Update.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-slate-100">Навигация</td>
+                                <td class="px-5 py-3.5"><strong>Expo Router</strong></td>
+                                <td class="px-5 py-3.5">Файловая маршрутизация (<code>src/app/</code>), организация Stack и Tab-навигации (<code>_layout.tsx</code>).</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-slate-100">Стилизация и UI</td>
+                                <td class="px-5 py-3.5"><strong>NativeWind (Tailwind CSS) + Lucide Icons</strong></td>
+                                <td class="px-5 py-3.5">Единая дизайн-система (цвета, отступы, карточки) и векторные иконки для интерфейса и таб-бара.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-slate-100">Обработка изображений</td>
+                                <td class="px-5 py-3.5"><strong>Expo Image Picker + Image Manipulator</strong></td>
+                                <td class="px-5 py-3.5">Доступ к камере/галерее и автоматическая обрезка (кроппинг) изображений по bounding boxes.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-slate-100">Бэкенд-платформа</td>
+                                <td class="px-5 py-3.5"><strong>CloudHike.dev</strong></td>
+                                <td class="px-5 py-3.5">All-in-one BaaS: Postgres 16, Auth, S3 Storage, Redis 7, Background Jobs, Function App, AI Models.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-slate-100">База данных и ORM</td>
+                                <td class="px-5 py-3.5"><strong>PostgreSQL 16 + Drizzle ORM</strong></td>
+                                <td class="px-5 py-3.5">Хранение профилей, предпочтений, каталога вещей, образов и истории примерок с типизацией (TypeScript).</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-slate-100">ИИ (генерация)</td>
+                                <td class="px-5 py-3.5"><strong>Gemini Nano Banana (2 / 3)</strong></td>
+                                <td class="px-5 py-3.5">Генерация продуктовых фото одежды на вешалках (front/side view) и изображений виртуальной примерки.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-slate-100">ИИ (анализ)</td>
+                                <td class="px-5 py-3.5"><strong>Gemini 3.1 / 3.5 Flashlight</strong></td>
+                                <td class="px-5 py-3.5">Компьютерное зрение: детекция предметов, извлечение метаданных и координат bounding boxes в JSON.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-slate-100">Дизайн и MCP</td>
+                                <td class="px-5 py-3.5"><strong>Mobbin + MCP</strong></td>
+                                <td class="px-5 py-3.5">Поиск референсов реальных экранов (более 600 000 экранов) и генерация UI/UX мокапов без «AI-вида».</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-slate-100">AI Coding Agents</td>
+                                <td class="px-5 py-3.5"><strong>Codex (GPT 6.3 Astra / GPT-5), Claude Code, Cursor</strong></td>
+                                <td class="px-5 py-3.5">Автоматическая настройка бэкенда через MCP, генерация кода, планирование реализации (<code>Plan Mode</code>).</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-slate-100">Монетизация (план)</td>
+                                <td class="px-5 py-3.5"><strong>RevenueCat</strong></td>
+                                <td class="px-5 py-3.5">Внутриигровые покупки, 3-дневный триал, подписка ($9.99/мес) с кредитной системой за генерации ИИ.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Подраздел RevenueCat -->
+                <div class="space-y-3 pt-4">
+                    <h3 class="text-xl font-semibold">Монетизация и премиум-функции (RevenueCat)</h3>
+                    <figure class="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <img src="https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/infographics/revenuecat_monetization_and_premium_features.jpeg"
+                             alt="RevenueCat Monetization and Premium Features"
+                             class="w-full h-auto cursor-zoom-in hover:opacity-95 transition-opacity lightbox-trigger"
+                             onerror="this.src='https://placehold.co/1200x675/1e293b/f8fafc?text=RevenueCat+Monetization+%26+Premium+Features'">
+                        <figcaption class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between border-t border-slate-100 dark:border-slate-800">
+                            <span>Инфографика: Модель монетизации с RevenueCat и кредитной системой (нажмите для увеличения)</span>
+                            <a href="https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/infographics/revenuecat_monetization_and_premium_features.jpeg" target="_blank" class="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">Источник <i data-lucide="external-link" class="w-3 h-3"></i></a>
+                        </figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <!-- РАЗДЕЛ 4: Особенности подключения -->
+            <section id="sec-4" class="scroll-mt-24 space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm">4</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Особенности подключения технологий</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                        <h3 class="font-bold text-lg">4.1. Инициализация Expo проекта</h3>
+                        <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-disc list-inside">
+                            <li>Создание проекта: <code>npx create-expo-app@latest</code> (<code>drape</code> / <code>drip</code>).</li>
+                            <li><code>assets/</code> — иконки, шрифты, статичные изображения.</li>
+                            <li><code>src/app/_layout.tsx</code> — корневой макет навигации (<code>Stack</code>).</li>
+                            <li><code>src/app/(tabs)/_layout.tsx</code> — макет вкладок (<em>Home, Closet, Try-On, Profile</em>).</li>
+                            <li><code>app.json</code> и <code>agents.md</code> — конфигурация приложения и инструкции для ИИ-агентов.</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                        <h3 class="font-bold text-lg">4.2. Подключение Mobbin MCP &amp; Google OAuth</h3>
+                        <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-disc list-inside">
+                            <li>В настройках AI-редактора (ChatGPT / Codex / Claude / Cursor) откройте <strong>Plugins / MCP</strong>.</li>
+                            <li>Авторизуйте плагин <strong>Mobbin</strong> для прямого поиска по 600K+ реальным экранам.</li>
+                            <li>В настройках CloudHike Auth добавьте провайдера <strong>Google</strong> с указанием Client ID / Secret и настройкой <strong>Redirect URL</strong> (включая <code>localhost:8081</code> для локальной разработки).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 4.3 .env.local -->
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <h3 class="font-bold text-lg">4.3. Подключение CloudHike.dev и переменные окружения (<code>.env.local</code>)</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300">
+                        Регистрация на <code>cloudhike.dev</code> предоставляет <strong>$10 бесплатных кредитов на 90 дней</strong>. Рекомендуемый способ — подключение через <code>.vscode/mcp.json</code>. После деплоя сервисов ключи сохраняются в <code>.env.local</code> (добавить в <code>.gitignore</code>):
+                    </p>
+                    <div class="relative rounded-xl bg-slate-950 text-slate-100 p-4 font-mono text-xs sm:text-sm overflow-x-auto">
+                        <button onclick="copyText(this)" class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-sans flex items-center gap-1 transition-colors">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Копировать
+                        </button>
+<pre><code>DATABASE_URL=postgresql://u_abc123:password@db.example.com:15432/app?sslmode=require
+AUTH_URL=https://example.com/api/auth-service/my-shop
+AUTH_PUBLISHABLE_KEY=pk_...
+AUTH_SECRET_KEY=sk_...
+S3_ENDPOINT=https://s3.example.com
+S3_REGION=us-east-1
+S3_BUCKET=proj-my-shop
+S3_ACCESS_KEY_ID=...
+S3_SECRET_ACCESS_KEY=...
+REDIS_URL=rediss://:password@db.example.com:16379</code></pre>
+                    </div>
+                    <p class="text-xs text-rose-600 dark:text-rose-400 font-medium">
+                        ⚠️ Важно: только <code>AUTH_URL</code> и <code>AUTH_PUBLISHABLE_KEY</code> безопасны на стороне клиента. Все остальные секреты хранятся строго на бэкенде.
+                    </p>
+                </div>
+            </section>
+
+            <!-- РАЗДЕЛ 5: Особенности использования -->
+            <section id="sec-5" class="scroll-mt-24 space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm">5</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Особенности использования каждой технологии</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+                        <h4 class="font-bold text-indigo-600 dark:text-indigo-400">CloudHike Functions (Serverless)</h4>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Прослойка между приложением и ИИ-моделями. Скрывает приватные ключи от декомпиляции. Логи доступны в <code>Manage -&gt; Logs</code>.</p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+                        <h4 class="font-bold text-indigo-600 dark:text-indigo-400">CloudHike Background Jobs</h4>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Критически важны для UX: пользователь может закрыть приложение во время генерации, пока воркер сохраняет результат в S3 и БД.</p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+                        <h4 class="font-bold text-indigo-600 dark:text-indigo-400">CloudHike AI Models</h4>
+                        <p class="text-sm text-slate-600 dark:text-slate-400"><strong>Gemini Nano Banana 2</strong> — бюджетная генерация фото; <strong>Gemini 3.1/3.5 Flashlight</strong> — минимальная стоимость токенов для JSON-координат.</p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+                        <h4 class="font-bold text-indigo-600 dark:text-indigo-400">CloudHike Storage (S3)</h4>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Раздельное хранение исходных фото пользователя (приватный доступ), вырезанных вещей (PNG) и сгенерированных примерок.</p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+                        <h4 class="font-bold text-indigo-600 dark:text-indigo-400">Drizzle ORM</h4>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Строгая типизация таблиц в TypeScript и защита от SQL-инъекций через параметризованные запросы.</p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+                        <h4 class="font-bold text-indigo-600 dark:text-indigo-400">Plan Mode в Codex</h4>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Агент сначала формирует архитектурный план и задает уточняющие вопросы, и только после подтверждения пишет код.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- РАЗДЕЛ 6: Все промпты -->
+            <section id="sec-6" class="scroll-mt-24 space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm">6</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Все промпты, использованные в проекте</h2>
+                </div>
+                <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base">
+                    Нажмите кнопку <strong>«Копировать»</strong> в любой карточке, чтобы скопировать оригинальный промпт из курса.
+                </p>
+
+                <div id="promptsContainer" class="grid grid-cols-1 gap-4">
+                    <!-- Карточки промптов рендерятся через JS для чистоты и удобства -->
+                </div>
+            </section>
+
+            <!-- РАЗДЕЛ 7: Структура базы данных -->
+            <section id="sec-7" class="scroll-mt-24 space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm">7</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Структура базы данных (PostgreSQL + Drizzle ORM)</h2>
+                </div>
+
+                <!-- Инфографика: Схема PostgreSQL и Style Me Engine -->
+                <figure class="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <img src="https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/infographics/scheme_postgresql_and_styleme_engine.jpeg"
+                         alt="Схема PostgreSQL и Style Me Engine"
+                         class="w-full h-auto cursor-zoom-in hover:opacity-95 transition-opacity lightbox-trigger"
+                         onerror="this.src='https://placehold.co/1200x675/1e293b/f8fafc?text=PostgreSQL+Schema+%26+Style+Me+Engine'">
+                    <figcaption class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between border-t border-slate-100 dark:border-slate-800">
+                        <span>Инфографика: ER-диаграмма PostgreSQL и движок Style Me (нажмите для увеличения)</span>
+                        <a href="https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/infographics/scheme_postgresql_and_styleme_engine.jpeg" target="_blank" class="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">Источник <i data-lucide="external-link" class="w-3 h-3"></i></a>
+                    </figcaption>
+                </figure>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <h3 class="font-mono font-bold text-indigo-600 dark:text-indigo-400 mb-2">1. user_profiles (drip_profile)</h3>
+                        <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-1">
+                            <li><code>id</code> (PK), <code>user_id</code> (CloudHike Auth ID)</li>
+                            <li><code>email</code>, <code>name</code>, <code>avatar_url</code></li>
+                            <li><code>preferences</code> (<code>JSONB</code> — предпочтения онбординга)</li>
+                            <li><code>full_body_photo_url</code> (приватное фото в полный рост)</li>
+                            <li><code>created_at</code>, <code>updated_at</code></li>
+                        </ul>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <h3 class="font-mono font-bold text-indigo-600 dark:text-indigo-400 mb-2">2. wardrobe_items (drape_pieces)</h3>
+                        <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-1">
+                            <li><code>id</code> (<code>product_id</code> — связывает front и side ракурсы)</li>
+                            <li><code>user_id</code> (FK), <code>name</code>, <code>category</code>, <code>color</code></li>
+                            <li><code>front_image_url</code>, <code>side_image_url</code> (S3 PNG)</li>
+                            <li><code>is_favorite</code> (<code>boolean</code>), <code>created_at</code></li>
+                        </ul>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <h3 class="font-mono font-bold text-indigo-600 dark:text-indigo-400 mb-2">3. outfits / saved_looks</h3>
+                        <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-1">
+                            <li><code>id</code> (PK), <code>user_id</code> (FK)</li>
+                            <li><code>occasion</code> (повод), <code>vibe</code> (стиль/настроение)</li>
+                            <li><code>item_ids</code> (<code>JSONB</code> массив ссылок на вещи)</li>
+                            <li><code>collage_image_url</code>, <code>created_at</code></li>
+                        </ul>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <h3 class="font-mono font-bold text-indigo-600 dark:text-indigo-400 mb-2">4. tryon_history</h3>
+                        <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-1">
+                            <li><code>id</code> (PK), <code>user_id</code> (FK), <code>item_ids</code></li>
+                            <li><code>source_photo_url</code> (исходное фото пользователя)</li>
+                            <li><code>generated_image_urls</code> (<code>JSONB</code> — 2–3 образа)</li>
+                            <li><code>status</code> (<code>pending | processing | completed | failed</code>)</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- РАЗДЕЛ 8: Весь пайплайн -->
+            <section id="sec-8" class="scroll-mt-24 space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm">8</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Весь пайплайн: как работает система</h2>
+                </div>
+
+                <!-- Переключатель вкладок пайплайнов -->
+                <div class="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-800/70 w-fit">
+                    <button class="pipeline-tab px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition-all" data-target="pipe-a">Пайплайн А: Оцифровка</button>
+                    <button class="pipeline-tab px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all" data-target="pipe-b">Пайплайн Б: Style Me</button>
+                    <button class="pipeline-tab px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all" data-target="pipe-c">Пайплайн В: Virtual Try-On</button>
+                </div>
+
+                <!-- Пайплайн А -->
+                <div id="pipe-a" class="pipeline-panel space-y-5">
+                    <figure class="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <img src="https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/infographics/photo_to_wardrobe.jpeg"
+                             alt="Пайплайн Photo-to-Wardrobe"
+                             class="w-full h-auto cursor-zoom-in hover:opacity-95 transition-opacity lightbox-trigger"
+                             onerror="this.src='https://placehold.co/1200x675/1e293b/f8fafc?text=Photo-to-Wardrobe+Extraction+Pipeline'">
+                        <figcaption class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between border-t border-slate-100 dark:border-slate-800">
+                            <span>Инфографика: Оцифровка гардероба из фотографии (нажмите для увеличения)</span>
+                            <a href="https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/infographics/photo_to_wardrobe.jpeg" target="_blank" class="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">Источник <i data-lucide="external-link" class="w-3 h-3"></i></a>
+                        </figcaption>
+                    </figure>
+                    <ol class="space-y-3 text-sm sm:text-base text-slate-700 dark:text-slate-300 list-decimal list-inside bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
+                        <li><strong>Загрузка:</strong> На экране <code>Home</code> пользователь выбирает фото из галереи и нажимает «Add outfit to closet».</li>
+                        <li><strong>Сохранение оригинала:</strong> Фото отправляется через Serverless-функцию в CloudHike Storage (S3).</li>
+                        <li><strong>Постановка задачи:</strong> Создается фоновая задача в <code>CloudHike Jobs</code>, чтобы не блокировать UI.</li>
+                        <li><strong>Генерация ракурсов (Gemini Nano Banana):</strong> ИИ извлекает одежду и генерирует полотно с <strong>front</strong> и <strong>side view</strong> на вешалках (прозрачный фон).</li>
+                        <li><strong>Детекция (Gemini 3.5 Flashlight):</strong> Vision-модель возвращает JSON со списком объектов и <strong>нормализованными bounding boxes</strong>.</li>
+                        <li><strong>Кроппинг (Expo Image Manipulator):</strong> Каждый предмет автоматически вырезается в отдельный PNG и связывается по <code>product_id</code>.</li>
+                        <li><strong>Сохранение:</strong> PNG загружаются в S3, а метаданные записываются в <code>wardrobe_items</code> через Drizzle ORM.</li>
+                    </ol>
+                </div>
+
+                <!-- Пайплайн Б -->
+                <div id="pipe-b" class="pipeline-panel hidden space-y-5">
+                    <ol class="space-y-3 text-sm sm:text-base text-slate-700 dark:text-slate-300 list-decimal list-inside bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
+                        <li>Пользователь выбирает повод (<strong>Occasion</strong>) и стиль/настроение (<strong>Vibe</strong>).</li>
+                        <li>Бэкенд запрашивает список имеющихся вещей пользователя из таблицы <code>wardrobe_items</code>.</li>
+                        <li>ИИ-модель формирует гармоничные комбинации, возвращая их в виде сгруппированных коллажей с сохранением исходных <code>item_ids</code>.</li>
+                        <li>Пользователь выбирает 1–2 понравившихся образа и в один клик переносит их в список виртуальной примерки (<code>Virtual Try-On list</code>).</li>
+                    </ol>
+                </div>
+
+                <!-- Пайплайн В -->
+                <div id="pipe-c" class="pipeline-panel hidden space-y-5">
+                    <figure class="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <img src="https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/infographics/background_cloudhike_jobs_and_virtual_try_on.jpeg"
+                             alt="CloudHike Background Jobs and Virtual Try-On"
+                             class="w-full h-auto cursor-zoom-in hover:opacity-95 transition-opacity lightbox-trigger"
+                             onerror="this.src='https://placehold.co/1200x675/1e293b/f8fafc?text=CloudHike+Background+Jobs+%26+Virtual+Try-On'">
+                        <figcaption class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between border-t border-slate-100 dark:border-slate-800">
+                            <span>Инфографика: Фоновые очереди CloudHike Jobs и виртуальная примерка (нажмите для увеличения)</span>
+                            <a href="https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/infographics/background_cloudhike_jobs_and_virtual_try_on.jpeg" target="_blank" class="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">Источник <i data-lucide="external-link" class="w-3 h-3"></i></a>
+                        </figcaption>
+                    </figure>
+                    <ol class="space-y-3 text-sm sm:text-base text-slate-700 dark:text-slate-300 list-decimal list-inside bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
+                        <li>Пользователь переходит на вкладку <code>Try-On</code> с выбранным списком вещей/образов.</li>
+                        <li>Если фото в полный рост ещё не сохранено — пользователь загружает его (хранится в приватном S3-бакете).</li>
+                        <li>Выбирается количество образов для генерации (от <strong>2</strong> до <strong>3</strong>).</li>
+                        <li>Бэкенд запускает фоновую задачу (<code>CloudHike Jobs</code>) с вызовом <code>Gemini Nano Banana</code>.</li>
+                        <li>Готовые изображения сохраняются в CloudHike Storage, записываются в <code>tryon_history</code> и отображаются в приложении.</li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- РАЗДЕЛ 9: Примеры кода и конфигурации -->
+            <section id="sec-9" class="scroll-mt-24 space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm">9</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Примеры кода и конфигурации</h2>
+                </div>
+
+                <!-- Переключатель вкладок кода -->
+                <div class="flex flex-wrap gap-2">
+                    <button class="code-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition-colors" data-code="code-mcp">.vscode/mcp.json</button>
+                    <button class="code-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" data-code="code-schema">Drizzle Schema</button>
+                    <button class="code-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" data-code="code-enqueue">CloudHike Enqueue</button>
+                    <button class="code-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" data-code="code-worker">Jobs Worker</button>
+                    <button class="code-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" data-code="code-poll">Client Polling</button>
+                    <button class="code-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" data-code="code-crop">Expo Image Crop</button>
+                </div>
+
+                <!-- Блоки кода -->
+                <div class="relative rounded-2xl bg-slate-950 text-slate-100 border border-slate-800 shadow-lg overflow-hidden">
+                    <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+                        <span id="codeFilename" class="font-mono text-xs text-slate-400">.vscode/mcp.json</span>
+                        <button onclick="copyActiveCode()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Копировать код
+                        </button>
+                    </div>
+                    <div class="p-4 sm:p-5 overflow-x-auto font-mono text-xs sm:text-sm leading-relaxed">
+<pre id="code-mcp" class="code-block"><code>{
+  "servers": {
+    "cloudhike": {
+      "type": "http",
+      "url": "https://cloudhike.dev/api/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:CLOUDHIKE_ACCESS_TOKEN}"
+      }
+    }
+  }
+}</code></pre>
+
+<pre id="code-schema" class="code-block hidden"><code>import {
+  pgTable, text, boolean, timestamp, jsonb, uuid,
+} from 'drizzle-orm/pg-core';
+
+export const userProfiles = pgTable('user_profiles', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: text('user_id').notNull().unique(),
+  email: text('email').notNull(),
+  name: text('name'),
+  fullBodyPhotoUrl: text('full_body_photo_url'),
+  preferences: jsonb('preferences').$type&lt;{
+    styles: string[];
+    favoriteColors: string[];
+    occasions: string[];
+  }&gt;(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const drapePieces = pgTable('drape_pieces', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  productId: text('product_id').notNull(),
+  userId: text('user_id').notNull(),
+  name: text('name').notNull(),
+  category: text('category').notNull(),
+  color: text('color').notNull(),
+  frontImageUrl: text('front_image_url').notNull(),
+  sideImageUrl: text('side_image_url'),
+  isFavorite: boolean('is_favorite').default(false).notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const tryonHistory = pgTable('tryon_history', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: text('user_id').notNull(),
+  itemIds: jsonb('item_ids').$type&lt;string[]&gt;().notNull(),
+  sourcePhotoUrl: text('source_photo_url').notNull(),
+  generatedImageUrls: jsonb('generated_image_urls').$type&lt;string[]&gt;().default([]),
+  status: text('status', {
+    enum: ['pending', 'processing', 'completed', 'failed'],
+  }).default('pending').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});</code></pre>
+
+<pre id="code-enqueue" class="code-block hidden"><code>import { db } from '@/db';
+import { tryonHistory } from '@/db/schema';
+
+export async function createTryOnRequest(req: Request) {
+  const { userId, sourcePhotoUrl, itemIds, count = 2 } = await req.json();
+
+  // 1. Создаем запись в БД со статусом "pending"
+  const [record] = await db
+    .insert(tryonHistory)
+    .values({ userId, sourcePhotoUrl, itemIds, status: 'pending' })
+    .returning();
+
+  // 2. Отправляем задачу в CloudHike Background Jobs
+  await fetch(`${process.env.CLOUDHIKE_JOBS_URL}/enqueue`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${process.env.CLOUDHIKE_SECRET_KEY}`,
+    },
+    body: JSON.stringify({
+      jobType: 'virtual_tryon_generation',
+      payload: { tryonId: record.id, userId, sourcePhotoUrl, itemIds, count },
+    }),
+  });
+
+  // 3. Мгновенно возвращаем клиенту ID задачи
+  return Response.json({ tryonId: record.id, status: 'pending' });
+}</code></pre>
+
+<pre id="code-worker" class="code-block hidden"><code>import { eq } from 'drizzle-orm';
+import { db } from '@/db';
+import { tryonHistory } from '@/db/schema';
+import { generateTryOnWithGemini } from '@/services/ai';
+import { uploadToS3 } from '@/services/storage';
+
+export async function handleVirtualTryOnJob(payload: {
+  tryonId: string; userId: string; sourcePhotoUrl: string;
+  itemIds: string[]; count: number;
+}) {
+  const { tryonId, userId, sourcePhotoUrl, itemIds, count } = payload;
+
+  try {
+    await db.update(tryonHistory)
+      .set({ status: 'processing' })
+      .where(eq(tryonHistory.id, tryonId));
+
+    const generatedBuffers = await generateTryOnWithGemini({
+      sourcePhotoUrl, itemIds, count,
+      resolution: '1K', quality: 'medium',
+    });
+
+    const urls = await Promise.all(
+      generatedBuffers.map((buf, index) =>
+        uploadToS3(`tryon/${userId}/${tryonId}_${index}.png`, buf)
+      )
+    );
+
+    await db.update(tryonHistory)
+      .set({ generatedImageUrls: urls, status: 'completed' })
+      .where(eq(tryonHistory.id, tryonId));
+  } catch (error) {
+    console.error('Try-on job failed:', error);
+    await db.update(tryonHistory)
+      .set({ status: 'failed' })
+      .where(eq(tryonHistory.id, tryonId));
+  }
+}</code></pre>
+
+<pre id="code-poll" class="code-block hidden"><code>import { useEffect, useState } from 'react';
+
+export function useTryOnStatus(tryonId: string | null) {
+  const [status, setStatus] = useState&lt;'pending' | 'processing' | 'completed' | 'failed'&gt;('pending');
+  const [images, setImages] = useState&lt;string[]&gt;([]);
+
+  useEffect(() => {
+    if (!tryonId) return;
+
+    const interval = setInterval(async () => {
+      const res = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/api/tryon/${tryonId}`);
+      const data = await res.json();
+
+      setStatus(data.status);
+
+      if (data.status === 'completed') {
+        setImages(data.generatedImageUrls);
+        clearInterval(interval);
+      } else if (data.status === 'failed') {
+        clearInterval(interval);
+      }
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [tryonId]);
+
+  return { status, images };
+}</code></pre>
+
+<pre id="code-crop" class="code-block hidden"><code>import * as ImageManipulator from 'expo-image-manipulator';
+
+interface BoundingBox {
+  ymin: number; xmin: number; ymax: number; xmax: number;
+}
+
+export async function cropWardrobeItem(
+  imageUri: string,
+  imageWidth: number,
+  imageHeight: number,
+  box: BoundingBox
+) {
+  const originX = Math.max(0, Math.floor(box.xmin * imageWidth));
+  const originY = Math.max(0, Math.floor(box.ymin * imageHeight));
+  const width = Math.min(imageWidth - originX, Math.ceil((box.xmax - box.xmin) * imageWidth));
+  const height = Math.min(imageHeight - originY, Math.ceil((box.ymax - box.ymin) * imageHeight));
+
+  const result = await ImageManipulator.manipulateAsync(
+    imageUri,
+    [{ crop: { originX, originY, width, height } }],
+    { format: ImageManipulator.SaveFormat.PNG }
+  );
+
+  return result.uri;
+}</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Футер -->
+            <footer class="pt-8 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
+                Drape (AI Digital Wardrobe &amp; Personal Stylist) &bull; Интерактивная техническая документация
+            </footer>
+        </main>
+    </div>
+
+    <!-- Полноэкранный лайтбокс для просмотра инфографик -->
+    <div id="lightbox" class="fixed inset-0 z-[100] bg-slate-950/90 backdrop-blur-sm hidden items-center justify-center p-4">
+        <button id="lightboxClose" class="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors" aria-label="Закрыть">
+            <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+        <img id="lightboxImg" src="" alt="Увеличенная инфографика" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl object-contain">
+    </div>
+
+    <!-- Всплывающее уведомление (Toast) вместо alert() -->
+    <div id="toast" class="fixed bottom-6 right-6 z-[110] px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium shadow-lg transform translate-y-20 opacity-0 transition-all duration-200 pointer-events-none flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toastMsg">Скопировано в буфер обмена</span>
+    </div>
+
+    <script>
+        // Данные всех 10 промптов
+        const PROMPTS = [
+            {
+                id: '6.1',
+                title: 'Быстрый старт и настройка CloudHike через AI-агента',
+                text: `Read https://cloudhike.dev/docs/md/quick-start and https://cloudhike.dev/prompt.md, then connect my app to CloudHike.dev.\n\nProject id: <paste from the Overview tab>\nAccess token: <paste from the Overview tab>\n\nDownload the project's .env, save it to my env file (and make sure it is git-ignored), and wire up the services my app needs. Do not print secret values in chat.`
+            },
+            {
+                id: '6.2',
+                title: 'Деплой сервисов Auth и Database',
+                text: `Let's deploy Auth and database services and save credentials to the .env.local file to set up Auth and DB for later.`
+            },
+            {
+                id: '6.3',
+                title: 'Доработка изображения на экране приветствия (Mobbin)',
+                text: `Update the welcome screen with a little bit of zoom to the person/user's image and generate the same person image.`
+            },
+            {
+                id: '6.4',
+                title: 'Реализация экранов авторизации и онбординга',
+                text: `Implement email, password, and Google authentication using cloudhike.dev following the attached UI/UX mockup. Set up PostgreSQL with Drizzle ORM to securely store user information and onboarding preferences through the backend API.`
+            },
+            {
+                id: '6.5',
+                title: 'Настройка Tab-навигации (Lucide Icons)',
+                text: `Once user signs in, implement the tab navigation with the home, closet, tryon, and profile options with the proper icons using the Lucide icon library.`
+            },
+            {
+                id: '6.6',
+                title: 'Главный экран и пайплайн оцифровки одежды (Home Screen)',
+                text: `Implement the home screen based on the attached mockup and build the following workflow:\nUse CloudHike AI models (Gemini Nano Banana) to generate front and side product images of clothing on a hanger (and accessories without hangers) with a transparent background.\nThen use Gemini 3.5 Flashlight to detect each item with a name, category, color, view type, matching product ID, and normalized bounding boxes so that Expo Image Manipulator will crop it.\nThen this information will be saved to the storage and the database as well.`
+            },
+            {
+                id: '6.7',
+                title: 'Виртуальная примерочная (Virtual Try-On) — Plan Mode',
+                text: `Implement a virtual try-on tab as per the attached UI/UX mockup. Display items from the try-on list and allow the user to select or upload their photo if it's not there already, and store the uploaded photo for future use.\nThen use an AI model like Gemini Nano Banana to generate three virtual try-on variations with different outfit combinations, and display those results on the screen.`
+            },
+            {
+                id: '6.8',
+                title: 'Удаление вещей (Delete Functionality)',
+                text: `Add delete functionality of added outfits from the closet and from the homepage.`
+            },
+            {
+                id: '6.9',
+                title: 'ИИ-стилист («Style Me») — Plan Mode',
+                text: `Implement the Style Me tab as per the attached mockup with 3D occasion illustrations and vibe selection.\nThen use the existing AI model to automatically suggest outfit combinations from the user's existing wardrobe and display them as a grouped product collage.\nAllow the user to select one to two looks and confirm adding them to the virtual try-on list, preserving each outfit's item IDs and reusing the existing try-on flow.`
+            },
+            {
+                id: '6.10',
+                title: 'Экран профиля и настроек (Profile & Settings)',
+                text: `Replace the saved tab with a profile tab as per the attached UI/UX mockup and include the statistics, saved looks, favorite items, try-on history, and edit profile functionality.`
+            }
+        ];
+
+        // Инициализация иконок Lucide
+        lucide.createIcons();
+
+        // Рендер карточек промптов
+        const promptsContainer = document.getElementById('promptsContainer');
+        PROMPTS.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3';
+            card.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-mono text-xs font-bold">${p.id}</span>
+                        <h3 class="font-bold text-sm sm:text-base">${p.title}</h3>
+                    </div>
+                    <button class="copy-prompt-btn px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-slate-700 dark:text-slate-200 hover:text-indigo-700 dark:hover:text-indigo-300 text-xs font-medium flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> Копировать
+                    </button>
+                </div>
+                <pre class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-mono whitespace-pre-wrap text-slate-700 dark:text-slate-300 leading-relaxed">${p.text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
+            `;
+            card.querySelector('.copy-prompt-btn').addEventListener('click', () => {
+                copyStringToClipboard(p.text);
+            });
+            promptsContainer.appendChild(card);
+        });
+        lucide.createIcons();
+
+        // Уведомление (Toast)
+        let toastTimer;
+        function showToast(message = 'Скопировано в буфер обмена') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2200);
+        }
+
+        // Универсальное копирование через execCommand (безопасно для iframe)
+        function copyStringToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Скопировано в буфер обмена!');
+            } catch (err) {
+                showToast('Не удалось скопировать');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function copyText(btn) {
+            const code = btn.parentElement.querySelector('pre code').innerText;
+            copyStringToClipboard(code);
+        }
+
+        function copyActiveCode() {
+            const activeBlock = document.querySelector('.code-block:not(.hidden) code');
+            if (activeBlock) copyStringToClipboard(activeBlock.innerText);
+        }
+
+        // Переключение темы (светлая / тёмная)
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('drape-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        }
+        if (localStorage.getItem('drape-theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+        document.getElementById('themeToggleDesktop').addEventListener('click', toggleTheme);
+        document.getElementById('themeToggleMobile').addEventListener('click', toggleTheme);
+
+        // Мобильное меню
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        function closeMenu() {
+            sidebar.classList.add('-translate-x-full');
+            overlay.classList.add('hidden');
+        }
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            sidebar.classList.remove('-translate-x-full');
+            overlay.classList.remove('hidden');
+        });
+        overlay.addEventListener('click', closeMenu);
+        document.querySelectorAll('#toc a').forEach(a => a.addEventListener('click', closeMenu));
+
+        // Поиск по навигации
+        document.getElementById('navSearch').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase();
+            document.querySelectorAll('#toc a').forEach(link => {
+                const visible = link.textContent.toLowerCase().includes(q);
+                link.style.display = visible ? 'flex' : 'none';
+            });
+        });
+
+        // Переключение вкладок пайплайнов
+        document.querySelectorAll('.pipeline-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.pipeline-tab').forEach(b => {
+                    b.classList.remove('bg-white', 'dark:bg-slate-900', 'text-indigo-600', 'dark:text-indigo-400', 'shadow-sm');
+                    b.classList.add('text-slate-600', 'dark:text-slate-300');
+                });
+                btn.classList.add('bg-white', 'dark:bg-slate-900', 'text-indigo-600', 'dark:text-indigo-400', 'shadow-sm');
+                btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+
+                const target = btn.getAttribute('data-target');
+                document.querySelectorAll('.pipeline-panel').forEach(p => {
+                    p.classList.toggle('hidden', p.id !== target);
+                });
+            });
+        });
+
+        // Переключение вкладок кода
+        const codeNames = {
+            'code-mcp': '.vscode/mcp.json',
+            'code-schema': 'src/db/schema.ts',
+            'code-enqueue': 'POST /api/tryon',
+            'code-worker': 'workers/virtualTryOn.ts',
+            'code-poll': 'hooks/useTryOnStatus.ts',
+            'code-crop': 'utils/cropWardrobeItem.ts'
+        };
+        document.querySelectorAll('.code-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.code-tab').forEach(b => {
+                    b.className = 'code-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors';
+                });
+                btn.className = 'code-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition-colors';
+
+                const target = btn.getAttribute('data-code');
+                document.getElementById('codeFilename').textContent = codeNames[target];
+                document.querySelectorAll('.code-block').forEach(pre => {
+                    pre.classList.toggle('hidden', pre.id !== target);
+                });
+            });
+        });
+
+        // Полноэкранный лайтбокс для инфографик
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        document.querySelectorAll('.lightbox-trigger').forEach(img => {
+            img.addEventListener('click', () => {
+                lightboxImg.src = img.src;
+                lightbox.classList.remove('hidden');
+                lightbox.classList.add('flex');
+            });
+        });
+        function closeLightbox() {
+            lightbox.classList.add('hidden');
+            lightbox.classList.remove('flex');
+        }
+        document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+        // Подсветка активного раздела в меню при скролле
+        const sections = document.querySelectorAll('main section[id]');
+        const navLinks = document.querySelectorAll('#toc a');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    navLinks.forEach(link => {
+                        link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+                    });
+                }
+            });
+        }, { rootMargin: '-20% 0px -70% 0px' });
+        sections.forEach(sec => observer.observe(sec));
+    </script>
+</body>
+</html>
