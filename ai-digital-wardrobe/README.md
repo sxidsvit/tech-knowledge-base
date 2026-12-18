@@ -1,4 +1,4 @@
-# AI Digital Wardrobe
+# Digital Wardrobe
 
 ### Полноценное кроссплатформенное мобильное приложение (iOS и Android) на базе React Native и Expo, представляющее собой цифровой гардероб и персонального ИИ-стилиста
 
@@ -10,9 +10,9 @@
 
 ## Документация
 
-- 🌐 [Интерактивная полная техническая документация и разбор кейс](https://sxidsvit.github.io/tech-knowledge-base/ai-dgital-wardrobe/docs/ai_digital_wardrobe_system_specification.html)
+- 🌐 [Интерактивная полная техническая документация и разбор кейса](https://sxidsvit.github.io/tech-knowledge-base/ai-dgital-wardrobe/docs/ai_digital_wardrobe_system_specification.html)
 
-- 📄 [Техническая документация проекта Open Studio (PDF)](./docs/drape_ai_wardrobe.pdf)
+- 📄 [Техническая документация проекта Digital Wardrobe (PDF)](./docs/drape_ai_wardrobe.pdf)
 
 ---
 
