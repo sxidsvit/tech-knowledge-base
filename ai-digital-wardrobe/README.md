@@ -8,9 +8,9 @@
 
 ## ![](https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/infographics/drape_architecture_and_ai_stack.jpeg)
 
-## Документация
+## Documentation
 
-- 🌐 [Full online technical documentation of the project](https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/docs/drape.html)
+- 🌐 [Full online technical documentation of the project (HTML)](https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/docs/drape.html)
 
 - 📄 [Technical documentation of the Digital Wardrobe project (PDF)](./docs/drape_ai_wardrobe.pdf)
 
