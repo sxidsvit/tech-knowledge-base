@@ -4,17 +4,11 @@
 
 ---
 
-## ![](https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/infographics/photo_to_wardrobe.jpeg)
-
----
-
 ## ![](https://sxidsvit.github.io/tech-knowledge-base/ai-digital-wardrobe/infographics/drape_architecture_and_ai_stack.jpeg)
 
 ---
 
 ![Architectural flow](./infographics/drape_architecture_flow.gif)
-
----
 
 ## Documentation
 
