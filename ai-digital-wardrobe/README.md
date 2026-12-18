@@ -1,5 +1,7 @@
 # AI Digital Wardrobe
 
+### Полноценное кроссплатформенное мобильное приложение (iOS и Android) на базе React Native и Expo, представляющее собой цифровой гардероб и персонального ИИ-стилиста
+
 ---
 
 ![Архитектурный поток](./infograhics/drape_architecture_flow.gif)
