@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru" class="scroll-smooth dark">
+<html lang="en" class="scroll-smooth dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Timbr — Agentic Voice-Over Studio | Техническая документация</title>
+  <title>Timbr — Agentic Voice-Over Studio | Technical Documentation</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -143,6 +143,13 @@
       transform: scale(1.75);
       cursor: zoom-out;
     }
+
+    /* Language toggle active state */
+    .lang-btn.active {
+      background: rgba(34, 211, 238, 0.2);
+      color: #67e8f9;
+      border-color: rgba(34, 211, 238, 0.5);
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
@@ -158,11 +165,18 @@
       <span class="font-bold text-white tracking-tight text-lg">Timbr</span>
       <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">DOCS</span>
     </div>
-    <button id="mobileMenuBtn" aria-label="Открыть меню" class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-      </svg>
-    </button>
+    <div class="flex items-center gap-2">
+      <!-- Mobile Language Switcher -->
+      <div class="inline-flex p-0.5 rounded-lg bg-[#0d1422] border border-slate-700/80" role="group" aria-label="Language switcher">
+        <button data-lang="en" class="lang-btn px-2 py-1 rounded-md text-[11px] font-mono font-semibold border border-transparent text-slate-400 hover:text-white transition">EN</button>
+        <button data-lang="ru" class="lang-btn px-2 py-1 rounded-md text-[11px] font-mono font-semibold border border-transparent text-slate-400 hover:text-white transition">RU</button>
+      </div>
+      <button id="mobileMenuBtn" aria-label="Open menu" class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
   </header>
 
   <!-- Sidebar Overlay on Mobile -->
@@ -184,7 +198,7 @@
             <div class="text-[11px] text-cyan-400 font-medium mt-1">Agentic Voice-Over Studio</div>
           </div>
         </a>
-        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800" aria-label="Close menu">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
           </svg>
@@ -200,10 +214,10 @@
           <input
             id="docSearch"
             type="text"
-            placeholder="Поиск по разделам..."
+            placeholder="Search sections..."
             class="w-full pl-9 pr-8 py-2 rounded-lg bg-[#0b101b] border border-slate-700/80 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 transition"
           />
-          <button id="clearSearch" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-cyan-300 text-xs">✕</button>
+          <button id="clearSearch" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-cyan-300 text-xs" aria-label="Clear search">✕</button>
         </div>
         <p id="searchStatus" class="text-[11px] text-slate-500 mt-1.5 hidden"></p>
       </div>
@@ -211,34 +225,34 @@
       <!-- Navigation Links -->
       <nav id="sideNav" class="flex-1 overflow-y-auto py-3 px-2 space-y-0.5 text-sm">
         <a href="#section-1" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
-          <span class="text-xs font-mono text-cyan-400/80">01</span> Назначение проекта
+          <span class="text-xs font-mono text-cyan-400/80">01</span> <span data-i18n="nav1">Project Overview</span>
         </a>
         <a href="#section-2" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
-          <span class="text-xs font-mono text-cyan-400/80">02</span> Общая архитектура
+          <span class="text-xs font-mono text-cyan-400/80">02</span> <span data-i18n="nav2">System Architecture</span>
         </a>
         <a href="#section-3" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
-          <span class="text-xs font-mono text-cyan-400/80">03</span> Агентный пайплайн
+          <span class="text-xs font-mono text-cyan-400/80">03</span> <span data-i18n="nav3">Agentic Pipeline</span>
         </a>
         <a href="#section-4" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
-          <span class="text-xs font-mono text-cyan-400/80">04</span> Маскот Timbo и состояния
+          <span class="text-xs font-mono text-cyan-400/80">04</span> <span data-i18n="nav4">Timbo Mascot & States</span>
         </a>
         <a href="#section-5" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
-          <span class="text-xs font-mono text-cyan-400/80">05</span> Клонирование и диалоги
+          <span class="text-xs font-mono text-cyan-400/80">05</span> <span data-i18n="nav5">Voice Cloning & Dialogue</span>
         </a>
         <a href="#section-6" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
-          <span class="text-xs font-mono text-cyan-400/80">06</span> База данных и RLS
+          <span class="text-xs font-mono text-cyan-400/80">06</span> <span data-i18n="nav6">Database Schema & RLS</span>
         </a>
         <a href="#section-7" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
-          <span class="text-xs font-mono text-cyan-400/80">07</span> Тарифы Free vs Pro
+          <span class="text-xs font-mono text-cyan-400/80">07</span> <span data-i18n="nav7">Free vs Pro Plans</span>
         </a>
         <a href="#section-8" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
-          <span class="text-xs font-mono text-cyan-400/80">08</span> Face ID и нативная сборка
+          <span class="text-xs font-mono text-cyan-400/80">08</span> <span data-i18n="nav8">Face ID & Native Build</span>
         </a>
         <a href="#section-9" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
-          <span class="text-xs font-mono text-cyan-400/80">09</span> Структура проекта
+          <span class="text-xs font-mono text-cyan-400/80">09</span> <span data-i18n="nav9">Project Structure</span>
         </a>
         <a href="#section-10" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
-          <span class="text-xs font-mono text-cyan-400/80">10</span> Список промптов
+          <span class="text-xs font-mono text-cyan-400/80">10</span> <span data-i18n="nav10">Prompt Library</span>
         </a>
       </nav>
 
@@ -247,14 +261,26 @@
         <span>Expo SDK 58 • RN 0.88</span>
         <span class="flex items-center gap-1.5 text-cyan-400/90">
           <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
-          8 инфографик
+          <span data-i18n="infographicCount">8 infographics</span>
         </span>
       </div>
     </aside>
 
     <!-- Main Content -->
     <main class="flex-1 min-w-0 cyber-grid">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-8 lg:py-12 space-y-16">
+      <!-- Desktop Top Header with Language Switcher -->
+      <div class="hidden lg:flex sticky top-0 z-30 items-center justify-between px-10 py-3 bg-[#0b101b]/80 backdrop-blur-xl border-b border-slate-800/70">
+        <div class="flex items-center gap-2 text-xs font-mono text-slate-400">
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+          <span data-i18n="topBarLabel">Timbr — Interactive Technical Documentation</span>
+        </div>
+        <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0d1422] border border-slate-700/80" role="group" aria-label="Language switcher">
+          <button data-lang="en" class="lang-btn px-3 py-1 rounded-lg text-xs font-mono font-semibold border border-transparent text-slate-400 hover:text-white transition">EN • English</button>
+          <button data-lang="ru" class="lang-btn px-3 py-1 rounded-lg text-xs font-mono font-semibold border border-transparent text-slate-400 hover:text-white transition">RU • Русский</button>
+        </div>
+      </div>
+
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-8 lg:py-10 space-y-16">
 
         <!-- HERO SECTION -->
         <section id="hero" class="relative glass-card rounded-3xl p-6 sm:p-10 overflow-hidden border border-cyan-500/25 shadow-cyan-md">
@@ -264,14 +290,14 @@
           <div class="relative z-10">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono mb-5">
               <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-              Интерактивная техническая документация
+              <span data-i18n="heroBadge">Interactive Technical Documentation</span>
             </div>
 
             <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
               <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-violet-400">Timbr</span> — Agentic Voice-Over Studio
             </h1>
-            <p class="mt-4 text-base sm:text-lg text-slate-300 max-w-3xl leading-relaxed">
-              Мобильная AI-студия озвучки, превращающая короткую идею для видео в готовый MP3-файл с живыми субтитрами. Встроенный AI-агент проводит веб-исследование, пишет сценарий и озвучивает его через <span class="text-cyan-300 font-medium">Fish Audio S2.1</span> — библиотечным или клонированным голосом пользователя.
+            <p class="mt-4 text-base sm:text-lg text-slate-300 max-w-3xl leading-relaxed" data-i18n-html="heroSubtitle">
+              A mobile AI voice-over studio that transforms a brief video idea into a finished MP3 file with live subtitles. The built-in AI agent performs web research, writes the script, and synthesizes speech via <span class="text-cyan-300 font-medium">Fish Audio S2.1</span> using either a library voice or the user's cloned voice.
             </p>
 
             <!-- Tech Badges -->
@@ -288,160 +314,148 @@
 
             <!-- Quick Jump Buttons -->
             <div class="mt-8 flex flex-wrap gap-3">
-              <a href="#section-2" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-semibold text-sm hover:from-cyan-400 hover:to-blue-500 transition shadow-cyan-sm">
-                Архитектура системы
+              <a href="#section-2" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-semibold text-sm hover:from-cyan-400 hover:to-blue-500 transition shadow-cyan-sm" data-i18n="heroBtn1">
+                System Architecture
               </a>
-              <a href="#section-4" class="px-5 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white font-medium text-sm hover:border-cyan-400/60 hover:bg-slate-800 transition">
-                Состояния Timbo
+              <a href="#section-4" class="px-5 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white font-medium text-sm hover:border-cyan-400/60 hover:bg-slate-800 transition" data-i18n="heroBtn2">
+                Timbo States
               </a>
-              <a href="#section-5" class="px-5 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white font-medium text-sm hover:border-violet-400/60 hover:bg-slate-800 transition">
-                Клонирование голоса
+              <a href="#section-5" class="px-5 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white font-medium text-sm hover:border-violet-400/60 hover:bg-slate-800 transition" data-i18n="heroBtn3">
+                Voice Cloning
               </a>
-              <a href="#section-9" class="px-5 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white font-medium text-sm hover:border-blue-400/60 hover:bg-slate-800 transition">
-                Карта проекта
+              <a href="#section-9" class="px-5 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white font-medium text-sm hover:border-blue-400/60 hover:bg-slate-800 transition" data-i18n="heroBtn4">
+                Project Map
               </a>
             </div>
           </div>
         </section>
 
-        <!-- SECTION 1: НАЗНАЧЕНИЕ ПРОЕКТА -->
+        <!-- SECTION 1: PROJECT OVERVIEW -->
         <section id="section-1" class="doc-section scroll-mt-24 space-y-6">
           <div class="flex items-center gap-3">
             <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono text-xs font-semibold">01</span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-white">Назначение проекта и решаемые задачи</h2>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white" data-i18n="s1Title">Project Overview & Core Objectives</h2>
           </div>
-          <p class="text-slate-300 leading-relaxed">
-            <strong>Timbr</strong> — это кроссплатформенная карманная AI-студия озвучки для iOS и Android. Приложение объединяет агентную генерацию сценариев, клонирование голоса без сложных серверных пайплайнов и синтез двухголосных подкаст-диалогов (<em>Host + Guest</em>) с нулевой стоимостью старта на бесплатных тарифах.
-          </p>
+          <p class="text-slate-300 leading-relaxed" data-i18n-html="s1Desc"></p>
 
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div class="glass-card rounded-2xl p-5">
               <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-300 mb-3 font-mono font-bold">1</div>
-              <h3 class="font-semibold text-white mb-1.5">Единый цикл создания</h3>
-              <p class="text-sm text-slate-400 leading-relaxed">От короткой идеи (промпта) до готового MP3-файла с синхронизированными субтитрами и возможностью экспорта.</p>
+              <h3 class="font-semibold text-white mb-1.5" data-i18n="s1c1t"></h3>
+              <p class="text-sm text-slate-400 leading-relaxed" data-i18n-html="s1c1d"></p>
             </div>
             <div class="glass-card rounded-2xl p-5">
               <div class="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-300 mb-3 font-mono font-bold">2</div>
-              <h3 class="font-semibold text-white mb-1.5">Агентная работа (Timbo)</h3>
-              <p class="text-sm text-slate-400 leading-relaxed">Встроенный AI-агент с веб-поиском и tool calling пишет, проверяет и сохраняет версии сценариев (<code class="text-cyan-300 text-xs">V1</code>, <code class="text-cyan-300 text-xs">V2</code>…) до утверждения.</p>
+              <h3 class="font-semibold text-white mb-1.5" data-i18n="s1c2t"></h3>
+              <p class="text-sm text-slate-400 leading-relaxed" data-i18n-html="s1c2d"></p>
             </div>
             <div class="glass-card rounded-2xl p-5">
               <div class="w-9 h-9 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-300 mb-3 font-mono font-bold">3</div>
-              <h3 class="font-semibold text-white mb-1.5">Клонирование без API</h3>
-              <p class="text-sm text-slate-400 leading-relaxed">Запись 10–30 сек. в M4A (AAC) прямо на телефон. Аудиосэмпл передаётся напрямую в запросе синтеза в формате <code class="text-violet-300 text-xs">base64</code>.</p>
+              <h3 class="font-semibold text-white mb-1.5" data-i18n="s1c3t"></h3>
+              <p class="text-sm text-slate-400 leading-relaxed" data-i18n-html="s1c3d"></p>
             </div>
             <div class="glass-card rounded-2xl p-5">
               <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-300 mb-3 font-mono font-bold">4</div>
-              <h3 class="font-semibold text-white mb-1.5">Режим диалогов</h3>
-              <p class="text-sm text-slate-400 leading-relaxed">Генерация скриптов на два голоса с эмоциональными тегами (<code class="text-emerald-300 text-xs">[excited]</code>, <code class="text-emerald-300 text-xs">[confident]</code>) и подсветкой спикера.</p>
+              <h3 class="font-semibold text-white mb-1.5" data-i18n="s1c4t"></h3>
+              <p class="text-sm text-slate-400 leading-relaxed" data-i18n-html="s1c4d"></p>
             </div>
             <div class="glass-card rounded-2xl p-5 sm:col-span-2 lg:col-span-2">
               <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-300 mb-3 font-mono font-bold">$0</div>
-              <h3 class="font-semibold text-white mb-1.5">Нулевая стоимость старта (Free Tier)</h3>
-              <p class="text-sm text-slate-400 leading-relaxed">Архитектура построена вокруг бесплатных лимитов <strong>Clerk</strong> (авторизация, Face ID, биллинг), <strong>Supabase</strong> (Postgres, RLS, приватный Storage) и <strong>OpenRouter</strong> (единый ключ для LLM, веб-поиска и моделей Fish Audio).</p>
+              <h3 class="font-semibold text-white mb-1.5" data-i18n="s1c5t"></h3>
+              <p class="text-sm text-slate-400 leading-relaxed" data-i18n-html="s1c5d"></p>
             </div>
           </div>
         </section>
 
-        <!-- SECTION 2: ОБЩАЯ АРХИТЕКТУРА -->
+        <!-- SECTION 2: SYSTEM ARCHITECTURE -->
         <section id="section-2" class="doc-section scroll-mt-24 space-y-6">
           <div class="flex items-center gap-3">
             <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono text-xs font-semibold">02</span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-white">Общая архитектура Timbr</h2>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white" data-i18n="s2Title">Overall Timbr Architecture</h2>
           </div>
-          <p class="text-slate-300 leading-relaxed">
-            Клиентское приложение на <strong>Expo / React Native</strong> связывает все облачные сервисы в единую реактивную систему. Центральный узел — оркестратор <strong>Timbo</strong>, координирующий авторизацию через Clerk, защищённое хранение в Supabase и вызовы LLM/TTS через единый шлюз OpenRouter.
-          </p>
+          <p class="text-slate-300 leading-relaxed" data-i18n-html="s2Desc"></p>
 
           <!-- Infographic 1 -->
           <figure class="space-y-2.5">
             <div class="infographic-frame" data-lightbox-index="0">
-              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_3.jpeg" alt="Общая архитектура приложения Timbr" class="w-full h-auto block" loading="lazy" />
+              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_3.jpeg" alt="Overall architecture of the Timbr application" class="w-full h-auto block" loading="lazy" />
               <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/40 text-[11px] text-cyan-300 backdrop-blur-md flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 8v6m-3-3h6"/></svg>
-                Увеличить
+                <span data-i18n="zoomLabel">Zoom</span>
               </div>
             </div>
-            <figcaption class="text-xs text-slate-400 text-center">Рис. 1 — Общая архитектура Timbr: центр Timbo и связи Expo, Clerk, Supabase и OpenRouter</figcaption>
+            <figcaption class="text-xs text-slate-400 text-center" data-i18n="fig1"></figcaption>
           </figure>
 
           <!-- Tech Rules -->
           <div class="glass-card rounded-2xl p-5 border-l-4 border-cyan-400">
-            <h3 class="font-semibold text-white mb-2">Ключевые правила React Native в проекте</h3>
-            <ul class="text-sm text-slate-300 space-y-1.5 list-disc list-inside">
-              <li>Весь текст обязательно оборачивается в компонент <code class="text-cyan-300">&lt;Text&gt;</code> — прямой рендер внутри <code class="text-cyan-300">&lt;View&gt;</code> запрещён.</li>
-              <li>Используется <code class="text-cyan-300">&lt;SafeAreaView&gt;</code> и хук <code class="text-cyan-300">useSafeAreaInsets</code> для обхода Dynamic Island и вырезов экрана.</li>
-              <li>В <code class="text-cyan-300">app.json</code> задан <code class="text-cyan-300">bundler: "metro"</code>; в <code class="text-cyan-300">tailwind.config.js</code> прописан путь к <code class="text-cyan-300">./src/global.css</code> и <code class="text-cyan-300">darkMode: "class"</code>.</li>
-            </ul>
+            <h3 class="font-semibold text-white mb-2" data-i18n="s2RulesTitle"></h3>
+            <ul class="text-sm text-slate-300 space-y-1.5 list-disc list-inside" data-i18n-html="s2RulesList"></ul>
           </div>
         </section>
 
-        <!-- SECTION 3: АГЕНТНЫЙ ПАЙПЛАЙН СТУДИИ -->
+        <!-- SECTION 3: AGENTIC PIPELINE -->
         <section id="section-3" class="doc-section scroll-mt-24 space-y-6">
           <div class="flex items-center gap-3">
             <span class="px-2.5 py-1 rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-300 font-mono text-xs font-semibold">03</span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-white">Агентный пайплайн студии (Timbo)</h2>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white" data-i18n="s3Title">Agentic Studio Pipeline (Timbo)</h2>
           </div>
-          <p class="text-slate-300 leading-relaxed">
-            Цикл превращения идеи в готовый аудиофайл проходит через 4 чёткие фазы с обязательным шлюзом утверждения сценария (<em>Approval Gate</em>) перед запуском синтеза речи.
-          </p>
+          <p class="text-slate-300 leading-relaxed" data-i18n-html="s3Desc"></p>
 
           <!-- Infographic 2 -->
           <figure class="space-y-2.5">
             <div class="infographic-frame" data-lightbox-index="1">
-              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_1.jpeg" alt="Агентный пайплайн студии Timbr" class="w-full h-auto block" loading="lazy" />
+              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_1.jpeg" alt="Agentic studio pipeline for Timbr" class="w-full h-auto block" loading="lazy" />
               <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/40 text-[11px] text-cyan-300 backdrop-blur-md flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 8v6m-3-3h6"/></svg>
-                Увеличить
+                <span data-i18n="zoomLabel">Zoom</span>
               </div>
             </div>
-            <figcaption class="text-xs text-slate-400 text-center">Рис. 2 — Пайплайн студии: от промпта идеи и веб-исследования до синтеза Fish Audio S2.1</figcaption>
+            <figcaption class="text-xs text-slate-400 text-center" data-i18n="fig2"></figcaption>
           </figure>
 
           <div class="grid sm:grid-cols-2 gap-4">
             <div class="glass-card rounded-2xl p-5">
-              <div class="text-xs font-mono text-cyan-400 mb-1">ШАГ 01</div>
+              <div class="text-xs font-mono text-cyan-400 mb-1" data-i18n="s3step1Label"></div>
               <h3 class="font-semibold text-white mb-1.5">Idea Prompt</h3>
-              <p class="text-sm text-slate-400">Пользователь вводит тему или выбирает пресет (например, <em>Explainer 30 seconds</em>). Проект мгновенно создаётся в таблице <code class="text-cyan-300">projects</code>.</p>
+              <p class="text-sm text-slate-400" data-i18n-html="s3step1Desc"></p>
             </div>
             <div class="glass-card rounded-2xl p-5">
-              <div class="text-xs font-mono text-blue-400 mb-1">ШАГ 02</div>
+              <div class="text-xs font-mono text-blue-400 mb-1" data-i18n="s3step2Label"></div>
               <h3 class="font-semibold text-white mb-1.5">Web Research & Tool Calling</h3>
-              <p class="text-sm text-slate-400">В <code class="text-cyan-300">agent.ts</code> заданы лимит <code class="text-cyan-300">maxStepsPerTurn</code> и бюджет ресёрча <strong>15 000 токенов</strong>. Ответы очищаются функцией <code class="text-cyan-300">plainText()</code>.</p>
+              <p class="text-sm text-slate-400" data-i18n-html="s3step2Desc"></p>
             </div>
             <div class="glass-card rounded-2xl p-5">
-              <div class="text-xs font-mono text-violet-400 mb-1">ШАГ 03</div>
+              <div class="text-xs font-mono text-violet-400 mb-1" data-i18n="s3step3Label"></div>
               <h3 class="font-semibold text-white mb-1.5">Draft V1 / V2 Approval Gate</h3>
-              <p class="text-sm text-slate-400">Итеративные правки с сохранением версий. При нажатии <strong>Approve & Record</strong> в БД обновляются <code class="text-cyan-300">approved_at</code> и <code class="text-cyan-300">updated_at</code>.</p>
+              <p class="text-sm text-slate-400" data-i18n-html="s3step3Desc"></p>
             </div>
             <div class="glass-card rounded-2xl p-5">
-              <div class="text-xs font-mono text-emerald-400 mb-1">ШАГ 04</div>
+              <div class="text-xs font-mono text-emerald-400 mb-1" data-i18n="s3step4Label"></div>
               <h3 class="font-semibold text-white mb-1.5">Fish Audio S2.1 Synthesis</h3>
-              <p class="text-sm text-slate-400">Сценарий разбивается на предложения и отправляется в <code class="text-cyan-300">/audio/speech</code> с выбранным голосом, скоростью и форматом <code class="text-cyan-300">mp3</code>.</p>
+              <p class="text-sm text-slate-400" data-i18n-html="s3step4Desc"></p>
             </div>
           </div>
         </section>
 
-        <!-- SECTION 4: МАСКОТ TIMBO И ИНТЕРАКТИВНЫЙ ПЕРЕКЛЮЧАТЕЛЬ -->
+        <!-- SECTION 4: TIMBO MASCOT & INTERACTIVE SWITCHER -->
         <section id="section-4" class="doc-section scroll-mt-24 space-y-6">
           <div class="flex items-center gap-3">
             <span class="px-2.5 py-1 rounded-lg bg-violet-500/15 border border-violet-500/30 text-violet-300 font-mono text-xs font-semibold">04</span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-white">Маскот Timbo и система состояний</h2>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white" data-i18n="s4Title">Timbo Mascot & State System</h2>
           </div>
-          <p class="text-slate-300 leading-relaxed">
-            Анимированный маскот <strong>Timbo</strong> отражает текущее состояние студии в двух визуальных режимах: <strong>сфера-орб</strong> (чаты и экраны генерации) и <strong>микрофонная стойка</strong> (экран клонирования голоса). Используйте интерактивный переключатель ниже, чтобы изучить все 8 комбинаций.
-          </p>
+          <p class="text-slate-300 leading-relaxed" data-i18n-html="s4Desc"></p>
 
           <!-- Interactive Timbo State Switcher -->
           <div class="glass-card rounded-2xl p-6 border border-cyan-500/25">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-800/80">
               <!-- Mode Toggle -->
               <div class="inline-flex p-1 rounded-xl bg-[#0b101b] border border-slate-700/80">
-                <button data-timbo-mode="orb" class="timbo-mode-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
-                  Режим: Орб (Orb)
+                <button data-timbo-mode="orb" class="timbo-mode-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition bg-cyan-500/20 text-cyan-300 border border-cyan-500/40" data-i18n="timboModeOrb">
+                  Mode: Orb
                 </button>
-                <button data-timbo-mode="mic" class="timbo-mode-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white border border-transparent">
-                  Режим: Стойка (Mic-Stand)
+                <button data-timbo-mode="mic" class="timbo-mode-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white border border-transparent" data-i18n="timboModeMic">
+                  Mode: Mic-Stand
                 </button>
               </div>
 
@@ -460,7 +474,6 @@
                 <div id="timboGlow" class="absolute w-40 h-40 rounded-full blur-2xl opacity-40 transition-colors duration-300" style="background:#22d3ee;"></div>
                 <div id="timboRing" class="w-36 h-36 rounded-full border-2 timbo-ring absolute transition-colors duration-300" style="border-color:rgba(34,211,238,0.45);"></div>
                 <div id="timboAvatar" class="relative w-28 h-28 rounded-full flex items-center justify-center timbo-float shadow-lg transition-all duration-300" style="background: radial-gradient(circle at 30% 30%, #67e8f9, #0284c7 65%, #0f172a);">
-                  <!-- Dynamic SVG Icon -->
                   <svg id="timboIcon" class="w-12 h-12 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <circle cx="9" cy="10" r="1.5" fill="currentColor" stroke="none"/>
                     <circle cx="15" cy="10" r="1.5" fill="currentColor" stroke="none"/>
@@ -473,15 +486,11 @@
                 <div class="flex items-center gap-2">
                   <span id="timboBadge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">IDLE • ORB</span>
                 </div>
-                <h3 id="timboTitle" class="text-xl font-bold text-white">Ожидание ввода</h3>
-                <p id="timboDesc" class="text-sm text-slate-300 leading-relaxed">
-                  Спокойное голубое свечение. Отображается на экранах Studio / New voice-over при готовности принять идею для нового сценария.
-                </p>
+                <h3 id="timboTitle" class="text-xl font-bold text-white"></h3>
+                <p id="timboDesc" class="text-sm text-slate-300 leading-relaxed"></p>
                 <div class="pt-2">
-                  <div class="text-[11px] font-mono text-slate-400 mb-1">Контекст использования в приложении:</div>
-                  <div id="timboContext" class="inline-block px-3 py-1.5 rounded-lg bg-[#0b101b] border border-slate-700/80 text-xs font-mono text-cyan-300">
-                    Studio / New voice-over
-                  </div>
+                  <div class="text-[11px] font-mono text-slate-400 mb-1" data-i18n="timboCtxLabel"></div>
+                  <div id="timboContext" class="inline-block px-3 py-1.5 rounded-lg bg-[#0b101b] border border-slate-700/80 text-xs font-mono text-cyan-300"></div>
                 </div>
               </div>
             </div>
@@ -490,31 +499,29 @@
           <!-- Infographic 3 -->
           <figure class="space-y-2.5">
             <div class="infographic-frame" data-lightbox-index="2">
-              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_2.jpeg" alt="Сетка состояний маскота Timbo" class="w-full h-auto block" loading="lazy" />
+              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_2.jpeg" alt="Timbo mascot state grid" class="w-full h-auto block" loading="lazy" />
               <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/40 text-[11px] text-cyan-300 backdrop-blur-md flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 8v6m-3-3h6"/></svg>
-                Увеличить
+                <span data-i18n="zoomLabel">Zoom</span>
               </div>
             </div>
-            <figcaption class="text-xs text-slate-400 text-center">Рис. 3 — Визуальная сетка состояний Timbo (Orb и Mic-Stand): Idle, Thinking, Done, Error</figcaption>
+            <figcaption class="text-xs text-slate-400 text-center" data-i18n="fig3"></figcaption>
           </figure>
         </section>
 
-        <!-- SECTION 5: КЛОНИРОВАНИЕ ГОЛОСА И ДИАЛОГИ -->
+        <!-- SECTION 5: VOICE CLONING & DIALOGUE -->
         <section id="section-5" class="doc-section scroll-mt-24 space-y-6">
           <div class="flex items-center gap-3">
             <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono text-xs font-semibold">05</span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-white">Клонирование голоса и диалоги</h2>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white" data-i18n="s5Title">Voice Cloning & Dialogue Mode</h2>
           </div>
-          <p class="text-slate-300 leading-relaxed">
-            Отдельного API-эндпоинта «создать голос» не существует: в базе данных поле <code class="text-cyan-300">fish_voice_id</code> остаётся пустым. Записанный сэмпл <code class="text-cyan-300">sample.m4a</code> (AAC) сохраняется в приватном бакете Supabase и передаётся напрямую в каждом запросе синтеза речи как <code class="text-violet-300">base64</code>.
-          </p>
+          <p class="text-slate-300 leading-relaxed" data-i18n-html="s5Desc"></p>
 
           <!-- Interactive 8-Step Voice Cloning Stepper -->
           <div class="glass-card rounded-2xl p-6 border border-violet-500/25">
             <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
-              <h3 class="font-bold text-white text-lg">Интерактивный пайплайн клонирования (8 шагов)</h3>
-              <span id="stepperProgressText" class="text-xs font-mono text-cyan-300">Шаг 1 из 8</span>
+              <h3 class="font-bold text-white text-lg" data-i18n="stepperTitle"></h3>
+              <span id="stepperProgressText" class="text-xs font-mono text-cyan-300"></span>
             </div>
 
             <!-- Progress bar -->
@@ -523,9 +530,7 @@
             </div>
 
             <!-- Step Pills -->
-            <div id="stepPills" class="grid grid-cols-4 sm:grid-cols-8 gap-2 mb-5">
-              <!-- Populated by JS -->
-            </div>
+            <div id="stepPills" class="grid grid-cols-4 sm:grid-cols-8 gap-2 mb-5"></div>
 
             <!-- Active Step Card -->
             <div class="rounded-xl bg-[#0b101b] border border-slate-700/80 p-5 space-y-2">
@@ -538,31 +543,27 @@
             </div>
 
             <div class="flex items-center justify-between mt-4">
-              <button id="prevStepBtn" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 hover:border-cyan-400/50 transition disabled:opacity-40 disabled:cursor-not-allowed">
-                ← Назад
-              </button>
-              <button id="nextStepBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 text-slate-950 font-semibold text-xs hover:from-cyan-400 hover:to-violet-500 transition">
-                Следующий шаг →
-              </button>
+              <button id="prevStepBtn" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 hover:border-cyan-400/50 transition disabled:opacity-40 disabled:cursor-not-allowed"></button>
+              <button id="nextStepBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 text-slate-950 font-semibold text-xs hover:from-cyan-400 hover:to-violet-500 transition"></button>
             </div>
           </div>
 
           <!-- Infographic 4 -->
           <figure class="space-y-2.5">
             <div class="infographic-frame" data-lightbox-index="3">
-              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_3_1.jpeg" alt="Схема клонирования голоса и двухголосных диалогов" class="w-full h-auto block" loading="lazy" />
+              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_3_1.jpeg" alt="Voice cloning and two-speaker dialogue diagram" class="w-full h-auto block" loading="lazy" />
               <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/40 text-[11px] text-cyan-300 backdrop-blur-md flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 8v6m-3-3h6"/></svg>
-                Увеличить
+                <span data-i18n="zoomLabel">Zoom</span>
               </div>
             </div>
-            <figcaption class="text-xs text-slate-400 text-center">Рис. 4 — Клонирование голоса и двухголосные диалоги (Host / Guest)</figcaption>
+            <figcaption class="text-xs text-slate-400 text-center" data-i18n="fig4"></figcaption>
           </figure>
 
           <!-- JSON Example -->
           <div class="glass-card rounded-2xl p-5">
             <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-mono text-slate-400">POST /audio/speech — пример запроса с клонированным голосом</span>
+              <span class="text-xs font-mono text-slate-400" data-i18n="jsonCaption"></span>
               <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">JSON</span>
             </div>
             <pre class="bg-[#0b101b] border border-slate-800 rounded-xl p-4 overflow-x-auto text-xs text-slate-200 leading-relaxed"><code>{
@@ -582,57 +583,53 @@
           </div>
         </section>
 
-        <!-- SECTION 6: БАЗА ДАННЫХ И БЕЗОПАСНОСТЬ SUPABASE -->
+        <!-- SECTION 6: DATABASE SCHEMA & SUPABASE SECURITY -->
         <section id="section-6" class="doc-section scroll-mt-24 space-y-6">
           <div class="flex items-center gap-3">
             <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-xs font-semibold">06</span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-white">База данных и безопасность Supabase</h2>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white" data-i18n="s6Title">Supabase Database Schema & Security</h2>
           </div>
-          <p class="text-slate-300 leading-relaxed">
-            Все запросы к PostgreSQL и приватному Storage подписываются <strong>JWT-токеном Clerk</strong>. Политики <strong>Row Level Security (RLS)</strong> проверяют <code class="text-emerald-300">user_id = auth.jwt()-&gt;&gt;'sub'</code>, изолируя данные каждого пользователя.
-          </p>
+          <p class="text-slate-300 leading-relaxed" data-i18n-html="s6Desc"></p>
 
           <!-- Infographic 5 -->
           <figure class="space-y-2.5">
             <div class="infographic-frame" data-lightbox-index="4">
-              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_4.jpeg" alt="Схема безопасности и базы данных Supabase" class="w-full h-auto block" loading="lazy" />
+              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_4.jpeg" alt="Supabase security and database schema diagram" class="w-full h-auto block" loading="lazy" />
               <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/40 text-[11px] text-cyan-300 backdrop-blur-md flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 8v6m-3-3h6"/></svg>
-                Увеличить
+                <span data-i18n="zoomLabel">Zoom</span>
               </div>
             </div>
-            <figcaption class="text-xs text-slate-400 text-center">Рис. 5 — Схема Supabase: Clerk JWT, RLS, каскадное удаление, Signed URLs и счётчик usage_events</figcaption>
+            <figcaption class="text-xs text-slate-400 text-center" data-i18n="fig5"></figcaption>
           </figure>
 
           <!-- Key Security Cards -->
           <div class="grid sm:grid-cols-2 gap-4">
             <div class="glass-card rounded-2xl p-5">
-              <h3 class="font-semibold text-white mb-1.5">Приватный бакет <code class="text-cyan-300">audio</code></h3>
-              <p class="text-sm text-slate-400">Файлы хранятся по пути <code class="text-slate-300">&lt;user_id&gt;/&lt;generation_id&gt;.mp3</code> и <code class="text-slate-300">&lt;user_id&gt;/voices/&lt;id&gt;/</code>. Доступ — только по временным Signed URLs.</p>
+              <h3 class="font-semibold text-white mb-1.5" data-i18n-html="s6c1t"></h3>
+              <p class="text-sm text-slate-400" data-i18n-html="s6c1d"></p>
             </div>
             <div class="glass-card rounded-2xl p-5">
-              <h3 class="font-semibold text-white mb-1.5">Неудаляемый счётчик <code class="text-violet-300">usage_events</code></h3>
-              <p class="text-sm text-slate-400">Не связан внешним ключом с проектами: удаление проекта или клипа не сбрасывает дневной лимит и учёт стоимости.</p>
+              <h3 class="font-semibold text-white mb-1.5" data-i18n-html="s6c2t"></h3>
+              <p class="text-sm text-slate-400" data-i18n-html="s6c2d"></p>
             </div>
           </div>
         </section>
 
-        <!-- SECTION 7: ТАРИФЫ FREE VS PRO И OPENROUTER -->
+        <!-- SECTION 7: FREE VS PRO & OPENROUTER -->
         <section id="section-7" class="doc-section scroll-mt-24 space-y-6">
           <div class="flex items-center gap-3">
             <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono text-xs font-semibold">07</span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-white">Тарифы Free vs Pro и OpenRouter</h2>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white" data-i18n="s7Title">Free vs Pro Plans & OpenRouter Routing</h2>
           </div>
-          <p class="text-slate-300 leading-relaxed">
-            Подписки управляются через <strong>Clerk Billing</strong> и проверяются в коде методом <code class="text-cyan-300">has({ plan: "pro" })</code>. Лимиты описаны в <code class="text-cyan-300">src/lib/plans.ts</code>.
-          </p>
+          <p class="text-slate-300 leading-relaxed" data-i18n-html="s7Desc"></p>
 
           <!-- Interactive Free vs Pro Toggle -->
           <div class="glass-card rounded-2xl p-6 border border-cyan-500/20">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-              <h3 class="font-bold text-white text-lg">Сравнение планов и квот</h3>
+              <h3 class="font-bold text-white text-lg" data-i18n="planTitle"></h3>
               <div class="inline-flex p-1 rounded-xl bg-[#0b101b] border border-slate-700/80">
-                <button data-plan="all" class="plan-toggle-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">Оба плана</button>
+                <button data-plan="all" class="plan-toggle-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-cyan-500/20 text-cyan-300 border border-cyan-500/40" data-i18n="planBoth">Both Plans</button>
                 <button data-plan="free" class="plan-toggle-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white border border-transparent">Free ($0)</button>
                 <button data-plan="pro" class="plan-toggle-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white border border-transparent">Pro ($9.99)</button>
               </div>
@@ -642,41 +639,41 @@
               <table class="w-full text-sm text-left border-collapse">
                 <thead>
                   <tr class="border-b border-slate-800 text-slate-400 text-xs uppercase tracking-wider">
-                    <th class="py-3 pr-4">Параметр</th>
-                    <th class="py-3 px-4 plan-col-free text-cyan-300">Free ($0 / мес)</th>
-                    <th class="py-3 pl-4 plan-col-pro text-violet-300">Pro ($9.99 / мес)</th>
+                    <th class="py-3 pr-4" data-i18n="thParam"></th>
+                    <th class="py-3 px-4 plan-col-free text-cyan-300" data-i18n="thFree"></th>
+                    <th class="py-3 pl-4 plan-col-pro text-violet-300" data-i18n="thPro"></th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-800/70">
                   <tr>
-                    <td class="py-3.5 pr-4 text-slate-300 font-medium">Озвучек в месяц</td>
+                    <td class="py-3.5 pr-4 text-slate-300 font-medium" data-i18n="row1k"></td>
                     <td class="py-3.5 px-4 plan-col-free font-mono text-white">10</td>
                     <td class="py-3.5 pl-4 plan-col-pro font-mono text-violet-300 font-semibold">300</td>
                   </tr>
                   <tr>
-                    <td class="py-3.5 pr-4 text-slate-300 font-medium">Библиотечные голоса</td>
-                    <td class="py-3.5 px-4 plan-col-free text-slate-300">3 (американский акцент)</td>
-                    <td class="py-3.5 pl-4 plan-col-pro text-white">Все 21 голос, 8 акцентов</td>
+                    <td class="py-3.5 pr-4 text-slate-300 font-medium" data-i18n="row2k"></td>
+                    <td class="py-3.5 px-4 plan-col-free text-slate-300" data-i18n="row2f"></td>
+                    <td class="py-3.5 pl-4 plan-col-pro text-white" data-i18n="row2p"></td>
                   </tr>
                   <tr>
-                    <td class="py-3.5 pr-4 text-slate-300 font-medium">Клонированные голоса</td>
+                    <td class="py-3.5 pr-4 text-slate-300 font-medium" data-i18n="row3k"></td>
                     <td class="py-3.5 px-4 plan-col-free font-mono text-white">1</td>
-                    <td class="py-3.5 pl-4 plan-col-pro text-emerald-300 font-semibold">Без ограничений</td>
+                    <td class="py-3.5 pl-4 plan-col-pro text-emerald-300 font-semibold" data-i18n="row3p"></td>
                   </tr>
                   <tr>
-                    <td class="py-3.5 pr-4 text-slate-300 font-medium">Маршрут Fish Audio S2.1</td>
+                    <td class="py-3.5 pr-4 text-slate-300 font-medium" data-i18n="row4k"></td>
                     <td class="py-3.5 px-4 plan-col-free font-mono text-xs text-cyan-300">fish-audio/s2.1-pro-free:free</td>
-                    <td class="py-3.5 pl-4 plan-col-pro font-mono text-xs text-violet-300">Платный Pro маршрут (S2.1 / S3 Pro)</td>
+                    <td class="py-3.5 pl-4 plan-col-pro font-mono text-xs text-violet-300" data-i18n="row4p"></td>
                   </tr>
                   <tr>
-                    <td class="py-3.5 pr-4 text-slate-300 font-medium">Агент и режим диалогов</td>
-                    <td class="py-3.5 px-4 plan-col-free text-emerald-400">Доступно</td>
-                    <td class="py-3.5 pl-4 plan-col-pro text-emerald-400">Доступно</td>
+                    <td class="py-3.5 pr-4 text-slate-300 font-medium" data-i18n="row5k"></td>
+                    <td class="py-3.5 px-4 plan-col-free text-emerald-400" data-i18n="row5v"></td>
+                    <td class="py-3.5 pl-4 plan-col-pro text-emerald-400" data-i18n="row5v"></td>
                   </tr>
                   <tr>
-                    <td class="py-3.5 pr-4 text-slate-300 font-medium">Дневной лимит OpenRouter</td>
-                    <td class="py-3.5 px-4 plan-col-free text-slate-300">50 бесплатных запросов / день</td>
-                    <td class="py-3.5 pl-4 plan-col-pro text-slate-300">По биллингу (учёт Cost Meter)</td>
+                    <td class="py-3.5 pr-4 text-slate-300 font-medium" data-i18n="row6k"></td>
+                    <td class="py-3.5 px-4 plan-col-free text-slate-300" data-i18n="row6f"></td>
+                    <td class="py-3.5 pl-4 plan-col-pro text-slate-300" data-i18n="row6p"></td>
                   </tr>
                 </tbody>
               </table>
@@ -687,80 +684,72 @@
               <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
               </svg>
-              <div class="text-xs sm:text-sm text-amber-200/90 leading-relaxed">
-                <strong>Предупреждение о безопасности для продакшена:</strong> при переходе на платные API-ключи выносите вызовы OpenRouter в серверные <strong>Edge Functions</strong> (например, Supabase Edge Functions), чтобы не хранить секретные ключи в клиентском бандле.
-              </div>
+              <div class="text-xs sm:text-sm text-amber-200/90 leading-relaxed" data-i18n-html="secWarning"></div>
             </div>
           </div>
 
           <!-- Infographic 6 -->
           <figure class="space-y-2.5">
             <div class="infographic-frame" data-lightbox-index="5">
-              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_5.jpeg" alt="Сравнение тарифов Free и Pro и маршрутизация OpenRouter" class="w-full h-auto block" loading="lazy" />
+              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_5.jpeg" alt="Free vs Pro plans and OpenRouter routing comparison" class="w-full h-auto block" loading="lazy" />
               <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/40 text-[11px] text-cyan-300 backdrop-blur-md flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 8v6m-3-3h6"/></svg>
-                Увеличить
+                <span data-i18n="zoomLabel">Zoom</span>
               </div>
             </div>
-            <figcaption class="text-xs text-slate-400 text-center">Рис. 6 — Тарифы Free vs Pro, лимиты OpenRouter и предупреждение о серверных Edge Functions</figcaption>
+            <figcaption class="text-xs text-slate-400 text-center" data-i18n="fig6"></figcaption>
           </figure>
         </section>
 
-        <!-- SECTION 8: FACE ID И НАТИВНАЯ СБОРКА -->
+        <!-- SECTION 8: FACE ID & NATIVE BUILD -->
         <section id="section-8" class="doc-section scroll-mt-24 space-y-6">
           <div class="flex items-center gap-3">
             <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 font-mono text-xs font-semibold">08</span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-white">Expo Go vs Native Development Build (Face ID)</h2>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white" data-i18n="s8Title">Expo Go vs Native Development Build (Face ID)</h2>
           </div>
-          <p class="text-slate-300 leading-relaxed">
-            Биометрическая аутентификация (<strong>Face ID</strong> на iOS / <strong>Fingerprint</strong> на Android) недоступна в стандартном <strong>Expo Go</strong> и требует сборки <strong>Native Development Build</strong> (<code class="text-cyan-300">npx expo run:ios --device</code>).
-          </p>
+          <p class="text-slate-300 leading-relaxed" data-i18n-html="s8Desc"></p>
 
           <!-- Infographic 7 -->
           <figure class="space-y-2.5">
             <div class="infographic-frame" data-lightbox-index="6">
-              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_6.jpeg" alt="Сравнение Expo Go и Native Development Build для Face ID" class="w-full h-auto block" loading="lazy" />
+              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_6.jpeg" alt="Expo Go vs Native Development Build for Face ID" class="w-full h-auto block" loading="lazy" />
               <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/40 text-[11px] text-cyan-300 backdrop-blur-md flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 8v6m-3-3h6"/></svg>
-                Увеличить
+                <span data-i18n="zoomLabel">Zoom</span>
               </div>
             </div>
-            <figcaption class="text-xs text-slate-400 text-center">Рис. 7 — Expo Go vs Native Development Build для работы биометрии Face ID</figcaption>
+            <figcaption class="text-xs text-slate-400 text-center" data-i18n="fig7"></figcaption>
           </figure>
 
-          <!-- iOS Troubleshooting Accordion-like cards -->
+          <!-- iOS Troubleshooting cards -->
           <div class="grid md:grid-cols-2 gap-4">
             <div class="glass-card rounded-2xl p-5">
-              <h3 class="font-semibold text-white mb-2 text-sm">Ошибка «0 valid identities»</h3>
-              <p class="text-xs text-slate-400 leading-relaxed">Установите промежуточный сертификат <strong>Apple WWDR CA G3</strong> в связку ключей <code class="text-cyan-300">login</code> (старый WWDR истёк).</p>
+              <h3 class="font-semibold text-white mb-2 text-sm" data-i18n="s8c1t"></h3>
+              <p class="text-xs text-slate-400 leading-relaxed" data-i18n-html="s8c1d"></p>
             </div>
             <div class="glass-card rounded-2xl p-5">
-              <h3 class="font-semibold text-white mb-2 text-sm">Отключение неподдерживаемых прав</h3>
-              <p class="text-xs text-slate-400 leading-relaxed">В <code class="text-cyan-300">app.json</code> для бесплатного Apple ID укажите <code class="text-cyan-300">"appleSignIn": false</code> и <code class="text-cyan-300">"enableRemoteNotifications": false</code>.</p>
+              <h3 class="font-semibold text-white mb-2 text-sm" data-i18n="s8c2t"></h3>
+              <p class="text-xs text-slate-400 leading-relaxed" data-i18n-html="s8c2d"></p>
             </div>
           </div>
 
           <div class="glass-card rounded-2xl p-5">
-            <div class="text-xs font-mono text-slate-400 mb-2">Поиск Team ID (OU=) для бесплатного Personal Team:</div>
+            <div class="text-xs font-mono text-slate-400 mb-2" data-i18n="s8CmdLabel"></div>
             <pre class="bg-[#0b101b] border border-slate-800 rounded-xl p-3.5 overflow-x-auto text-xs text-cyan-300"><code>security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject</code></pre>
           </div>
         </section>
 
-        <!-- SECTION 9: СТРУКТУРА ПРОЕКТА И ИНТЕРАКТИВНЫЙ ОБОЗРЕВАТЕЛЬ -->
+        <!-- SECTION 9: PROJECT STRUCTURE & EXPLORER -->
         <section id="section-9" class="doc-section scroll-mt-24 space-y-6">
           <div class="flex items-center gap-3">
             <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-mono text-xs font-semibold">09</span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-white">Структура проекта React Native / Expo Router</h2>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white" data-i18n="s9Title">React Native / Expo Router Project Structure</h2>
           </div>
-          <p class="text-slate-300 leading-relaxed">
-            Expo Router превращает каждый файл внутри <code class="text-cyan-300">src/app</code> в отдельный экран. Вся бизнес-логика, хуки, хранилище и SQL-схема вынесены за пределы роутера. Выберите любой модуль на интерактивных вкладках ниже.
-          </p>
+          <p class="text-slate-300 leading-relaxed" data-i18n-html="s9Desc"></p>
 
           <!-- Interactive Tech Stack & Directory Explorer -->
           <div class="glass-card rounded-2xl p-6 border border-blue-500/25">
-            <div id="dirTabs" class="flex flex-wrap gap-2 pb-4 border-b border-slate-800/80">
-              <!-- Populated by JS -->
-            </div>
+            <div id="dirTabs" class="flex flex-wrap gap-2 pb-4 border-b border-slate-800/80"></div>
             <div id="dirPanel" class="mt-5 grid md:grid-cols-12 gap-5 items-start">
               <div class="md:col-span-5 space-y-2">
                 <div id="dirPathBadge" class="inline-block px-2.5 py-1 rounded-lg bg-blue-500/15 border border-blue-500/30 font-mono text-xs text-blue-300"></div>
@@ -776,47 +765,45 @@
           <!-- Infographic 8 -->
           <figure class="space-y-2.5">
             <div class="infographic-frame" data-lightbox-index="7">
-              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_7.jpeg" alt="Карта директорий проекта Timbr в React Native и Expo Router" class="w-full h-auto block" loading="lazy" />
+              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_7.jpeg" alt="Timbr React Native and Expo Router directory map" class="w-full h-auto block" loading="lazy" />
               <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/40 text-[11px] text-cyan-300 backdrop-blur-md flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 8v6m-3-3h6"/></svg>
-                Увеличить
+                <span data-i18n="zoomLabel">Zoom</span>
               </div>
             </div>
-            <figcaption class="text-xs text-slate-400 text-center">Рис. 8 — Карта директорий проекта Timbr (Expo Router, компоненты, хуки, сервисы, стор и schema.sql)</figcaption>
+            <figcaption class="text-xs text-slate-400 text-center" data-i18n="fig8"></figcaption>
           </figure>
         </section>
 
-        <!-- SECTION 10: СПИСОК ПРОМПТОВ -->
+        <!-- SECTION 10: PROMPT LIBRARY -->
         <section id="section-10" class="doc-section scroll-mt-24 space-y-6 pb-8">
           <div class="flex items-center gap-3">
             <span class="px-2.5 py-1 rounded-lg bg-pink-500/15 border border-pink-500/30 text-pink-300 font-mono text-xs font-semibold">10</span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-white">Список промптов для генерации модулей</h2>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white" data-i18n="s10Title">Module Generation Prompt Library</h2>
           </div>
-          <p class="text-slate-300 leading-relaxed">
-            Ключевые промпты, используемые для генерации UI-компонентов, мутаций, жестов и самопроверки агента Timbo.
-          </p>
+          <p class="text-slate-300 leading-relaxed" data-i18n="s10Desc"></p>
 
           <div class="space-y-4">
             <div class="glass-card rounded-2xl p-5">
-              <div class="text-xs font-mono text-cyan-400 mb-2">1. Компонент звуковой волны (Waveform)</div>
+              <div class="text-xs font-mono text-cyan-400 mb-2" data-i18n="p1t"></div>
               <p class="text-sm text-slate-300 italic leading-relaxed">
                 "Create a decorative waveform that you see in screenshot in this file right here. Export it as <code class="not-italic text-cyan-300">Waveform</code> with props like <code class="not-italic text-cyan-300">bars, heights, color, seed, barWidth, gap, stretch</code>. Bar heights come from a sequence created by the seed so it looks the same on every render, and <code class="not-italic text-cyan-300">stretch</code> spreads the bar across the full width."
               </p>
             </div>
             <div class="glass-card rounded-2xl p-5">
-              <div class="text-xs font-mono text-blue-400 mb-2">2. Мутации удаления проектов (useLibraryMutations)</div>
+              <div class="text-xs font-mono text-blue-400 mb-2" data-i18n="p2t"></div>
               <p class="text-sm text-slate-300 italic leading-relaxed">
                 "Create <code class="not-italic text-blue-300">src/hooks/mutations/useLibraryMutations</code> with <code class="not-italic text-blue-300">useDeleteProjects</code> calling <code class="not-italic text-blue-300">deleteProjects</code>, deleting cached audio, clearing the studio store project, and invalidating queries. Add <code class="not-italic text-blue-300">useConfirmDeleteProject</code>."
               </p>
             </div>
             <div class="glass-card rounded-2xl p-5">
-              <div class="text-xs font-mono text-violet-400 mb-2">3. Свайп для удаления (SwipeToDelete)</div>
+              <div class="text-xs font-mono text-violet-400 mb-2" data-i18n="p3t"></div>
               <p class="text-sm text-slate-300 italic leading-relaxed">
                 "Use <code class="not-italic text-violet-300">react-native-gesture-handler</code> and wrap the root layout. Create <code class="not-italic text-violet-300">src/components/swipe-to-delete.tsx</code> with <code class="not-italic text-violet-300">ReanimatedSwipeable</code>, snapping open on a red trash button."
               </p>
             </div>
             <div class="glass-card rounded-2xl p-5">
-              <div class="text-xs font-mono text-emerald-400 mb-2">4. Внутренний само-промпт агента Timbo (Self-Reprompting)</div>
+              <div class="text-xs font-mono text-emerald-400 mb-2" data-i18n="p4t"></div>
               <p class="text-sm text-slate-300 italic leading-relaxed">
                 "You haven't saved anything this turn. Call <code class="not-italic text-emerald-300">save_script</code> with the full script."
               </p>
@@ -826,7 +813,7 @@
 
         <!-- Footer -->
         <footer class="pt-6 pb-10 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-          <div><strong class="text-slate-300">Timbr</strong> — Agentic Voice-Over Studio • Интерактивная техническая документация</div>
+          <div data-i18n-html="footerLeft"></div>
           <div class="font-mono text-slate-500">Expo SDK 58 • Clerk • Supabase • OpenRouter • Fish Audio S2.1</div>
         </footer>
 
@@ -840,8 +827,8 @@
     <div class="w-full max-w-6xl flex items-center justify-between pb-3 text-slate-300">
       <div id="lightboxCounter" class="text-xs font-mono text-cyan-400">1 / 8</div>
       <div class="flex items-center gap-2">
-        <button id="lightboxZoomBtn" class="px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-xs hover:border-cyan-400 transition">Увеличить</button>
-        <button id="lightboxCloseBtn" class="p-2 rounded-lg bg-slate-800/80 border border-slate-700 hover:border-rose-400 hover:text-rose-300 transition" aria-label="Закрыть">
+        <button id="lightboxZoomBtn" class="px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-xs hover:border-cyan-400 transition">Zoom</button>
+        <button id="lightboxCloseBtn" class="p-2 rounded-lg bg-slate-800/80 border border-slate-700 hover:border-rose-400 hover:text-rose-300 transition" aria-label="Close">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
@@ -849,13 +836,13 @@
 
     <!-- Image container -->
     <div class="relative flex-1 w-full max-w-6xl flex items-center justify-center overflow-auto">
-      <button id="lightboxPrev" class="absolute left-2 sm:left-4 z-10 p-3 rounded-full bg-slate-900/85 border border-slate-700 text-white hover:border-cyan-400 hover:text-cyan-300 transition" aria-label="Предыдущее изображение">
+      <button id="lightboxPrev" class="absolute left-2 sm:left-4 z-10 p-3 rounded-full bg-slate-900/85 border border-slate-700 text-white hover:border-cyan-400 hover:text-cyan-300 transition" aria-label="Previous image">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
       </button>
 
       <img id="lightboxImg" src="" alt="" class="max-h-[75vh] max-w-full rounded-xl border border-slate-700/80 shadow-2xl cursor-zoom-in select-none" />
 
-      <button id="lightboxNext" class="absolute right-2 sm:right-4 z-10 p-3 rounded-full bg-slate-900/85 border border-slate-700 text-white hover:border-cyan-400 hover:text-cyan-300 transition" aria-label="Следующее изображение">
+      <button id="lightboxNext" class="absolute right-2 sm:right-4 z-10 p-3 rounded-full bg-slate-900/85 border border-slate-700 text-white hover:border-cyan-400 hover:text-cyan-300 transition" aria-label="Next image">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
       </button>
     </div>
@@ -864,8 +851,339 @@
     <p id="lightboxCaption" class="mt-3 text-center text-sm text-slate-300 max-w-3xl"></p>
   </div>
 
-  <!-- INTERACTIVE SCRIPTS -->
+  <!-- INTERACTIVE & BILINGUAL SCRIPTS -->
   <script>
+    // ==============================
+    // 0. Bilingual Dictionary (EN / RU)
+    // ==============================
+    const i18n = {
+      en: {
+        docTitle: 'Timbr — Agentic Voice-Over Studio | Technical Documentation',
+        topBarLabel: 'Timbr — Interactive Technical Documentation',
+        searchPlaceholder: 'Search sections...',
+        searchMatches: (n) => n > 0 ? `Matching sections: ${n}` : 'No matches found',
+        infographicCount: '8 infographics',
+        zoomLabel: 'Zoom',
+        resetLabel: 'Reset',
+        nav1: 'Project Overview',
+        nav2: 'System Architecture',
+        nav3: 'Agentic Pipeline',
+        nav4: 'Timbo Mascot & States',
+        nav5: 'Voice Cloning & Dialogue',
+        nav6: 'Database Schema & RLS',
+        nav7: 'Free vs Pro Plans',
+        nav8: 'Face ID & Native Build',
+        nav9: 'Project Structure',
+        nav10: 'Prompt Library',
+        heroBadge: 'Interactive Technical Documentation',
+        heroSubtitle: 'A mobile AI voice-over studio that transforms a brief video idea into a finished MP3 file with live subtitles. The built-in AI agent performs web research, writes the script, and synthesizes speech via <span class="text-cyan-300 font-medium">Fish Audio S2.1</span> using either a library voice or the user\'s cloned voice.',
+        heroBtn1: 'System Architecture',
+        heroBtn2: 'Timbo States',
+        heroBtn3: 'Voice Cloning',
+        heroBtn4: 'Project Map',
+        s1Title: 'Project Overview & Core Objectives',
+        s1Desc: '<strong>Timbr</strong> is a cross-platform, pocket-sized AI voice-over studio for iOS and Android. It combines agentic script generation, zero-backend voice cloning, and two-speaker podcast dialogue synthesis (<em>Host + Guest</em>) with a zero-cost startup architecture built on free service tiers.',
+        s1c1t: 'End-to-End Creation Cycle',
+        s1c1d: 'From a short idea prompt to a production-ready MP3 file with synchronized live subtitles and export support.',
+        s1c2t: 'Agentic Workflow (Timbo)',
+        s1c2d: 'Built-in AI agent with web search and tool calling drafts, refines, and persists script versions (<code class="text-cyan-300 text-xs">V1</code>, <code class="text-cyan-300 text-xs">V2</code>…) prior to approval.',
+        s1c3t: 'API-Free Voice Cloning',
+        s1c3d: 'Records 10–30 seconds of M4A (AAC) directly on the device. The audio sample is passed inline as <code class="text-violet-300 text-xs">base64</code> with each synthesis request.',
+        s1c4t: 'Dialogue Mode',
+        s1c4d: 'Generates two-speaker scripts with emotion tags (<code class="text-emerald-300 text-xs">[excited]</code>, <code class="text-emerald-300 text-xs">[confident]</code>) and active-speaker highlighting during playback.',
+        s1c5t: 'Zero-Cost Launch (Free Tier)',
+        s1c5d: 'Designed around the free quotas of <strong>Clerk</strong> (authentication, Face ID, billing), <strong>Supabase</strong> (Postgres, RLS, private Storage), and <strong>OpenRouter</strong> (unified API key for LLMs, web search, and Fish Audio models).',
+        s2Title: 'Overall Timbr Architecture',
+        s2Desc: 'The <strong>Expo / React Native</strong> client orchestrates all cloud services within a single reactive system. At the core sits the <strong>Timbo</strong> orchestrator, coordinating Clerk authentication, secured persistence in Supabase, and LLM/TTS inference through the unified OpenRouter gateway.',
+        s2RulesTitle: 'Key React Native Conventions in This Project',
+        s2RulesList: '<li>All text must be wrapped inside a <code class="text-cyan-300">&lt;Text&gt;</code> component — direct rendering inside <code class="text-cyan-300">&lt;View&gt;</code> is prohibited.</li><li>Uses <code class="text-cyan-300">&lt;SafeAreaView&gt;</code> and <code class="text-cyan-300">useSafeAreaInsets</code> to handle the Dynamic Island and screen notches.</li><li><code class="text-cyan-300">app.json</code> sets <code class="text-cyan-300">bundler: "metro"</code>; <code class="text-cyan-300">tailwind.config.js</code> references <code class="text-cyan-300">./src/global.css</code> with <code class="text-cyan-300">darkMode: "class"</code>.</li>',
+        s3Title: 'Agentic Studio Pipeline (Timbo)',
+        s3Desc: 'Turning an idea into a finished audio asset follows 4 distinct phases with a mandatory script <em>Approval Gate</em> before triggering speech synthesis.',
+        s3step1Label: 'STEP 01',
+        s3step1Desc: 'The user enters a topic or selects a preset (e.g., <em>Explainer 30 seconds</em>). A project row is immediately created in the <code class="text-cyan-300">projects</code> table.',
+        s3step2Label: 'STEP 02',
+        s3step2Desc: '<code class="text-cyan-300">agent.ts</code> enforces <code class="text-cyan-300">maxStepsPerTurn</code> and a <strong>15,000-token</strong> research budget. Output is sanitized via <code class="text-cyan-300">plainText()</code>.',
+        s3step3Label: 'STEP 03',
+        s3step3Desc: 'Iterative edits with version history. Tapping <strong>Approve & Record</strong> updates <code class="text-cyan-300">approved_at</code> and <code class="text-cyan-300">updated_at</code> in the database.',
+        s3step4Label: 'STEP 04',
+        s3step4Desc: 'The script is split into sentences and dispatched to <code class="text-cyan-300">/audio/speech</code> with the selected voice, speed, and <code class="text-cyan-300">mp3</code> output format.',
+        s4Title: 'Timbo Mascot & State System',
+        s4Desc: 'The animated <strong>Timbo</strong> mascot reflects the studio\'s real-time state across two visual modes: <strong>Orb</strong> (chats and generation screens) and <strong>Mic-Stand</strong> (voice cloning workflow). Use the interactive switcher below to inspect all 8 combinations.',
+        timboModeOrb: 'Mode: Orb',
+        timboModeMic: 'Mode: Mic-Stand',
+        timboCtxLabel: 'Application usage context:',
+        s5Title: 'Voice Cloning & Dialogue Mode',
+        s5Desc: 'There is no separate "create voice" API endpoint: the <code class="text-cyan-300">fish_voice_id</code> column remains empty in the database. The recorded <code class="text-cyan-300">sample.m4a</code> (AAC) clip is stored in Supabase\'s private bucket and sent inline as <code class="text-violet-300">base64</code> with every speech synthesis request.',
+        stepperTitle: 'Interactive Cloning Pipeline (8 Steps)',
+        stepOf: (cur, total) => `Step ${cur} of ${total}`,
+        prevBtn: '← Previous',
+        nextBtn: 'Next Step →',
+        restartBtn: 'Restart ↺',
+        jsonCaption: 'POST /audio/speech — example payload with a cloned voice',
+        s6Title: 'Supabase Database Schema & Security',
+        s6Desc: 'Every request to PostgreSQL and private Storage is authenticated with a <strong>Clerk JWT</strong>. <strong>Row Level Security (RLS)</strong> policies enforce <code class="text-emerald-300">user_id = auth.jwt()-&gt;&gt;\'sub\'</code>, isolating each user\'s data.',
+        s6c1t: 'Private <code class="text-cyan-300">audio</code> Bucket',
+        s6c1d: 'Assets are stored under <code class="text-slate-300">&lt;user_id&gt;/&lt;generation_id&gt;.mp3</code> and <code class="text-slate-300">&lt;user_id&gt;/voices/&lt;id&gt;/</code>. Access is granted exclusively via temporary Signed URLs.',
+        s6c2t: 'Persistent <code class="text-violet-300">usage_events</code> Counter',
+        s6c2d: 'Decoupled from project foreign keys: deleting a project or clip never resets monthly usage quotas or cost accounting.',
+        s7Title: 'Free vs Pro Plans & OpenRouter Routing',
+        s7Desc: 'Subscriptions are managed via <strong>Clerk Billing</strong> and checked in code with <code class="text-cyan-300">has({ plan: "pro" })</code>. Plan limits are defined in <code class="text-cyan-300">src/lib/plans.ts</code>.',
+        planTitle: 'Plan & Quota Comparison',
+        planBoth: 'Both Plans',
+        thParam: 'Parameter',
+        thFree: 'Free ($0 / mo)',
+        thPro: 'Pro ($9.99 / mo)',
+        row1k: 'Voice-overs per month',
+        row2k: 'Library voices',
+        row2f: '3 (US accent)',
+        row2p: 'All 21 voices, 8 accents',
+        row3k: 'Cloned voices',
+        row3p: 'Unlimited',
+        row4k: 'Fish Audio S2.1 route',
+        row4p: 'Paid Pro route (S2.1 / S3 Pro)',
+        row5k: 'Agent & Dialogue mode',
+        row5v: 'Included',
+        row6k: 'OpenRouter daily limit',
+        row6f: '50 free requests / day',
+        row6p: 'Metered billing (Cost Meter)',
+        secWarning: '<strong>Production Security Warning:</strong> When moving to paid API keys, proxy all OpenRouter calls through server-side <strong>Edge Functions</strong> (e.g., Supabase Edge Functions) so secret keys are never exposed in the client bundle.',
+        s8Title: 'Expo Go vs Native Development Build (Face ID)',
+        s8Desc: 'Biometric authentication (<strong>Face ID</strong> on iOS / <strong>Fingerprint</strong> on Android) is unavailable in standard <strong>Expo Go</strong> and requires compiling a <strong>Native Development Build</strong> (<code class="text-cyan-300">npx expo run:ios --device</code>).',
+        s8c1t: '"0 valid identities" Signing Error',
+        s8c1d: 'Install the <strong>Apple WWDR CA G3</strong> intermediate certificate into the <code class="text-cyan-300">login</code> keychain (the legacy WWDR certificate has expired).',
+        s8c2t: 'Unsupported Entitlements',
+        s8c2d: 'In <code class="text-cyan-300">app.json</code>, for a free Apple ID Personal Team, explicitly set <code class="text-cyan-300">"appleSignIn": false</code> and <code class="text-cyan-300">"enableRemoteNotifications": false</code>.',
+        s8CmdLabel: 'Locate your Team ID (OU=) on a free Personal Team:',
+        s9Title: 'React Native / Expo Router Project Structure',
+        s9Desc: 'Expo Router maps every file inside <code class="text-cyan-300">src/app</code> directly to a screen. All business logic, hooks, state stores, and SQL migrations live outside the router directory. Select any module tab below to inspect it.',
+        s10Title: 'Module Generation Prompt Library',
+        s10Desc: 'Core prompts used to generate UI components, mutations, gesture handlers, and Timbo\'s self-verification loop.',
+        p1t: '1. Decorative Waveform Component (Waveform)',
+        p2t: '2. Project Deletion Mutations (useLibraryMutations)',
+        p3t: '3. Swipe-to-Delete Gesture (SwipeToDelete)',
+        p4t: '4. Timbo Agent Self-Reprompting',
+        footerLeft: '<strong class="text-slate-300">Timbr</strong> — Agentic Voice-Over Studio • Interactive Technical Documentation',
+        fig1: 'Fig. 1 — Overall Timbr architecture: Timbo core connected to Expo, Clerk, Supabase, and OpenRouter',
+        fig2: 'Fig. 2 — Studio pipeline: from idea prompt and web research to Fish Audio S2.1 synthesis',
+        fig3: 'Fig. 3 — Visual state grid for Timbo (Orb and Mic-Stand): Idle, Thinking, Done, Error',
+        fig4: 'Fig. 4 — Voice cloning and two-speaker dialogues (Host / Guest)',
+        fig5: 'Fig. 5 — Supabase schema: Clerk JWT, RLS, cascade deletes, Signed URLs, and usage_events vault',
+        fig6: 'Fig. 6 — Free vs Pro tiers, OpenRouter limits, and server-side Edge Functions security warning',
+        fig7: 'Fig. 7 — Expo Go vs Native Development Build for Face ID biometric authentication',
+        fig8: 'Fig. 8 — Timbr directory map (Expo Router, components, hooks, services, store, and schema.sql)',
+        timbo: {
+          idle: {
+            orb: { title: 'Awaiting Input', desc: 'Calm cyan glow. Shown on the Studio / New voice-over screens when ready to accept an idea for a new script.', ctx: 'Studio / New voice-over' },
+            mic: { title: 'Ready to Record', desc: 'Mic-stand in standby on the empty library screen or right before recording a voice cloning sample.', ctx: 'Empty Library / Ready to record' },
+          },
+          thinking: {
+            orb: { title: 'Agent Thinking', desc: 'Amber orbital indicator active while the AI agent runs tool calls, web research, or speech synthesis.', ctx: 'Agent working / recording' },
+            mic: { title: 'Cloning Voice', desc: 'Recording or processing the 10–30 second M4A sample and generating the preview audio clip.', ctx: 'Cloning your voice' },
+          },
+          done: {
+            orb: { title: 'Done!', desc: 'Emerald glow when a script draft is saved, the Pro plan card is displayed, or recording completes.', ctx: 'Home / Pro plan card' },
+            mic: { title: 'Voice Cloned', desc: 'The sample and preview clip are stored in Supabase Storage. The new voice is now selectable across the app.', ctx: 'Voice cloned' },
+          },
+          error: {
+            orb: { title: 'Reply / Recording Error', desc: 'Coral-red alert triggered on OpenRouter rate limits (429), offline state, or failed audio generation.', ctx: 'Failed reply / recording' },
+            mic: { title: 'Cloning Failed', desc: 'Unable to upload or process sample.m4a. Prompts the user to retry recording.', ctx: 'Cloning failed' },
+          }
+        },
+        cloneSteps: [
+          { title: 'Record sample.m4a (10–30 s)', desc: 'The user records clean speech directly on the phone via expo-audio in M4A (AAC) format. Recording stops automatically at 30 seconds.', code: 'const audioUri = recorder.uri; // sample.m4a (AAC, <= 30s)' },
+          { title: 'Synthesize test line with input_references', desc: 'There is no separate "create voice" API. The sample is base64-encoded and sent inline to /audio/speech inside input_references.', code: 'input_references: [{ type: "input_audio", input_audio: { data: base64, format: "m4a" } }]' },
+          { title: 'Preview the generated MP3', desc: 'The app immediately plays back the synthesized test line so the user can evaluate cloning quality before saving.', code: 'await AudioPlayer.play(previewMp3Uri);' },
+          { title: 'Upload files to Supabase Storage', desc: 'Both files are uploaded to the private audio bucket under the user folder so future previews do not consume API requests.', code: 'audio/<user_id>/voices/<id>/sample.m4a + preview.mp3' },
+          { title: 'Insert into voices table (no fish_voice_id)', desc: 'A row is inserted into the voices table. fish_voice_id stays empty because Fish Audio clones the voice inline from the sample on each call.', code: 'INSERT INTO voices (user_id, name, clip_path) VALUES (...);' },
+          { title: 'Cache the sample locally on device', desc: 'sample.m4a is cached once via expo-file-system to avoid re-downloading it for every subsequent generation.', code: 'FileSystem.cacheDirectory + `voices/${id}/sample.m4a`' },
+          { title: 'One request per sentence', desc: 'The approved script is split by regex into individual sentences, each synthesized in parallel.', code: 'const parts = await Promise.all(splitSentences(script).map(createSpeech));' },
+          { title: 'Concatenate MP3s with a 0.7 s pause', desc: 'Generated MP3 chunks are joined into a single audio file with a natural 0.7-second silence between sentences.', code: 'const finalMp3 = joinMp3(parts, { pauseSeconds: 0.7 });' }
+        ],
+        dirItems: [
+          { key: 'tabs', label: 'app/(tabs)', path: 'src/app/(tabs)/', title: 'Native Tabs', desc: 'Four primary screens styled natively with Liquid Glass (iOS) and Material Bar (Android).', code: 'src/app/(tabs)/\n├── _layout.tsx    // NativeTabs (Expo Router)\n├── index.tsx      // Home (greeting, Continue draft)\n├── studio.tsx     // Chat with Timbo agent\n├── voices.tsx     // 21 library voices + clones\n└── library.tsx    // Recordings list, SwipeToDelete' },
+          { key: 'clone', label: 'clone', path: 'src/app/clone.tsx', title: 'Voice Cloning', desc: 'Step-by-step screen to record a 10–30 s M4A sample, preview audio, and save the clone.', code: 'src/app/clone.tsx\n• M4A (AAC) recording via expo-audio\n• Preview generation with input_references\n• Name & photo picker (expo-image-picker)\n• Exit guard via usePreventRemove' },
+          { key: 'new', label: 'new', path: 'src/app/new.tsx', title: 'New Project', desc: 'Modal sheet for quickly starting a voice-over from an idea prompt or preset.', code: 'src/app/new.tsx\n• Idea prompt input\n• Preset selector (e.g. Explainer 30s)\n• Format picker (solo / dialogue)' },
+          { key: 'record', label: 'record', path: 'src/app/record.tsx', title: 'Approve & Record', desc: 'Script approval gate before triggering speech synthesis on Fish Audio.', code: 'src/app/record.tsx\n• Host & Guest voice selection\n• Playback speed slider\n• Updates approved_at & triggers generation' },
+          { key: 'generation', label: 'generation', path: 'src/app/generation/[id].tsx', title: 'Player & Subtitles', desc: 'MP3 playback, animated Waveform, synchronized live subtitles, and export.', code: 'src/app/generation/[id].tsx\n• Fetches Signed URL from Supabase Storage\n• Decorative Waveform component\n• Share Sheet for MP3 export' },
+          { key: 'components', label: 'components', path: 'src/components/', title: 'UI Components', desc: 'Reusable UI primitives including the Timbo mascot and swipe-to-delete wrapper.', code: 'src/components/\n├── timbo.tsx           // 4 states × 2 modes\n├── waveform.tsx        // Seeded waveform bars\n├── swipe-to-delete.tsx // ReanimatedSwipeable\n├── avatar.tsx          // User avatar\n└── card-picture.tsx    // Gradient voice card' },
+          { key: 'hooks', label: 'hooks', path: 'src/hooks/', title: 'Hooks & Mutations', desc: 'TanStack Query hooks and the core Timbo AI agent execution loop.', code: 'src/hooks/\n├── queries/      // useQuery (keyed by clerk_id)\n├── mutations/    // useDeleteProjects, useConfirmDeleteProject\n└── use-agent.ts  // Tool calling & web research loop' },
+          { key: 'services', label: 'lib/services', path: 'src/lib/services/', title: 'Services & API', desc: 'Pure async service functions for Supabase, OpenRouter, and Fish Audio.', code: 'src/lib/services/\n├── agent.ts         // Self-reprompting, plainText()\n├── projects.ts      // Project CRUD\n├── generations.ts   // splitSentences, joinMp3 (0.7s)\n└── script-guards.ts // Script validation' },
+          { key: 'store', label: 'store', path: 'src/store/studio-store.ts', title: 'Zustand Store', desc: 'Global client state for the active project, selected voices, and speech speed.', code: 'useStudioStore:\n• projectId: string | null\n• voice: Voice       // primary (Host)\n• guestVoice: Voice  // secondary (Guest)\n• speed: number      // playback speed' },
+          { key: 'schema', label: 'schema.sql', path: 'scripts/schema.sql', title: 'Supabase DB Schema', desc: 'SQL migrations for tables, enums, RLS policies, and the private audio bucket.', code: 'Tables:\n• users (clerk_id PK)\n• projects (cascade delete)\n• messages\n• voices (clip_path, photo_path)\n• generations (turns jsonb, cost_usd)\n• usage_events (decoupled quota tracking)' }
+        ]
+      },
+      ru: {
+        docTitle: 'Timbr — Agentic Voice-Over Studio | Техническая документация',
+        topBarLabel: 'Timbr — Интерактивная техническая документация',
+        searchPlaceholder: 'Поиск по разделам...',
+        searchMatches: (n) => n > 0 ? `Найдено разделов: ${n}` : 'Ничего не найдено',
+        infographicCount: '8 инфографик',
+        zoomLabel: 'Увеличить',
+        resetLabel: 'Сбросить',
+        nav1: 'Назначение проекта',
+        nav2: 'Общая архитектура',
+        nav3: 'Агентный пайплайн',
+        nav4: 'Маскот Timbo и состояния',
+        nav5: 'Клонирование и диалоги',
+        nav6: 'База данных и RLS',
+        nav7: 'Тарифы Free vs Pro',
+        nav8: 'Face ID и нативная сборка',
+        nav9: 'Структура проекта',
+        nav10: 'Список промптов',
+        heroBadge: 'Интерактивная техническая документация',
+        heroSubtitle: 'Мобильная AI-студия озвучки, превращающая короткую идею для видео в готовый MP3-файл с живыми субтитрами. Встроенный AI-агент проводит веб-исследование, пишет сценарий и озвучивает его через <span class="text-cyan-300 font-medium">Fish Audio S2.1</span> — библиотечным или клонированным голосом пользователя.',
+        heroBtn1: 'Архитектура системы',
+        heroBtn2: 'Состояния Timbo',
+        heroBtn3: 'Клонирование голоса',
+        heroBtn4: 'Карта проекта',
+        s1Title: 'Назначение проекта и решаемые задачи',
+        s1Desc: '<strong>Timbr</strong> — это кроссплатформенная карманная AI-студия озвучки для iOS и Android. Приложение объединяет агентную генерацию сценариев, клонирование голоса без сложных серверных пайплайнов и синтез двухголосных подкаст-диалогов (<em>Host + Guest</em>) с нулевой стоимостью старта на бесплатных тарифах.',
+        s1c1t: 'Единый цикл создания',
+        s1c1d: 'От короткой идеи (промпта) до готового MP3-файла с синхронизированными субтитрами и возможностью экспорта.',
+        s1c2t: 'Агентная работа (Timbo)',
+        s1c2d: 'Встроенный AI-агент с веб-поиском и tool calling пишет, проверяет и сохраняет версии сценариев (<code class="text-cyan-300 text-xs">V1</code>, <code class="text-cyan-300 text-xs">V2</code>…) до утверждения.',
+        s1c3t: 'Клонирование без API',
+        s1c3d: 'Запись 10–30 сек. в M4A (AAC) прямо на телефон. Аудиосэмпл передаётся напрямую в запросе синтеза в формате <code class="text-violet-300 text-xs">base64</code>.',
+        s1c4t: 'Режим диалогов',
+        s1c4d: 'Генерация скриптов на два голоса с эмоциональными тегами (<code class="text-emerald-300 text-xs">[excited]</code>, <code class="text-emerald-300 text-xs">[confident]</code>) и подсветкой спикера.',
+        s1c5t: 'Нулевая стоимость старта (Free Tier)',
+        s1c5d: 'Архитектура построена вокруг бесплатных лимитов <strong>Clerk</strong> (авторизация, Face ID, биллинг), <strong>Supabase</strong> (Postgres, RLS, приватный Storage) и <strong>OpenRouter</strong> (единый ключ для LLM, веб-поиска и моделей Fish Audio).',
+        s2Title: 'Общая архитектура Timbr',
+        s2Desc: 'Клиентское приложение на <strong>Expo / React Native</strong> связывает все облачные сервисы в единую реактивную систему. Центральный узел — оркестратор <strong>Timbo</strong>, координирующий авторизацию через Clerk, защищённое хранение в Supabase и вызовы LLM/TTS через единый шлюз OpenRouter.',
+        s2RulesTitle: 'Ключевые правила React Native в проекте',
+        s2RulesList: '<li>Весь текст обязательно оборачивается в компонент <code class="text-cyan-300">&lt;Text&gt;</code> — прямой рендер внутри <code class="text-cyan-300">&lt;View&gt;</code> запрещён.</li><li>Используется <code class="text-cyan-300">&lt;SafeAreaView&gt;</code> и хук <code class="text-cyan-300">useSafeAreaInsets</code> для обхода Dynamic Island и вырезов экрана.</li><li>В <code class="text-cyan-300">app.json</code> задан <code class="text-cyan-300">bundler: "metro"</code>; в <code class="text-cyan-300">tailwind.config.js</code> прописан путь к <code class="text-cyan-300">./src/global.css</code> и <code class="text-cyan-300">darkMode: "class"</code>.</li>',
+        s3Title: 'Агентный пайплайн студии (Timbo)',
+        s3Desc: 'Цикл превращения идеи в готовый аудиофайл проходит через 4 чёткие фазы с обязательным шлюзом утверждения сценария (<em>Approval Gate</em>) перед запуском синтеза речи.',
+        s3step1Label: 'ШАГ 01',
+        s3step1Desc: 'Пользователь вводит тему или выбирает пресет (например, <em>Explainer 30 seconds</em>). Проект мгновенно создаётся в таблице <code class="text-cyan-300">projects</code>.',
+        s3step2Label: 'ШАГ 02',
+        s3step2Desc: 'В <code class="text-cyan-300">agent.ts</code> заданы лимит <code class="text-cyan-300">maxStepsPerTurn</code> и бюджет ресёрча <strong>15 000 токенов</strong>. Ответы очищаются функцией <code class="text-cyan-300">plainText()</code>.',
+        s3step3Label: 'ШАГ 03',
+        s3step3Desc: 'Итеративные правки с сохранением версий. При нажатии <strong>Approve & Record</strong> в БД обновляются <code class="text-cyan-300">approved_at</code> и <code class="text-cyan-300">updated_at</code>.',
+        s3step4Label: 'ШАГ 04',
+        s3step4Desc: 'Сценарий разбивается на предложения и отправляется в <code class="text-cyan-300">/audio/speech</code> с выбранным голосом, скоростью и форматом <code class="text-cyan-300">mp3</code>.',
+        s4Title: 'Маскот Timbo и система состояний',
+        s4Desc: 'Анимированный маскот <strong>Timbo</strong> отражает текущее состояние студии в двух визуальных режимах: <strong>сфера-орб</strong> (чаты и экраны генерации) и <strong>микрофонная стойка</strong> (экран клонирования голоса). Используйте интерактивный переключатель ниже, чтобы изучить все 8 комбинаций.',
+        timboModeOrb: 'Режим: Орб (Orb)',
+        timboModeMic: 'Режим: Стойка (Mic-Stand)',
+        timboCtxLabel: 'Контекст использования в приложении:',
+        s5Title: 'Клонирование голоса и диалоги',
+        s5Desc: 'Отдельного API-эндпоинта «создать голос» не существует: в базе данных поле <code class="text-cyan-300">fish_voice_id</code> остаётся пустым. Записанный сэмпл <code class="text-cyan-300">sample.m4a</code> (AAC) сохраняется в приватном бакете Supabase и передаётся напрямую в каждом запросе синтеза речи как <code class="text-violet-300">base64</code>.',
+        stepperTitle: 'Интерактивный пайплайн клонирования (8 шагов)',
+        stepOf: (cur, total) => `Шаг ${cur} из ${total}`,
+        prevBtn: '← Назад',
+        nextBtn: 'Следующий шаг →',
+        restartBtn: 'В начало ↺',
+        jsonCaption: 'POST /audio/speech — пример запроса с клонированным голосом',
+        s6Title: 'База данных и безопасность Supabase',
+        s6Desc: 'Все запросы к PostgreSQL и приватному Storage подписываются <strong>JWT-токеном Clerk</strong>. Политики <strong>Row Level Security (RLS)</strong> проверяют <code class="text-emerald-300">user_id = auth.jwt()-&gt;&gt;\'sub\'</code>, изолируя данные каждого пользователя.',
+        s6c1t: 'Приватный бакет <code class="text-cyan-300">audio</code>',
+        s6c1d: 'Файлы хранятся по пути <code class="text-slate-300">&lt;user_id&gt;/&lt;generation_id&gt;.mp3</code> и <code class="text-slate-300">&lt;user_id&gt;/voices/&lt;id&gt;/</code>. Доступ — только по временным Signed URLs.',
+        s6c2t: 'Неудаляемый счётчик <code class="text-violet-300">usage_events</code>',
+        s6c2d: 'Не связан внешним ключом с проектами: удаление проекта или клипа не сбрасывает дневной лимит и учёт стоимости.',
+        s7Title: 'Тарифы Free vs Pro и OpenRouter',
+        s7Desc: 'Подписки управляются через <strong>Clerk Billing</strong> и проверяются в коде методом <code class="text-cyan-300">has({ plan: "pro" })</code>. Лимиты описаны в <code class="text-cyan-300">src/lib/plans.ts</code>.',
+        planTitle: 'Сравнение планов и квот',
+        planBoth: 'Оба плана',
+        thParam: 'Параметр',
+        thFree: 'Free ($0 / мес)',
+        thPro: 'Pro ($9.99 / мес)',
+        row1k: 'Озвучек в месяц',
+        row2k: 'Библиотечные голоса',
+        row2f: '3 (американский акцент)',
+        row2p: 'Все 21 голос, 8 акцентов',
+        row3k: 'Клонированные голоса',
+        row3p: 'Без ограничений',
+        row4k: 'Маршрут Fish Audio S2.1',
+        row4p: 'Платный Pro маршрут (S2.1 / S3 Pro)',
+        row5k: 'Агент и режим диалогов',
+        row5v: 'Доступно',
+        row6k: 'Дневной лимит OpenRouter',
+        row6f: '50 бесплатных запросов / день',
+        row6p: 'По биллингу (учёт Cost Meter)',
+        secWarning: '<strong>Предупреждение о безопасности для продакшена:</strong> при переходе на платные API-ключи выносите вызовы OpenRouter в серверные <strong>Edge Functions</strong> (например, Supabase Edge Functions), чтобы не хранить секретные ключи в клиентском бандле.',
+        s8Title: 'Expo Go vs Native Development Build (Face ID)',
+        s8Desc: 'Биометрическая аутентификация (<strong>Face ID</strong> на iOS / <strong>Fingerprint</strong> на Android) недоступна в стандартном <strong>Expo Go</strong> и требует сборки <strong>Native Development Build</strong> (<code class="text-cyan-300">npx expo run:ios --device</code>).',
+        s8c1t: 'Ошибка «0 valid identities»',
+        s8c1d: 'Установите промежуточный сертификат <strong>Apple WWDR CA G3</strong> в связку ключей <code class="text-cyan-300">login</code> (старый WWDR истёк).',
+        s8c2t: 'Отключение неподдерживаемых прав',
+        s8c2d: 'В <code class="text-cyan-300">app.json</code> для бесплатного Apple ID укажите <code class="text-cyan-300">"appleSignIn": false</code> и <code class="text-cyan-300">"enableRemoteNotifications": false</code>.',
+        s8CmdLabel: 'Поиск Team ID (OU=) для бесплатного Personal Team:',
+        s9Title: 'Структура проекта React Native / Expo Router',
+        s9Desc: 'Expo Router превращает каждый файл внутри <code class="text-cyan-300">src/app</code> в отдельный экран. Вся бизнес-логика, хуки, хранилище и SQL-схема вынесены за пределы роутера. Выберите любой модуль на интерактивных вкладках ниже.',
+        s10Title: 'Список промптов для генерации модулей',
+        s10Desc: 'Ключевые промпты, используемые для генерации UI-компонентов, мутаций, жестов и самопроверки агента Timbo.',
+        p1t: '1. Компонент звуковой волны (Waveform)',
+        p2t: '2. Мутации удаления проектов (useLibraryMutations)',
+        p3t: '3. Свайп для удаления (SwipeToDelete)',
+        p4t: '4. Внутренний само-промпт агента Timbo (Self-Reprompting)',
+        footerLeft: '<strong class="text-slate-300">Timbr</strong> — Agentic Voice-Over Studio • Интерактивная техническая документация',
+        fig1: 'Рис. 1 — Общая архитектура Timbr: центр Timbo и связи Expo, Clerk, Supabase и OpenRouter',
+        fig2: 'Рис. 2 — Агентный пайплайн студии: от идеи до синтеза речи Fish Audio S2.1',
+        fig3: 'Рис. 3 — Визуальная сетка состояний Timbo (Orb и Mic-Stand): Idle, Thinking, Done, Error',
+        fig4: 'Рис. 4 — Клонирование голоса и двухголосные диалоги (Host / Guest)',
+        fig5: 'Рис. 5 — Схема Supabase: Clerk JWT, RLS, каскадное удаление, Signed URLs и usage_events',
+        fig6: 'Рис. 6 — Тарифы Free vs Pro, лимиты OpenRouter и предупреждение о серверных Edge Functions',
+        fig7: 'Рис. 7 — Expo Go vs Native Development Build для работы биометрии Face ID',
+        fig8: 'Рис. 8 — Карта директорий проекта Timbr (Expo Router, компоненты, хуки, сервисы, стор и schema.sql)',
+        timbo: {
+          idle: {
+            orb: { title: 'Ожидание ввода', desc: 'Спокойное голубое свечение. Отображается на экранах Studio / New voice-over при готовности принять идею для нового сценария.', ctx: 'Studio / New voice-over' },
+            mic: { title: 'Готов к записи', desc: 'Микрофонная стойка в режиме ожидания на пустом экране библиотеки или перед началом записи голосового сэмпла.', ctx: 'Empty Library / Ready to record' },
+          },
+          thinking: {
+            orb: { title: 'Агент думает', desc: 'Золотистая орбитальная индикация во время работы AI-агента, веб-исследования (Web Research) или синтеза аудио.', ctx: 'Agent working / recording' },
+            mic: { title: 'Клонирование голоса', desc: 'Идёт запись или обработка 10–30 секунд сэмпла M4A и генерация тестового превью.', ctx: 'Cloning your voice' },
+          },
+          done: {
+            orb: { title: 'Готово!', desc: 'Изумрудное свечение при успешном сохранении сценария, отображении карточки тарифа Pro или готовой записи.', ctx: 'Home / Pro plan card' },
+            mic: { title: 'Голос клонирован', desc: 'Сэмпл и превью успешно сохранены в Supabase Storage. Новый голос доступен в селекторе.', ctx: 'Voice cloned' },
+          },
+          error: {
+            orb: { title: 'Ошибка ответа / записи', desc: 'Кораллово-красный сигнал при превышении лимита OpenRouter (429), отсутствии сети или сбое генерации.', ctx: 'Failed reply / recording' },
+            mic: { title: 'Сбой клонирования', desc: 'Не удалось загрузить или обработать аудиофайл sample.m4a. Предлагается повторить попытку.', ctx: 'Cloning failed' },
+          }
+        },
+        cloneSteps: [
+          { title: 'Запись сэмпла sample.m4a (10–30 сек)', desc: 'Пользователь записывает чистый голос прямо на телефон через expo-audio в формате M4A (AAC). Автоматическая остановка на 30 секундах.', code: 'const audioUri = recorder.uri; // sample.m4a (AAC, <= 30s)' },
+          { title: 'Синтез тестовой фразы с input_references', desc: 'Отдельного API «создать голос» нет. Сэмпл кодируется в base64 и передаётся напрямую в /audio/speech внутри input_references.', code: 'input_references: [{ type: "input_audio", input_audio: { data: base64, format: "m4a" } }]' },
+          { title: 'Предпрослушивание превью MP3', desc: 'Приложение сразу проигрывает сгенерированную тестовую фразу, чтобы пользователь оценил качество клонирования до сохранения.', code: 'await AudioPlayer.play(previewMp3Uri);' },
+          { title: 'Сохранение файлов в Supabase Storage', desc: 'Оба файла загружаются в приватный бакет audio в папку пользователя, чтобы повторное прослушивание не тратило запросы.', code: 'audio/<user_id>/voices/<id>/sample.m4a + preview.mp3' },
+          { title: 'Запись в таблицу voices (без fish_voice_id)', desc: 'Создаётся строка в таблице voices. Поле fish_voice_id остаётся пустым, так как Fish Audio клонирует голос по сэмплу на каждом запросе.', code: 'INSERT INTO voices (user_id, name, clip_path) VALUES (...);' },
+          { title: 'Однократное кэширование сэмпла на устройстве', desc: 'sample.m4a кэшируется локально на телефоне через expo-file-system, чтобы не скачивать его повторно при каждой генерации.', code: 'FileSystem.cacheDirectory + `voices/${id}/sample.m4a`' },
+          { title: 'Один запрос на предложение', desc: 'Утверждённый сценарий разбивается регулярным выражением на отдельные предложения, каждое из которых озвучивается параллельно.', code: 'const parts = await Promise.all(splitSentences(script).map(createSpeech));' },
+          { title: 'Склейка MP3 с паузой 0.7 секунды', desc: 'Готовые фрагменты MP3 объединяются в единый аудиофайл с естественной тишиной длиной 0.7 секунды между фразами.', code: 'const finalMp3 = joinMp3(parts, { pauseSeconds: 0.7 });' }
+        ],
+        dirItems: [
+          { key: 'tabs', label: 'app/(tabs)', path: 'src/app/(tabs)/', title: 'Нативные вкладки', desc: 'Четыре основных экрана приложения с нативным стилем Liquid Glass (iOS) и Material Bar (Android).', code: 'src/app/(tabs)/\n├── _layout.tsx    // NativeTabs (Expo Router)\n├── index.tsx      // Home (приветствие, Continue draft)\n├── studio.tsx     // Чат с агентом Timbo\n├── voices.tsx     // Библиотека 21 голоса + клоны\n└── library.tsx    // Список озвучек, SwipeToDelete' },
+          { key: 'clone', label: 'clone', path: 'src/app/clone.tsx', title: 'Клонирование голоса', desc: 'Пошаговый экран записи 10–30 сек. сэмпла M4A, прослушивания превью и сохранения клона.', code: 'src/app/clone.tsx\n• Запись M4A (AAC) через expo-audio\n• Генерация превью с input_references\n• Выбор имени и фото (expo-image-picker)\n• Защита от выхода usePreventRemove' },
+          { key: 'new', label: 'new', path: 'src/app/new.tsx', title: 'Новый проект', desc: 'Модальный лист для быстрого старта озвучки по идее или готовому пресету.', code: 'src/app/new.tsx\n• Ввод промпта идеи\n• Выбор пресета (напр. Explainer 30s)\n• Выбор формата (solo / dialogue)' },
+          { key: 'record', label: 'record', path: 'src/app/record.tsx', title: 'Approve & Record', desc: 'Шлюз утверждения сценария перед запуском синтеза речи в Fish Audio.', code: 'src/app/record.tsx\n• Выбор основного и гостевого голоса\n• Регулировка скорости\n• Обновление approved_at и запуск генерации' },
+          { key: 'generation', label: 'generation', path: 'src/app/generation/[id].tsx', title: 'Плеер и субтитры', desc: 'Проигрывание готового MP3, анимация Waveform, живые субтитры и экспорт.', code: 'src/app/generation/[id].tsx\n• Загрузка Signed URL из Supabase Storage\n• Декоративный компонент Waveform\n• Share Sheet для экспорта MP3' },
+          { key: 'components', label: 'components', path: 'src/components/', title: 'UI-компоненты', desc: 'Переиспользуемые элементы интерфейса, включая маскот Timbo и свайп-удаление.', code: 'src/components/\n├── timbo.tsx           // 4 состояния × 2 режима\n├── waveform.tsx        // Звуковая волна по seed\n├── swipe-to-delete.tsx // ReanimatedSwipeable\n├── avatar.tsx          // Аватар пользователя\n└── card-picture.tsx    // Карточка голоса с градиентом' },
+          { key: 'hooks', label: 'hooks', path: 'src/hooks/', title: 'Хуки и мутации', desc: 'Запросы TanStack Query и основной цикл работы AI-агента Timbo.', code: 'src/hooks/\n├── queries/      // useQuery (ключи с clerk_id)\n├── mutations/    // useDeleteProjects, useConfirmDeleteProject\n└── use-agent.ts  // Цикл tool calling и веб-поиска' },
+          { key: 'services', label: 'lib/services', path: 'src/lib/services/', title: 'Сервисы и API', desc: 'Чистые асинхронные функции для работы с Supabase, OpenRouter и Fish Audio.', code: 'src/lib/services/\n├── agent.ts         // Self-reprompting, plainText()\n├── projects.ts      // CRUD проектов\n├── generations.ts   // splitSentences, joinMp3 (0.7s)\n└── script-guards.ts // Валидация сценариев' },
+          { key: 'store', label: 'store', path: 'src/store/studio-store.ts', title: 'Состояние Zustand', desc: 'Глобальный клиентский стейт открытого проекта, голосов и скорости речи.', code: 'useStudioStore:\n• projectId: string | null\n• voice: Voice       // основной (Host)\n• guestVoice: Voice  // второй (Guest)\n• speed: number      // скорость озвучки' },
+          { key: 'schema', label: 'schema.sql', path: 'scripts/schema.sql', title: 'Схема БД Supabase', desc: 'SQL-миграции таблиц, перечислений, политик RLS и приватного бакета audio.', code: 'Таблицы:\n• users (clerk_id PK)\n• projects (cascade delete)\n• messages\n• voices (clip_path, photo_path)\n• generations (turns jsonb, cost_usd)\n• usage_events (независимый учёт лимитов)' }
+        ]
+      }
+    };
+
+    let currentLang = localStorage.getItem('timbr_lang') || 'en';
+    if (currentLang !== 'en' && currentLang !== 'ru') currentLang = 'en';
+
+    // Infographic sources (shared across languages)
+    const infographicSrcs = [
+      'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_3.jpeg',
+      'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_1.jpeg',
+      'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_2.jpeg',
+      'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_3_1.jpeg',
+      'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_4.jpeg',
+      'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_5.jpeg',
+      'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_6.jpeg',
+      'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_7.jpeg'
+    ];
+
     // ==============================
     // 1. Mobile Sidebar Toggle
     // ==============================
@@ -928,9 +1246,7 @@
         if (hit) matches++;
       });
       searchStatus.classList.remove('hidden');
-      searchStatus.textContent = matches > 0
-        ? `Найдено разделов: ${matches}`
-        : 'Ничего не найдено';
+      searchStatus.textContent = i18n[currentLang].searchMatches(matches);
     }
     docSearch.addEventListener('input', filterSections);
     clearSearch.addEventListener('click', () => {
@@ -942,17 +1258,6 @@
     // ==============================
     // 4. Lightbox Modal for 8 Infographics
     // ==============================
-    const infographics = [
-      { src: 'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_3.jpeg', caption: 'Рис. 1 — Общая архитектура Timbr: центр Timbo и связи Expo, Clerk, Supabase и OpenRouter' },
-      { src: 'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_1.jpeg', caption: 'Рис. 2 — Агентный пайплайн студии: от идеи до синтеза речи Fish Audio S2.1' },
-      { src: 'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_2.jpeg', caption: 'Рис. 3 — Визуальная сетка состояний Timbo (Orb и Mic-Stand): Idle, Thinking, Done, Error' },
-      { src: 'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_3_1.jpeg', caption: 'Рис. 4 — Клонирование голоса и двухголосные диалоги (Host / Guest)' },
-      { src: 'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_4.jpeg', caption: 'Рис. 5 — Схема Supabase: Clerk JWT, RLS, каскадное удаление, Signed URLs и usage_events' },
-      { src: 'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_5.jpeg', caption: 'Рис. 6 — Тарифы Free vs Pro, лимиты OpenRouter и предупреждение о серверных Edge Functions' },
-      { src: 'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_6.jpeg', caption: 'Рис. 7 — Expo Go vs Native Development Build для работы биометрии Face ID' },
-      { src: 'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_7.jpeg', caption: 'Рис. 8 — Карта директорий проекта Timbr в React Native и Expo Router' },
-    ];
-
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightboxImg');
     const lightboxCaption = document.getElementById('lightboxCaption');
@@ -961,14 +1266,14 @@
     let currentLightboxIdx = 0;
 
     function showLightbox(idx) {
-      currentLightboxIdx = (idx + infographics.length) % infographics.length;
-      const item = infographics[currentLightboxIdx];
-      lightboxImg.src = item.src;
-      lightboxImg.alt = item.caption;
-      lightboxCaption.textContent = item.caption;
-      lightboxCounter.textContent = `${currentLightboxIdx + 1} / ${infographics.length}`;
+      currentLightboxIdx = (idx + infographicSrcs.length) % infographicSrcs.length;
+      const caption = i18n[currentLang][`fig${currentLightboxIdx + 1}`];
+      lightboxImg.src = infographicSrcs[currentLightboxIdx];
+      lightboxImg.alt = caption;
+      lightboxCaption.textContent = caption;
+      lightboxCounter.textContent = `${currentLightboxIdx + 1} / ${infographicSrcs.length}`;
       lightboxImg.classList.remove('zoomed');
-      lightboxZoomBtn.textContent = 'Увеличить';
+      lightboxZoomBtn.textContent = i18n[currentLang].zoomLabel;
       lightbox.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
     }
@@ -987,7 +1292,7 @@
 
     function toggleZoom() {
       const zoomed = lightboxImg.classList.toggle('zoomed');
-      lightboxZoomBtn.textContent = zoomed ? 'Сбросить' : 'Увеличить';
+      lightboxZoomBtn.textContent = zoomed ? i18n[currentLang].resetLabel : i18n[currentLang].zoomLabel;
     }
     lightboxZoomBtn.addEventListener('click', toggleZoom);
     lightboxImg.addEventListener('click', toggleZoom);
@@ -1005,54 +1310,46 @@
     let timboMode = 'orb';
     let timboState = 'idle';
 
-    const timboData = {
+    const timboVisual = {
       idle: {
         color: '#22d3ee',
         ring: 'rgba(34,211,238,0.45)',
         grad: 'radial-gradient(circle at 30% 30%, #67e8f9, #0284c7 65%, #0f172a)',
-        orb: { title: 'Ожидание ввода', desc: 'Спокойное голубое свечение. Отображается на экранах Studio / New voice-over при готовности принять идею для нового сценария.', ctx: 'Studio / New voice-over' },
-        mic: { title: 'Готов к записи', desc: 'Микрофонная стойка в режиме ожидания на пустом экране библиотеки или перед началом записи голосового сэмпла.', ctx: 'Empty Library / Ready to record' },
         icon: '<circle cx="9" cy="10" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.5" fill="currentColor" stroke="none"/><path stroke-linecap="round" d="M8.5 15c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/>'
       },
       thinking: {
         color: '#f59e0b',
         ring: 'rgba(245,158,11,0.5)',
         grad: 'radial-gradient(circle at 30% 30%, #fde68a, #d97706 65%, #0f172a)',
-        orb: { title: 'Агент думает', desc: 'Золотистая орбитальная индикация во время работы AI-агента, веб-исследования (Web Research) или синтеза аудио.', ctx: 'Agent working / recording' },
-        mic: { title: 'Клонирование голоса', desc: 'Идёт запись или обработка 10–30 секунд сэмпла M4A и генерация тестового превью.', ctx: 'Cloning your voice' },
         icon: '<circle cx="9" cy="10" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.4" fill="currentColor" stroke="none"/><path stroke-linecap="round" d="M9 15.5h6"/>'
       },
       done: {
         color: '#10b981',
         ring: 'rgba(16,185,129,0.5)',
         grad: 'radial-gradient(circle at 30% 30%, #6ee7b7, #059669 65%, #0f172a)',
-        orb: { title: 'Готово!', desc: 'Изумрудное свечение при успешном сохранении сценария, отображении карточки тарифа Pro или готовой записи.', ctx: 'Home / Pro plan card' },
-        mic: { title: 'Голос клонирован', desc: 'Сэмпл и превью успешно сохранены в Supabase Storage. Новый голос доступен в селекторе.', ctx: 'Voice cloned' },
         icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>'
       },
       error: {
         color: '#f43f5e',
         ring: 'rgba(244,63,94,0.5)',
         grad: 'radial-gradient(circle at 30% 30%, #fda4af, #e11d48 65%, #0f172a)',
-        orb: { title: 'Ошибка ответа / записи', desc: 'Кораллово-красный сигнал при превышении лимита OpenRouter (429), отсутствии сети или сбое генерации.', ctx: 'Failed reply / recording' },
-        mic: { title: 'Сбой клонирования', desc: 'Не удалось загрузить или обработать аудиофайл sample.m4a. Предлагается повторить попытку.', ctx: 'Cloning failed' },
         icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v5m0 3.5h.01"/>'
       }
     };
 
     function renderTimbo() {
-      const d = timboData[timboState];
-      const modeInfo = d[timboMode];
-      document.getElementById('timboGlow').style.background = d.color;
-      document.getElementById('timboRing').style.borderColor = d.ring;
-      document.getElementById('timboAvatar').style.background = d.grad;
+      const v = timboVisual[timboState];
+      const info = i18n[currentLang].timbo[timboState][timboMode];
+      document.getElementById('timboGlow').style.background = v.color;
+      document.getElementById('timboRing').style.borderColor = v.ring;
+      document.getElementById('timboAvatar').style.background = v.grad;
       document.getElementById('timboIcon').innerHTML = timboMode === 'mic' && timboState === 'idle'
         ? '<path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/>'
-        : d.icon;
+        : v.icon;
       document.getElementById('timboBadge').textContent = `${timboState.toUpperCase()} • ${timboMode === 'orb' ? 'ORB' : 'MIC-STAND'}`;
-      document.getElementById('timboTitle').textContent = modeInfo.title;
-      document.getElementById('timboDesc').textContent = modeInfo.desc;
-      document.getElementById('timboContext').textContent = modeInfo.ctx;
+      document.getElementById('timboTitle').textContent = info.title;
+      document.getElementById('timboDesc').textContent = info.desc;
+      document.getElementById('timboContext').textContent = info.ctx;
     }
 
     document.querySelectorAll('.timbo-mode-btn').forEach(btn => {
@@ -1080,22 +1377,12 @@
     // ==============================
     // 6. Interactive 8-Step Voice Cloning Stepper
     // ==============================
-    const cloneSteps = [
-      { title: 'Запись сэмпла sample.m4a (10–30 сек)', desc: 'Пользователь записывает чистый голос прямо на телефон через expo-audio в формате M4A (AAC). Автоматическая остановка на 30 секундах.', code: 'const audioUri = recorder.uri; // sample.m4a (AAC, <= 30s)' },
-      { title: 'Синтез тестовой фразы с input_references', desc: 'Отдельного API «создать голос» нет. Сэмпл кодируется в base64 и передаётся напрямую в /audio/speech внутри input_references.', code: 'input_references: [{ type: "input_audio", input_audio: { data: base64, format: "m4a" } }]' },
-      { title: 'Предпрослушивание превью MP3', desc: 'Приложение сразу проигрывает сгенерированную тестовую фразу, чтобы пользователь оценил качество клонирования до сохранения.', code: 'await AudioPlayer.play(previewMp3Uri);' },
-      { title: 'Сохранение файлов в Supabase Storage', desc: 'Оба файла загружаются в приватный бакет audio в папку пользователя, чтобы повторное прослушивание не тратило запросы.', code: 'audio/<user_id>/voices/<id>/sample.m4a + preview.mp3' },
-      { title: 'Запись в таблицу voices (без fish_voice_id)', desc: 'Создаётся строка в таблице voices. Поле fish_voice_id остаётся пустым, так как Fish Audio клонирует голос по сэмплу на каждом запросе.', code: 'INSERT INTO voices (user_id, name, clip_path) VALUES (...);' },
-      { title: 'Однократное кэширование сэмпла на устройстве', desc: 'sample.m4a кэшируется локально на телефоне через expo-file-system, чтобы не скачивать его повторно при каждой генерации.', code: 'FileSystem.cacheDirectory + `voices/${id}/sample.m4a`' },
-      { title: 'Один запрос на предложение', desc: 'Утверждённый сценарий разбивается регулярным выражением на отдельные предложения, каждое из которых озвучивается параллельно.', code: 'const parts = await Promise.all(splitSentences(script).map(createSpeech));' },
-      { title: 'Склейка MP3 с паузой 0.7 секунды', desc: 'Готовые фрагменты MP3 объединяются в единый аудиофайл с естественной тишиной длиной 0.7 секунды между фразами.', code: 'const finalMp3 = joinMp3(parts, { pauseSeconds: 0.7 });' }
-    ];
-
     let activeStep = 0;
     const stepPills = document.getElementById('stepPills');
 
     function renderStepper() {
-      stepPills.innerHTML = cloneSteps.map((s, i) => `
+      const steps = i18n[currentLang].cloneSteps;
+      stepPills.innerHTML = steps.map((s, i) => `
         <button data-step="${i}" class="py-2 rounded-lg text-xs font-mono font-bold transition border ${
           i === activeStep
             ? 'bg-gradient-to-r from-cyan-500/25 to-violet-500/25 border-cyan-400 text-cyan-200 shadow-cyan-sm'
@@ -1105,15 +1392,18 @@
         }">${i + 1}</button>
       `).join('');
 
-      const s = cloneSteps[activeStep];
-      document.getElementById('stepperProgressText').textContent = `Шаг ${activeStep + 1} из ${cloneSteps.length}`;
-      document.getElementById('stepperBar').style.width = `${((activeStep + 1) / cloneSteps.length) * 100}%`;
+      const s = steps[activeStep];
+      document.getElementById('stepperProgressText').textContent = i18n[currentLang].stepOf(activeStep + 1, steps.length);
+      document.getElementById('stepperBar').style.width = `${((activeStep + 1) / steps.length) * 100}%`;
       document.getElementById('activeStepNum').textContent = String(activeStep + 1).padStart(2, '0');
       document.getElementById('activeStepTitle').textContent = s.title;
       document.getElementById('activeStepDesc').textContent = s.desc;
       document.getElementById('activeStepCode').textContent = s.code;
       document.getElementById('prevStepBtn').disabled = activeStep === 0;
-      document.getElementById('nextStepBtn').textContent = activeStep === cloneSteps.length - 1 ? 'В начало ↺' : 'Следующий шаг →';
+      document.getElementById('prevStepBtn').textContent = i18n[currentLang].prevBtn;
+      document.getElementById('nextStepBtn').textContent = activeStep === steps.length - 1
+        ? i18n[currentLang].restartBtn
+        : i18n[currentLang].nextBtn;
 
       stepPills.querySelectorAll('button').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1127,10 +1417,9 @@
       if (activeStep > 0) { activeStep--; renderStepper(); }
     });
     document.getElementById('nextStepBtn').addEventListener('click', () => {
-      activeStep = (activeStep + 1) % cloneSteps.length;
+      activeStep = (activeStep + 1) % i18n[currentLang].cloneSteps.length;
       renderStepper();
     });
-    renderStepper();
 
     // ==============================
     // 7. Interactive Free vs Pro Toggle
@@ -1153,26 +1442,14 @@
     });
 
     // ==============================
-    // 8. Interactive Directory & Tech Stack Explorer
+    // 8. Interactive Directory Explorer
     // ==============================
-    const dirItems = [
-      { key: 'tabs', label: 'app/(tabs)', path: 'src/app/(tabs)/', title: 'Нативные вкладки', desc: 'Четыре основных экрана приложения с нативным стилем Liquid Glass (iOS) и Material Bar (Android).', code: 'src/app/(tabs)/\n├── _layout.tsx    // NativeTabs (Expo Router)\n├── index.tsx      // Home (приветствие, Continue draft)\n├── studio.tsx     // Чат с агентом Timbo\n├── voices.tsx     // Библиотека 21 голоса + клоны\n└── library.tsx    // Список озвучек, SwipeToDelete' },
-      { key: 'clone', label: 'clone', path: 'src/app/clone.tsx', title: 'Клонирование голоса', desc: 'Пошаговый экран записи 10–30 сек. сэмпла M4A, прослушивания превью и сохранения клона.', code: 'src/app/clone.tsx\n• Запись M4A (AAC) через expo-audio\n• Генерация превью с input_references\n• Выбор имени и фото (expo-image-picker)\n• Защита от выхода usePreventRemove' },
-      { key: 'new', label: 'new', path: 'src/app/new.tsx', title: 'Новый проект', desc: 'Модальный лист для быстрого старта озвучки по идее или готовому пресету.', code: 'src/app/new.tsx\n• Ввод промпта идеи\n• Выбор пресета (напр. Explainer 30s)\n• Выбор формата (solo / dialogue)' },
-      { key: 'record', label: 'record', path: 'src/app/record.tsx', title: 'Approve & Record', desc: 'Шлюз утверждения сценария перед запуском синтеза речи в Fish Audio.', code: 'src/app/record.tsx\n• Выбор основного и гостевого голоса\n• Регулировка скорости\n• Обновление approved_at и запуск генерации' },
-      { key: 'generation', label: 'generation', path: 'src/app/generation/[id].tsx', title: 'Плеер и субтитры', desc: 'Проигрывание готового MP3, анимация Waveform, живые субтитры и экспорт.', code: 'src/app/generation/[id].tsx\n• Загрузка Signed URL из Supabase Storage\n• Декоративный компонент Waveform\n• Share Sheet для экспорта MP3' },
-      { key: 'components', label: 'components', path: 'src/components/', title: 'UI-компоненты', desc: 'Переиспользуемые элементы интерфейса, включая маскот Timbo и свайп-удаление.', code: 'src/components/\n├── timbo.tsx           // 4 состояния × 2 режима\n├── waveform.tsx        // Звуковая волна по seed\n├── swipe-to-delete.tsx // ReanimatedSwipeable\n├── avatar.tsx          // Аватар пользователя\n└── card-picture.tsx    // Карточка голоса с градиентом' },
-      { key: 'hooks', label: 'hooks', path: 'src/hooks/', title: 'Хуки и мутации', desc: 'Запросы TanStack Query и основной цикл работы AI-агента Timbo.', code: 'src/hooks/\n├── queries/      // useQuery (ключи с clerk_id)\n├── mutations/    // useDeleteProjects, useConfirmDeleteProject\n└── use-agent.ts  // Цикл tool calling и веб-поиска' },
-      { key: 'services', label: 'lib/services', path: 'src/lib/services/', title: 'Сервисы и API', desc: 'Чистые асинхронные функции для работы с Supabase, OpenRouter и Fish Audio.', code: 'src/lib/services/\n├── agent.ts         // Self-reprompting, plainText()\n├── projects.ts      // CRUD проектов\n├── generations.ts   // splitSentences, joinMp3 (0.7s)\n└── script-guards.ts // Валидация сценариев' },
-      { key: 'store', label: 'store', path: 'src/store/studio-store.ts', title: 'Состояние Zustand', desc: 'Глобальный клиентский стейт открытого проекта, голосов и скорости речи.', code: 'useStudioStore:\n• projectId: string | null\n• voice: Voice       // основной (Host)\n• guestVoice: Voice  // второй (Guest)\n• speed: number      // скорость озвучки' },
-      { key: 'schema', label: 'schema.sql', path: 'scripts/schema.sql', title: 'Схема БД Supabase', desc: 'SQL-миграции таблиц, перечислений, политик RLS и приватного бакета audio.', code: 'Таблицы:\n• users (clerk_id PK)\n• projects (cascade delete)\n• messages\n• voices (clip_path, photo_path)\n• generations (turns jsonb, cost_usd)\n• usage_events (независимый учёт лимитов)' }
-    ];
-
     let activeDir = 0;
     const dirTabs = document.getElementById('dirTabs');
 
     function renderDirExplorer() {
-      dirTabs.innerHTML = dirItems.map((item, i) => `
+      const items = i18n[currentLang].dirItems;
+      dirTabs.innerHTML = items.map((item, i) => `
         <button data-dir="${i}" class="px-3 py-1.5 rounded-lg text-xs font-mono transition border ${
           i === activeDir
             ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
@@ -1180,7 +1457,7 @@
         }">${item.label}</button>
       `).join('');
 
-      const item = dirItems[activeDir];
+      const item = items[activeDir];
       document.getElementById('dirPathBadge').textContent = item.path;
       document.getElementById('dirTitle').textContent = item.title;
       document.getElementById('dirDesc').textContent = item.desc;
@@ -1193,7 +1470,62 @@
         });
       });
     }
-    renderDirExplorer();
+
+    // ==============================
+    // 9. Language Switcher Controller
+    // ==============================
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('timbr_lang', lang);
+      document.documentElement.lang = lang;
+      document.title = i18n[lang].docTitle;
+
+      // Update active state on all EN/RU buttons
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+
+      // Update plain text elements
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (typeof i18n[lang][key] === 'string') {
+          el.textContent = i18n[lang][key];
+        }
+      });
+
+      // Update HTML elements
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const key = el.dataset.i18nHtml;
+        if (typeof i18n[lang][key] === 'string') {
+          el.innerHTML = i18n[lang][key];
+        }
+      });
+
+      // Update search placeholder & active search status
+      docSearch.placeholder = i18n[lang].searchPlaceholder;
+      if (!searchStatus.classList.contains('hidden')) {
+        filterSections();
+      }
+
+      // Re-render interactive widgets in selected language
+      renderTimbo();
+      renderStepper();
+      renderDirExplorer();
+
+      // Update lightbox caption if currently open
+      if (!lightbox.classList.contains('hidden')) {
+        lightboxCaption.textContent = i18n[lang][`fig${currentLightboxIdx + 1}`];
+        const zoomed = lightboxImg.classList.contains('zoomed');
+        lightboxZoomBtn.textContent = zoomed ? i18n[lang].resetLabel : i18n[lang].zoomLabel;
+      }
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+
+    // Initialize with saved or default language (EN)
+    applyLanguage(currentLang);
   </script>
 </body>
 </html>
