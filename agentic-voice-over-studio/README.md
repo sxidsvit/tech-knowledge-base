@@ -1,10 +1,10 @@
 # Agentic Voice Over Studio
 
-### Full-featured cross-platform mobile app (iOS and Android) based on React Native and Expo, representing a digital wardrobe and personal AI stylist
+### Mobile AI voice studio, turning a short video idea into a finished MP3 file with live subtitles
 
 ---
 
-## ![](./infografics/gemini_generated_image_642ac0e965c4512e_1.jpeg)
+## ![](./infographics/gemini_generated_image_642ac0e965c4512e_1.jpeg)
 
 ---
 
