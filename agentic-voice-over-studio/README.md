@@ -14,6 +14,10 @@
 
 ---
 
+- 🌐 [2 Full online technical documentation of the project (HTML)](https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/docs/timbr-2.html)
+
+---
+
 - 📄 [User’s guide for this project (PDF)](./docs/Pocket_voice_studio_without_server.pdf)
 
 ---
