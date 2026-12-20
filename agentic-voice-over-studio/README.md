@@ -10,7 +10,7 @@
 
 ## Documentation
 
-- 🌐 [Full online technical documentation of the project (HTML)](https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/docs/timbr.html)
+- 🌐 [Full online technical documentation of the project (HTML)](https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/docs/timbr_en_ru.html)
 
 ---
 
