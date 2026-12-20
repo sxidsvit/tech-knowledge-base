@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Timbr — Agentic Voice-Over Studio | Technical Documentation</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bgBase: '#0b101b',
+            cardBase: '#111927',
+            cyanGlow: '#22d3ee',
+            blueGlow: '#3b82f6',
+            violetGlow: '#8b5cf6',
+          },
+          boxShadow: {
+            'cyan-sm': '0 0 18px -4px rgba(34, 211, 238, 0.25)',
+            'cyan-md': '0 0 28px -4px rgba(34, 211, 238, 0.35)',
+            'violet-sm': '0 0 18px -4px rgba(139, 92, 246, 0.28)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0b101b;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(34, 211, 238, 0.08) 0%, transparent 32%),
+        radial-gradient(circle at 88% 20%, rgba(139, 92, 246, 0.09) 0%, transparent 34%),
+        radial-gradient(circle at 50% 85%, rgba(59, 130, 246, 0.06) 0%, transparent 40%);
+      background-attachment: fixed;
+    }
+
+    /* Subtle cyber grid background */
+    .cyber-grid {
+      background-size: 36px 36px;
+      background-image:
+        linear-gradient(to right, rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
+    }
+
+    /* Glassmorphic Card */
+    .glass-card {
+      background: rgba(17, 25, 39, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(34, 211, 238, 0.35);
+      box-shadow: 0 0 24px -8px rgba(34, 211, 238, 0.22);
+    }
+
+    /* Infographic image card */
+    .infographic-frame {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1rem;
+      border: 1px solid rgba(34, 211, 238, 0.22);
+      background: #0d1422;
+      cursor: zoom-in;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .infographic-frame:hover {
+      border-color: rgba(34, 211, 238, 0.55);
+      box-shadow: 0 0 32px -6px rgba(34, 211, 238, 0.3);
+      transform: translateY(-2px);
+    }
+    .infographic-frame img {
+      transition: transform 0.45s ease;
+    }
+    .infographic-frame:hover img {
+      transform: scale(1.02);
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b101b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(34, 211, 238, 0.45);
+    }
+
+    /* Active nav link */
+    .nav-link.active {
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.16), rgba(59, 130, 246, 0.04));
+      color: #22d3ee;
+      border-left: 3px solid #22d3ee;
+    }
+
+    /* Code blocks */
+    pre code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Orb animations for Timbo widget */
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.7; }
+      50% { transform: scale(1.08); opacity: 0.25; }
+      100% { transform: scale(0.92); opacity: 0.7; }
+    }
+    .timbo-float {
+      animation: floatOrb 3.2s ease-in-out infinite;
+    }
+    .timbo-ring {
+      animation: pulseRing 2.2s ease-in-out infinite;
+    }
+
+    /* Lightbox image zoom */
+    #lightboxImg {
+      transition: transform 0.25s ease;
+    }
+    #lightboxImg.zoomed {
+      transform: scale(1.75);
+      cursor: zoom-out;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-[#0b101b]/90 backdrop-blur-xl border-b border-slate-800/80">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-violet-500 flex items-center justify-center shadow-cyan-sm">
+        <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/>
+        </svg>
+      </div>
+      <span class="font-bold text-white tracking-tight text-lg">Timbr</span>
+      <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">DOCS</span>
+    </div>
+    <button id="mobileMenuBtn" aria-label="Open menu" class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Sidebar Overlay on Mobile -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Sticky Left Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 shrink-0 bg-[#0d1422]/95 backdrop-blur-xl border-r border-slate-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+      <!-- Brand -->
+      <div class="p-5 border-b border-slate-800/80 flex items-center justify-between">
+        <a href="#hero" class="flex items-center gap-3 group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-violet-600 flex items-center justify-center shadow-cyan-sm group-hover:scale-105 transition">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-extrabold text-white tracking-tight leading-none text-lg">Timbr</div>
+            <div class="text-[11px] text-cyan-400 font-medium mt-1">Agentic Voice-Over Studio</div>
+          </div>
+        </a>
+        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800" aria-label="Close menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Quick Search -->
+      <div class="p-4 border-b border-slate-800/70">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+          </svg>
+          <input
+            id="docSearch"
+            type="text"
+            placeholder="Search sections..."
+            class="w-full pl-9 pr-8 py-2 rounded-lg bg-[#0b101b] border border-slate-700/80 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 transition"
+          />
+          <button id="clearSearch" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-cyan-300 text-xs" aria-label="Clear search">✕</button>
+        </div>
+        <p id="searchStatus" class="text-[11px] text-slate-500 mt-1.5 hidden"></p>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="sideNav" class="flex-1 overflow-y-auto py-3 px-2 space-y-0.5 text-sm">
+        <a href="#section-1" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
+          <span class="text-xs font-mono text-cyan-400/80">01</span> Project Overview
+        </a>
+        <a href="#section-2" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
+          <span class="text-xs font-mono text-cyan-400/80">02</span> System Architecture
+        </a>
+        <a href="#section-3" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
+          <span class="text-xs font-mono text-cyan-400/80">03</span> Agentic Pipeline
+        </a>
+        <a href="#section-4" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
+          <span class="text-xs font-mono text-cyan-400/80">04</span> Timbo Mascot & States
+        </a>
+        <a href="#section-5" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
+          <span class="text-xs font-mono text-cyan-400/80">05</span> Voice Cloning & Dialogue
+        </a>
+        <a href="#section-6" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
+          <span class="text-xs font-mono text-cyan-400/80">06</span> Database Schema & RLS
+        </a>
+        <a href="#section-7" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
+          <span class="text-xs font-mono text-cyan-400/80">07</span> Free vs Pro Plans
+        </a>
+        <a href="#section-8" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
+          <span class="text-xs font-mono text-cyan-400/80">08</span> Face ID & Native Build
+        </a>
+        <a href="#section-9" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
+          <span class="text-xs font-mono text-cyan-400/80">09</span> Project Structure
+        </a>
+        <a href="#section-10" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition border-l-[3px] border-transparent">
+          <span class="text-xs font-mono text-cyan-400/80">10</span> Prompt Library
+        </a>
+      </nav>
+
+      <!-- Footer Info -->
+      <div class="p-4 border-t border-slate-800/80 text-[11px] text-slate-500 flex items-center justify-between">
+        <span>Expo SDK 58 • RN 0.88</span>
+        <span class="flex items-center gap-1.5 text-cyan-400/90">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+          8 infographics
+        </span>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 cyber-grid">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-8 lg:py-12 space-y-16">
+
+        <!-- HERO SECTION -->
+        <section id="hero" class="relative glass-card rounded-3xl p-6 sm:p-10 overflow-hidden border border-cyan-500/25 shadow-cyan-md">
+          <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-cyan-500/15 blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-violet-600/15 blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono mb-5">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+              Interactive Technical Documentation
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-violet-400">Timbr</span> — Agentic Voice-Over Studio
+            </h1>
+            <p class="mt-4 text-base sm:text-lg text-slate-300 max-w-3xl leading-relaxed">
+              A mobile AI voice-over studio that transforms a brief video idea into a finished MP3 file with live subtitles. The built-in AI agent performs web research, writes the script, and synthesizes speech via <span class="text-cyan-300 font-medium">Fish Audio S2.1</span> using either a library voice or the user's cloned voice.
+            </p>
+
+            <!-- Tech Badges -->
+            <div class="mt-6 flex flex-wrap gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/80 text-xs font-mono text-cyan-300">Expo SDK 58</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/80 text-xs font-mono text-blue-300">React Native 0.88</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/80 text-xs font-mono text-violet-300">Clerk</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/80 text-xs font-mono text-emerald-300">Supabase</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/80 text-xs font-mono text-cyan-300">OpenRouter</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/80 text-xs font-mono text-sky-300">NativeWind v4</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/80 text-xs font-mono text-amber-300">TanStack Query</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/80 text-xs font-mono text-pink-300">Zustand</span>
+            </div>
+
+            <!-- Quick Jump Buttons -->
+            <div class="mt-8 flex flex-wrap gap-3">
+              <a href="#section-2" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-semibold text-sm hover:from-cyan-400 hover:to-blue-500 transition shadow-cyan-sm">
+                System Architecture
+              </a>
+              <a href="#section-4" class="px-5 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white font-medium text-sm hover:border-cyan-400/60 hover:bg-slate-800 transition">
+                Timbo States
+              </a>
+              <a href="#section-5" class="px-5 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white font-medium text-sm hover:border-violet-400/60 hover:bg-slate-800 transition">
+                Voice Cloning
+              </a>
+              <a href="#section-9" class="px-5 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white font-medium text-sm hover:border-blue-400/60 hover:bg-slate-800 transition">
+                Project Map
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 1: PROJECT OVERVIEW -->
+        <section id="section-1" class="doc-section scroll-mt-24 space-y-6">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono text-xs font-semibold">01</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">Project Overview & Core Objectives</h2>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            <strong>Timbr</strong> is a cross-platform, pocket-sized AI voice-over studio for iOS and Android. It combines agentic script generation, zero-backend voice cloning, and two-speaker podcast dialogue synthesis (<em>Host + Guest</em>) with a zero-cost startup architecture built on free service tiers.
+          </p>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="glass-card rounded-2xl p-5">
+              <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-300 mb-3 font-mono font-bold">1</div>
+              <h3 class="font-semibold text-white mb-1.5">End-to-End Creation Cycle</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">From a short idea prompt to a production-ready MP3 file with synchronized live subtitles and export support.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <div class="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-300 mb-3 font-mono font-bold">2</div>
+              <h3 class="font-semibold text-white mb-1.5">Agentic Workflow (Timbo)</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">Built-in AI agent with web search and tool calling drafts, refines, and persists script versions (<code class="text-cyan-300 text-xs">V1</code>, <code class="text-cyan-300 text-xs">V2</code>…) prior to approval.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <div class="w-9 h-9 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-300 mb-3 font-mono font-bold">3</div>
+              <h3 class="font-semibold text-white mb-1.5">API-Free Voice Cloning</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">Records 10–30 seconds of M4A (AAC) directly on the device. The audio sample is passed inline as <code class="text-violet-300 text-xs">base64</code> with each synthesis request.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-300 mb-3 font-mono font-bold">4</div>
+              <h3 class="font-semibold text-white mb-1.5">Dialogue Mode</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">Generates two-speaker scripts with emotion tags (<code class="text-emerald-300 text-xs">[excited]</code>, <code class="text-emerald-300 text-xs">[confident]</code>) and active-speaker highlighting during playback.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5 sm:col-span-2 lg:col-span-2">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-300 mb-3 font-mono font-bold">$0</div>
+              <h3 class="font-semibold text-white mb-1.5">Zero-Cost Launch (Free Tier)</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">Designed around the free quotas of <strong>Clerk</strong> (authentication, Face ID, billing), <strong>Supabase</strong> (Postgres, RLS, private Storage), and <strong>OpenRouter</strong> (unified API key for LLMs, web search, and Fish Audio models).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: SYSTEM ARCHITECTURE -->
+        <section id="section-2" class="doc-section scroll-mt-24 space-y-6">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono text-xs font-semibold">02</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">Overall Timbr Architecture</h2>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            The <strong>Expo / React Native</strong> client orchestrates all cloud services within a single reactive system. At the core sits the <strong>Timbo</strong> orchestrator, coordinating Clerk authentication, secured persistence in Supabase, and LLM/TTS inference through the unified OpenRouter gateway.
+          </p>
+
+          <!-- Infographic 1 -->
+          <figure class="space-y-2.5">
+            <div class="infographic-frame" data-lightbox-index="0">
+              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_3.jpeg" alt="Overall architecture of the Timbr application" class="w-full h-auto block" loading="lazy" />
+              <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/40 text-[11px] text-cyan-300 backdrop-blur-md flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 8v6m-3-3h6"/></svg>
+                Zoom
+              </div>
+            </div>
+            <figcaption class="text-xs text-slate-400 text-center">Fig. 1 — Overall Timbr architecture: Timbo core connected to Expo, Clerk, Supabase, and OpenRouter</figcaption>
+          </figure>
+
+          <!-- Tech Rules -->
+          <div class="glass-card rounded-2xl p-5 border-l-4 border-cyan-400">
+            <h3 class="font-semibold text-white mb-2">Key React Native Conventions in This Project</h3>
+            <ul class="text-sm text-slate-300 space-y-1.5 list-disc list-inside">
+              <li>All text must be wrapped inside a <code class="text-cyan-300">&lt;Text&gt;</code> component — direct rendering inside <code class="text-cyan-300">&lt;View&gt;</code> is prohibited.</li>
+              <li>Uses <code class="text-cyan-300">&lt;SafeAreaView&gt;</code> and <code class="text-cyan-300">useSafeAreaInsets</code> to handle the Dynamic Island and screen notches.</li>
+              <li><code class="text-cyan-300">app.json</code> sets <code class="text-cyan-300">bundler: "metro"</code>; <code class="text-cyan-300">tailwind.config.js</code> references <code class="text-cyan-300">./src/global.css</code> with <code class="text-cyan-300">darkMode: "class"</code>.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- SECTION 3: AGENTIC PIPELINE -->
+        <section id="section-3" class="doc-section scroll-mt-24 space-y-6">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-300 font-mono text-xs font-semibold">03</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">Agentic Studio Pipeline (Timbo)</h2>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            Turning an idea into a finished audio asset follows 4 distinct phases with a mandatory script <em>Approval Gate</em> before triggering speech synthesis.
+          </p>
+
+          <!-- Infographic 2 -->
+          <figure class="space-y-2.5">
+            <div class="infographic-frame" data-lightbox-index="1">
+              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_1.jpeg" alt="Agentic studio pipeline for Timbr" class="w-full h-auto block" loading="lazy" />
+              <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/40 text-[11px] text-cyan-300 backdrop-blur-md flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 8v6m-3-3h6"/></svg>
+                Zoom
+              </div>
+            </div>
+            <figcaption class="text-xs text-slate-400 text-center">Fig. 2 — Studio pipeline: from idea prompt and web research to Fish Audio S2.1 synthesis</figcaption>
+          </figure>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl p-5">
+              <div class="text-xs font-mono text-cyan-400 mb-1">STEP 01</div>
+              <h3 class="font-semibold text-white mb-1.5">Idea Prompt</h3>
+              <p class="text-sm text-slate-400">The user enters a topic or selects a preset (e.g., <em>Explainer 30 seconds</em>). A project row is immediately created in the <code class="text-cyan-300">projects</code> table.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <div class="text-xs font-mono text-blue-400 mb-1">STEP 02</div>
+              <h3 class="font-semibold text-white mb-1.5">Web Research & Tool Calling</h3>
+              <p class="text-sm text-slate-400"><code class="text-cyan-300">agent.ts</code> enforces <code class="text-cyan-300">maxStepsPerTurn</code> and a <strong>15,000-token</strong> research budget. Output is sanitized via <code class="text-cyan-300">plainText()</code>.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <div class="text-xs font-mono text-violet-400 mb-1">STEP 03</div>
+              <h3 class="font-semibold text-white mb-1.5">Draft V1 / V2 Approval Gate</h3>
+              <p class="text-sm text-slate-400">Iterative edits with version history. Tapping <strong>Approve & Record</strong> updates <code class="text-cyan-300">approved_at</code> and <code class="text-cyan-300">updated_at</code> in the database.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <div class="text-xs font-mono text-emerald-400 mb-1">STEP 04</div>
+              <h3 class="font-semibold text-white mb-1.5">Fish Audio S2.1 Synthesis</h3>
+              <p class="text-sm text-slate-400">The script is split into sentences and dispatched to <code class="text-cyan-300">/audio/speech</code> with the selected voice, speed, and <code class="text-cyan-300">mp3</code> output format.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: TIMBO MASCOT & INTERACTIVE SWITCHER -->
+        <section id="section-4" class="doc-section scroll-mt-24 space-y-6">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-violet-500/15 border border-violet-500/30 text-violet-300 font-mono text-xs font-semibold">04</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">Timbo Mascot & State System</h2>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            The animated <strong>Timbo</strong> mascot reflects the studio's real-time state across two visual modes: <strong>Orb</strong> (chats and generation screens) and <strong>Mic-Stand</strong> (voice cloning workflow). Use the interactive switcher below to inspect all 8 combinations.
+          </p>
+
+          <!-- Interactive Timbo State Switcher -->
+          <div class="glass-card rounded-2xl p-6 border border-cyan-500/25">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-800/80">
+              <!-- Mode Toggle -->
+              <div class="inline-flex p-1 rounded-xl bg-[#0b101b] border border-slate-700/80">
+                <button data-timbo-mode="orb" class="timbo-mode-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                  Mode: Orb
+                </button>
+                <button data-timbo-mode="mic" class="timbo-mode-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white border border-transparent">
+                  Mode: Mic-Stand
+                </button>
+              </div>
+
+              <!-- Emotional State Buttons -->
+              <div class="flex flex-wrap gap-2">
+                <button data-timbo-state="idle" class="timbo-state-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition bg-cyan-500/20 text-cyan-300 border border-cyan-400/50">Idle</button>
+                <button data-timbo-state="thinking" class="timbo-state-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-amber-400/50">Thinking</button>
+                <button data-timbo-state="done" class="timbo-state-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-emerald-400/50">Done</button>
+                <button data-timbo-state="error" class="timbo-state-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-rose-400/50">Error</button>
+              </div>
+            </div>
+
+            <!-- Preview Stage -->
+            <div class="mt-6 grid md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-5 flex items-center justify-center py-6 relative">
+                <div id="timboGlow" class="absolute w-40 h-40 rounded-full blur-2xl opacity-40 transition-colors duration-300" style="background:#22d3ee;"></div>
+                <div id="timboRing" class="w-36 h-36 rounded-full border-2 timbo-ring absolute transition-colors duration-300" style="border-color:rgba(34,211,238,0.45);"></div>
+                <div id="timboAvatar" class="relative w-28 h-28 rounded-full flex items-center justify-center timbo-float shadow-lg transition-all duration-300" style="background: radial-gradient(circle at 30% 30%, #67e8f9, #0284c7 65%, #0f172a);">
+                  <!-- Dynamic SVG Icon -->
+                  <svg id="timboIcon" class="w-12 h-12 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="9" cy="10" r="1.5" fill="currentColor" stroke="none"/>
+                    <circle cx="15" cy="10" r="1.5" fill="currentColor" stroke="none"/>
+                    <path stroke-linecap="round" d="M8.5 15c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="md:col-span-7 space-y-3">
+                <div class="flex items-center gap-2">
+                  <span id="timboBadge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">IDLE • ORB</span>
+                </div>
+                <h3 id="timboTitle" class="text-xl font-bold text-white">Awaiting Input</h3>
+                <p id="timboDesc" class="text-sm text-slate-300 leading-relaxed">
+                  Calm cyan glow. Shown on the Studio / New voice-over screens when ready to accept an idea for a new script.
+                </p>
+                <div class="pt-2">
+                  <div class="text-[11px] font-mono text-slate-400 mb-1">Application usage context:</div>
+                  <div id="timboContext" class="inline-block px-3 py-1.5 rounded-lg bg-[#0b101b] border border-slate-700/80 text-xs font-mono text-cyan-300">
+                    Studio / New voice-over
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Infographic 3 -->
+          <figure class="space-y-2.5">
+            <div class="infographic-frame" data-lightbox-index="2">
+              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_2.jpeg" alt="Timbo mascot state grid" class="w-full h-auto block" loading="lazy" />
+              <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/40 text-[11px] text-cyan-300 backdrop-blur-md flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 8v6m-3-3h6"/></svg>
+                Zoom
+              </div>
+            </div>
+            <figcaption class="text-xs text-slate-400 text-center">Fig. 3 — Visual state grid for Timbo (Orb and Mic-Stand): Idle, Thinking, Done, Error</figcaption>
+          </figure>
+        </section>
+
+        <!-- SECTION 5: VOICE CLONING & DIALOGUE -->
+        <section id="section-5" class="doc-section scroll-mt-24 space-y-6">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono text-xs font-semibold">05</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">Voice Cloning & Dialogue Mode</h2>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            There is no separate "create voice" API endpoint: the <code class="text-cyan-300">fish_voice_id</code> column remains empty in the database. The recorded <code class="text-cyan-300">sample.m4a</code> (AAC) clip is stored in Supabase's private bucket and sent inline as <code class="text-violet-300">base64</code> with every speech synthesis request.
+          </p>
+
+          <!-- Interactive 8-Step Voice Cloning Stepper -->
+          <div class="glass-card rounded-2xl p-6 border border-violet-500/25">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+              <h3 class="font-bold text-white text-lg">Interactive Cloning Pipeline (8 Steps)</h3>
+              <span id="stepperProgressText" class="text-xs font-mono text-cyan-300">Step 1 of 8</span>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-5">
+              <div id="stepperBar" class="h-full bg-gradient-to-r from-cyan-400 to-violet-500 transition-all duration-300" style="width: 12.5%;"></div>
+            </div>
+
+            <!-- Step Pills -->
+            <div id="stepPills" class="grid grid-cols-4 sm:grid-cols-8 gap-2 mb-5">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Active Step Card -->
+            <div class="rounded-xl bg-[#0b101b] border border-slate-700/80 p-5 space-y-2">
+              <div class="flex items-center gap-2">
+                <span id="activeStepNum" class="px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 font-mono text-xs font-semibold">01</span>
+                <h4 id="activeStepTitle" class="font-semibold text-white text-base"></h4>
+              </div>
+              <p id="activeStepDesc" class="text-sm text-slate-300 leading-relaxed"></p>
+              <div id="activeStepCode" class="mt-2 px-3 py-2 rounded-lg bg-[#111927] border border-slate-800 font-mono text-xs text-cyan-300 overflow-x-auto"></div>
+            </div>
+
+            <div class="flex items-center justify-between mt-4">
+              <button id="prevStepBtn" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 hover:border-cyan-400/50 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                ← Previous
+              </button>
+              <button id="nextStepBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 text-slate-950 font-semibold text-xs hover:from-cyan-400 hover:to-violet-500 transition">
+                Next Step →
+              </button>
+            </div>
+          </div>
+
+          <!-- Infographic 4 -->
+          <figure class="space-y-2.5">
+            <div class="infographic-frame" data-lightbox-index="3">
+              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_3_1.jpeg" alt="Voice cloning and two-speaker dialogue diagram" class="w-full h-auto block" loading="lazy" />
+              <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/40 text-[11px] text-cyan-300 backdrop-blur-md flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 8v6m-3-3h6"/></svg>
+                Zoom
+              </div>
+            </div>
+            <figcaption class="text-xs text-slate-400 text-center">Fig. 4 — Voice cloning and two-speaker dialogues (Host / Guest)</figcaption>
+          </figure>
+
+          <!-- JSON Example -->
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-mono text-slate-400">POST /audio/speech — example payload with a cloned voice</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">JSON</span>
+            </div>
+            <pre class="bg-[#0b101b] border border-slate-800 rounded-xl p-4 overflow-x-auto text-xs text-slate-200 leading-relaxed"><code>{
+  "model": "fish-audio/s2.1-pro-free:free",
+  "input": "[excited] Hey, it's me, inside Timbr. Write the script, and I'll...",
+  "input_references": [
+    {
+      "type": "input_audio",
+      "input_audio": {
+        "data": "&lt;sample.m4a as base64&gt;",
+        "format": "m4a"
+      }
+    }
+  ],
+  "response_format": "mp3"
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- SECTION 6: DATABASE SCHEMA & SUPABASE SECURITY -->
+        <section id="section-6" class="doc-section scroll-mt-24 space-y-6">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-xs font-semibold">06</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">Supabase Database Schema & Security</h2>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            Every request to PostgreSQL and private Storage is authenticated with a <strong>Clerk JWT</strong>. <strong>Row Level Security (RLS)</strong> policies enforce <code class="text-emerald-300">user_id = auth.jwt()-&gt;&gt;'sub'</code>, isolating each user's data.
+          </p>
+
+          <!-- Infographic 5 -->
+          <figure class="space-y-2.5">
+            <div class="infographic-frame" data-lightbox-index="4">
+              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_4.jpeg" alt="Supabase security and database schema diagram" class="w-full h-auto block" loading="lazy" />
+              <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/40 text-[11px] text-cyan-300 backdrop-blur-md flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 8v6m-3-3h6"/></svg>
+                Zoom
+              </div>
+            </div>
+            <figcaption class="text-xs text-slate-400 text-center">Fig. 5 — Supabase schema: Clerk JWT, RLS, cascade deletes, Signed URLs, and usage_events vault</figcaption>
+          </figure>
+
+          <!-- Key Security Cards -->
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl p-5">
+              <h3 class="font-semibold text-white mb-1.5">Private <code class="text-cyan-300">audio</code> Bucket</h3>
+              <p class="text-sm text-slate-400">Assets are stored under <code class="text-slate-300">&lt;user_id&gt;/&lt;generation_id&gt;.mp3</code> and <code class="text-slate-300">&lt;user_id&gt;/voices/&lt;id&gt;/</code>. Access is granted exclusively via temporary Signed URLs.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <h3 class="font-semibold text-white mb-1.5">Persistent <code class="text-violet-300">usage_events</code> Counter</h3>
+              <p class="text-sm text-slate-400">Decoupled from project foreign keys: deleting a project or clip never resets monthly usage quotas or cost accounting.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 7: FREE VS PRO & OPENROUTER -->
+        <section id="section-7" class="doc-section scroll-mt-24 space-y-6">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono text-xs font-semibold">07</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">Free vs Pro Plans & OpenRouter Routing</h2>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            Subscriptions are managed via <strong>Clerk Billing</strong> and checked in code with <code class="text-cyan-300">has({ plan: "pro" })</code>. Plan limits are defined in <code class="text-cyan-300">src/lib/plans.ts</code>.
+          </p>
+
+          <!-- Interactive Free vs Pro Toggle -->
+          <div class="glass-card rounded-2xl p-6 border border-cyan-500/20">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <h3 class="font-bold text-white text-lg">Plan & Quota Comparison</h3>
+              <div class="inline-flex p-1 rounded-xl bg-[#0b101b] border border-slate-700/80">
+                <button data-plan="all" class="plan-toggle-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">Both Plans</button>
+                <button data-plan="free" class="plan-toggle-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white border border-transparent">Free ($0)</button>
+                <button data-plan="pro" class="plan-toggle-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white border border-transparent">Pro ($9.99)</button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-800 text-slate-400 text-xs uppercase tracking-wider">
+                    <th class="py-3 pr-4">Parameter</th>
+                    <th class="py-3 px-4 plan-col-free text-cyan-300">Free ($0 / mo)</th>
+                    <th class="py-3 pl-4 plan-col-pro text-violet-300">Pro ($9.99 / mo)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/70">
+                  <tr>
+                    <td class="py-3.5 pr-4 text-slate-300 font-medium">Voice-overs per month</td>
+                    <td class="py-3.5 px-4 plan-col-free font-mono text-white">10</td>
+                    <td class="py-3.5 pl-4 plan-col-pro font-mono text-violet-300 font-semibold">300</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 pr-4 text-slate-300 font-medium">Library voices</td>
+                    <td class="py-3.5 px-4 plan-col-free text-slate-300">3 (US accent)</td>
+                    <td class="py-3.5 pl-4 plan-col-pro text-white">All 21 voices, 8 accents</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 pr-4 text-slate-300 font-medium">Cloned voices</td>
+                    <td class="py-3.5 px-4 plan-col-free font-mono text-white">1</td>
+                    <td class="py-3.5 pl-4 plan-col-pro text-emerald-300 font-semibold">Unlimited</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 pr-4 text-slate-300 font-medium">Fish Audio S2.1 route</td>
+                    <td class="py-3.5 px-4 plan-col-free font-mono text-xs text-cyan-300">fish-audio/s2.1-pro-free:free</td>
+                    <td class="py-3.5 pl-4 plan-col-pro font-mono text-xs text-violet-300">Paid Pro route (S2.1 / S3 Pro)</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 pr-4 text-slate-300 font-medium">Agent & Dialogue mode</td>
+                    <td class="py-3.5 px-4 plan-col-free text-emerald-400">Included</td>
+                    <td class="py-3.5 pl-4 plan-col-pro text-emerald-400">Included</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 pr-4 text-slate-300 font-medium">OpenRouter daily limit</td>
+                    <td class="py-3.5 px-4 plan-col-free text-slate-300">50 free requests / day</td>
+                    <td class="py-3.5 pl-4 plan-col-pro text-slate-300">Metered billing (Cost Meter)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Security Warning -->
+            <div class="mt-5 p-4 rounded-xl bg-amber-500/10 border border-amber-500/35 flex items-start gap-3">
+              <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+              </svg>
+              <div class="text-xs sm:text-sm text-amber-200/90 leading-relaxed">
+                <strong>Production Security Warning:</strong> When moving to paid API keys, proxy all OpenRouter calls through server-side <strong>Edge Functions</strong> (e.g., Supabase Edge Functions) so secret keys are never exposed in the client bundle.
+              </div>
+            </div>
+          </div>
+
+          <!-- Infographic 6 -->
+          <figure class="space-y-2.5">
+            <div class="infographic-frame" data-lightbox-index="5">
+              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_5.jpeg" alt="Free vs Pro plans and OpenRouter routing comparison" class="w-full h-auto block" loading="lazy" />
+              <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/40 text-[11px] text-cyan-300 backdrop-blur-md flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 8v6m-3-3h6"/></svg>
+                Zoom
+              </div>
+            </div>
+            <figcaption class="text-xs text-slate-400 text-center">Fig. 6 — Free vs Pro tiers, OpenRouter limits, and server-side Edge Functions security warning</figcaption>
+          </figure>
+        </section>
+
+        <!-- SECTION 8: FACE ID & NATIVE BUILD -->
+        <section id="section-8" class="doc-section scroll-mt-24 space-y-6">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 font-mono text-xs font-semibold">08</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">Expo Go vs Native Development Build (Face ID)</h2>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            Biometric authentication (<strong>Face ID</strong> on iOS / <strong>Fingerprint</strong> on Android) is unavailable in standard <strong>Expo Go</strong> and requires compiling a <strong>Native Development Build</strong> (<code class="text-cyan-300">npx expo run:ios --device</code>).
+          </p>
+
+          <!-- Infographic 7 -->
+          <figure class="space-y-2.5">
+            <div class="infographic-frame" data-lightbox-index="6">
+              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_6.jpeg" alt="Expo Go vs Native Development Build for Face ID" class="w-full h-auto block" loading="lazy" />
+              <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/40 text-[11px] text-cyan-300 backdrop-blur-md flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 8v6m-3-3h6"/></svg>
+                Zoom
+              </div>
+            </div>
+            <figcaption class="text-xs text-slate-400 text-center">Fig. 7 — Expo Go vs Native Development Build for Face ID biometric authentication</figcaption>
+          </figure>
+
+          <!-- iOS Troubleshooting cards -->
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl p-5">
+              <h3 class="font-semibold text-white mb-2 text-sm">"0 valid identities" Signing Error</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">Install the <strong>Apple WWDR CA G3</strong> intermediate certificate into the <code class="text-cyan-300">login</code> keychain (the legacy WWDR certificate has expired).</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <h3 class="font-semibold text-white mb-2 text-sm">Unsupported Entitlements</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">In <code class="text-cyan-300">app.json</code>, for a free Apple ID Personal Team, explicitly set <code class="text-cyan-300">"appleSignIn": false</code> and <code class="text-cyan-300">"enableRemoteNotifications": false</code>.</p>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5">
+            <div class="text-xs font-mono text-slate-400 mb-2">Locate your Team ID (OU=) on a free Personal Team:</div>
+            <pre class="bg-[#0b101b] border border-slate-800 rounded-xl p-3.5 overflow-x-auto text-xs text-cyan-300"><code>security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject</code></pre>
+          </div>
+        </section>
+
+        <!-- SECTION 9: PROJECT STRUCTURE & EXPLORER -->
+        <section id="section-9" class="doc-section scroll-mt-24 space-y-6">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-mono text-xs font-semibold">09</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">React Native / Expo Router Project Structure</h2>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            Expo Router maps every file inside <code class="text-cyan-300">src/app</code> directly to a screen. All business logic, hooks, state stores, and SQL migrations live outside the router directory. Select any module tab below to inspect it.
+          </p>
+
+          <!-- Interactive Tech Stack & Directory Explorer -->
+          <div class="glass-card rounded-2xl p-6 border border-blue-500/25">
+            <div id="dirTabs" class="flex flex-wrap gap-2 pb-4 border-b border-slate-800/80">
+              <!-- Populated by JS -->
+            </div>
+            <div id="dirPanel" class="mt-5 grid md:grid-cols-12 gap-5 items-start">
+              <div class="md:col-span-5 space-y-2">
+                <div id="dirPathBadge" class="inline-block px-2.5 py-1 rounded-lg bg-blue-500/15 border border-blue-500/30 font-mono text-xs text-blue-300"></div>
+                <h3 id="dirTitle" class="text-lg font-bold text-white"></h3>
+                <p id="dirDesc" class="text-sm text-slate-300 leading-relaxed"></p>
+              </div>
+              <div class="md:col-span-7">
+                <pre class="bg-[#0b101b] border border-slate-800 rounded-xl p-4 overflow-x-auto text-xs text-cyan-200 leading-relaxed"><code id="dirCode"></code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Infographic 8 -->
+          <figure class="space-y-2.5">
+            <div class="infographic-frame" data-lightbox-index="7">
+              <img src="https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_7.jpeg" alt="Timbr React Native and Expo Router directory map" class="w-full h-auto block" loading="lazy" />
+              <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/40 text-[11px] text-cyan-300 backdrop-blur-md flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 8v6m-3-3h6"/></svg>
+                Zoom
+              </div>
+            </div>
+            <figcaption class="text-xs text-slate-400 text-center">Fig. 8 — Timbr directory map (Expo Router, components, hooks, services, store, and schema.sql)</figcaption>
+          </figure>
+        </section>
+
+        <!-- SECTION 10: PROMPT LIBRARY -->
+        <section id="section-10" class="doc-section scroll-mt-24 space-y-6 pb-8">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-pink-500/15 border border-pink-500/30 text-pink-300 font-mono text-xs font-semibold">10</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">Module Generation Prompt Library</h2>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            Core prompts used to generate UI components, mutations, gesture handlers, and Timbo's self-verification loop.
+          </p>
+
+          <div class="space-y-4">
+            <div class="glass-card rounded-2xl p-5">
+              <div class="text-xs font-mono text-cyan-400 mb-2">1. Decorative Waveform Component (Waveform)</div>
+              <p class="text-sm text-slate-300 italic leading-relaxed">
+                "Create a decorative waveform that you see in screenshot in this file right here. Export it as <code class="not-italic text-cyan-300">Waveform</code> with props like <code class="not-italic text-cyan-300">bars, heights, color, seed, barWidth, gap, stretch</code>. Bar heights come from a sequence created by the seed so it looks the same on every render, and <code class="not-italic text-cyan-300">stretch</code> spreads the bar across the full width."
+              </p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <div class="text-xs font-mono text-blue-400 mb-2">2. Project Deletion Mutations (useLibraryMutations)</div>
+              <p class="text-sm text-slate-300 italic leading-relaxed">
+                "Create <code class="not-italic text-blue-300">src/hooks/mutations/useLibraryMutations</code> with <code class="not-italic text-blue-300">useDeleteProjects</code> calling <code class="not-italic text-blue-300">deleteProjects</code>, deleting cached audio, clearing the studio store project, and invalidating queries. Add <code class="not-italic text-blue-300">useConfirmDeleteProject</code>."
+              </p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <div class="text-xs font-mono text-violet-400 mb-2">3. Swipe-to-Delete Gesture (SwipeToDelete)</div>
+              <p class="text-sm text-slate-300 italic leading-relaxed">
+                "Use <code class="not-italic text-violet-300">react-native-gesture-handler</code> and wrap the root layout. Create <code class="not-italic text-violet-300">src/components/swipe-to-delete.tsx</code> with <code class="not-italic text-violet-300">ReanimatedSwipeable</code>, snapping open on a red trash button."
+              </p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <div class="text-xs font-mono text-emerald-400 mb-2">4. Timbo Agent Self-Reprompting</div>
+              <p class="text-sm text-slate-300 italic leading-relaxed">
+                "You haven't saved anything this turn. Call <code class="not-italic text-emerald-300">save_script</code> with the full script."
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="pt-6 pb-10 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+          <div><strong class="text-slate-300">Timbr</strong> — Agentic Voice-Over Studio • Interactive Technical Documentation</div>
+          <div class="font-mono text-slate-500">Expo SDK 58 • Clerk • Supabase • OpenRouter • Fish Audio S2.1</div>
+        </footer>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- LIGHTBOX MODAL -->
+  <div id="lightbox" class="fixed inset-0 z-[100] hidden bg-[#05080f]/95 backdrop-blur-xl flex flex-col items-center justify-center p-4">
+    <!-- Top bar -->
+    <div class="w-full max-w-6xl flex items-center justify-between pb-3 text-slate-300">
+      <div id="lightboxCounter" class="text-xs font-mono text-cyan-400">1 / 8</div>
+      <div class="flex items-center gap-2">
+        <button id="lightboxZoomBtn" class="px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-xs hover:border-cyan-400 transition">Zoom</button>
+        <button id="lightboxCloseBtn" class="p-2 rounded-lg bg-slate-800/80 border border-slate-700 hover:border-rose-400 hover:text-rose-300 transition" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Image container -->
+    <div class="relative flex-1 w-full max-w-6xl flex items-center justify-center overflow-auto">
+      <button id="lightboxPrev" class="absolute left-2 sm:left-4 z-10 p-3 rounded-full bg-slate-900/85 border border-slate-700 text-white hover:border-cyan-400 hover:text-cyan-300 transition" aria-label="Previous image">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+
+      <img id="lightboxImg" src="" alt="" class="max-h-[75vh] max-w-full rounded-xl border border-slate-700/80 shadow-2xl cursor-zoom-in select-none" />
+
+      <button id="lightboxNext" class="absolute right-2 sm:right-4 z-10 p-3 rounded-full bg-slate-900/85 border border-slate-700 text-white hover:border-cyan-400 hover:text-cyan-300 transition" aria-label="Next image">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <!-- Caption -->
+    <p id="lightboxCaption" class="mt-3 text-center text-sm text-slate-300 max-w-3xl"></p>
+  </div>
+
+  <!-- INTERACTIVE SCRIPTS -->
+  <script>
+    // ==============================
+    // 1. Mobile Sidebar Toggle
+    // ==============================
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+
+    function openSidebar() {
+      sidebar.classList.remove('-translate-x-full');
+      sidebarOverlay.classList.remove('hidden');
+    }
+    function closeSidebar() {
+      sidebar.classList.add('-translate-x-full');
+      sidebarOverlay.classList.add('hidden');
+    }
+    mobileMenuBtn.addEventListener('click', openSidebar);
+    closeSidebarBtn.addEventListener('click', closeSidebar);
+    sidebarOverlay.addEventListener('click', closeSidebar);
+    document.querySelectorAll('#sideNav a').forEach(a => a.addEventListener('click', closeSidebar));
+
+    // ==============================
+    // 2. Active Section Highlighting
+    // ==============================
+    const sections = document.querySelectorAll('.doc-section');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          navLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+          });
+        }
+      });
+    }, { rootMargin: '-20% 0px -65% 0px', threshold: 0.05 });
+
+    sections.forEach(sec => observer.observe(sec));
+
+    // ==============================
+    // 3. Quick Search Filter
+    // ==============================
+    const docSearch = document.getElementById('docSearch');
+    const clearSearch = document.getElementById('clearSearch');
+    const searchStatus = document.getElementById('searchStatus');
+
+    function filterSections() {
+      const q = docSearch.value.trim().toLowerCase();
+      clearSearch.classList.toggle('hidden', q === '');
+      if (!q) {
+        sections.forEach(s => s.classList.remove('hidden'));
+        searchStatus.classList.add('hidden');
+        return;
+      }
+      let matches = 0;
+      sections.forEach(s => {
+        const hit = s.innerText.toLowerCase().includes(q);
+        s.classList.toggle('hidden', !hit);
+        if (hit) matches++;
+      });
+      searchStatus.classList.remove('hidden');
+      searchStatus.textContent = matches > 0
+        ? `Matching sections: ${matches}`
+        : 'No matches found';
+    }
+    docSearch.addEventListener('input', filterSections);
+    clearSearch.addEventListener('click', () => {
+      docSearch.value = '';
+      filterSections();
+      docSearch.focus();
+    });
+
+    // ==============================
+    // 4. Lightbox Modal for 8 Infographics
+    // ==============================
+    const infographics = [
+      { src: 'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_3.jpeg', caption: 'Fig. 1 — Overall Timbr architecture: Timbo core connected to Expo, Clerk, Supabase, and OpenRouter' },
+      { src: 'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_1.jpeg', caption: 'Fig. 2 — Agentic studio pipeline: from idea prompt to Fish Audio S2.1 synthesis' },
+      { src: 'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_2.jpeg', caption: 'Fig. 3 — Visual state grid for Timbo (Orb and Mic-Stand): Idle, Thinking, Done, Error' },
+      { src: 'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_3_1.jpeg', caption: 'Fig. 4 — Voice cloning and two-speaker dialogues (Host / Guest)' },
+      { src: 'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_4.jpeg', caption: 'Fig. 5 — Supabase schema: Clerk JWT, RLS, cascade deletes, Signed URLs, and usage_events vault' },
+      { src: 'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_5.jpeg', caption: 'Fig. 6 — Free vs Pro tiers, OpenRouter limits, and server-side Edge Functions security warning' },
+      { src: 'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_6.jpeg', caption: 'Fig. 7 — Expo Go vs Native Development Build for Face ID biometric authentication' },
+      { src: 'https://sxidsvit.github.io/tech-knowledge-base/agentic-voice-over-studio/infographics/gemini_generated_image_642ac0e965c4512e_7.jpeg', caption: 'Fig. 8 — Timbr directory map in React Native and Expo Router' },
+    ];
+
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    const lightboxCounter = document.getElementById('lightboxCounter');
+    const lightboxZoomBtn = document.getElementById('lightboxZoomBtn');
+    let currentLightboxIdx = 0;
+
+    function showLightbox(idx) {
+      currentLightboxIdx = (idx + infographics.length) % infographics.length;
+      const item = infographics[currentLightboxIdx];
+      lightboxImg.src = item.src;
+      lightboxImg.alt = item.caption;
+      lightboxCaption.textContent = item.caption;
+      lightboxCounter.textContent = `${currentLightboxIdx + 1} / ${infographics.length}`;
+      lightboxImg.classList.remove('zoomed');
+      lightboxZoomBtn.textContent = 'Zoom';
+      lightbox.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function hideLightbox() {
+      lightbox.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('.infographic-frame').forEach(el => {
+      el.addEventListener('click', () => showLightbox(Number(el.dataset.lightboxIndex)));
+    });
+    document.getElementById('lightboxCloseBtn').addEventListener('click', hideLightbox);
+    document.getElementById('lightboxPrev').addEventListener('click', () => showLightbox(currentLightboxIdx - 1));
+    document.getElementById('lightboxNext').addEventListener('click', () => showLightbox(currentLightboxIdx + 1));
+
+    function toggleZoom() {
+      const zoomed = lightboxImg.classList.toggle('zoomed');
+      lightboxZoomBtn.textContent = zoomed ? 'Reset' : 'Zoom';
+    }
+    lightboxZoomBtn.addEventListener('click', toggleZoom);
+    lightboxImg.addEventListener('click', toggleZoom);
+
+    document.addEventListener('keydown', (e) => {
+      if (lightbox.classList.contains('hidden')) return;
+      if (e.key === 'Escape') hideLightbox();
+      if (e.key === 'ArrowRight') showLightbox(currentLightboxIdx + 1);
+      if (e.key === 'ArrowLeft') showLightbox(currentLightboxIdx - 1);
+    });
+
+    // ==============================
+    // 5. Interactive Timbo State Switcher
+    // ==============================
+    let timboMode = 'orb';
+    let timboState = 'idle';
+
+    const timboData = {
+      idle: {
+        color: '#22d3ee',
+        ring: 'rgba(34,211,238,0.45)',
+        grad: 'radial-gradient(circle at 30% 30%, #67e8f9, #0284c7 65%, #0f172a)',
+        orb: { title: 'Awaiting Input', desc: 'Calm cyan glow. Shown on the Studio / New voice-over screens when ready to accept an idea for a new script.', ctx: 'Studio / New voice-over' },
+        mic: { title: 'Ready to Record', desc: 'Mic-stand in standby on the empty library screen or right before recording a voice cloning sample.', ctx: 'Empty Library / Ready to record' },
+        icon: '<circle cx="9" cy="10" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.5" fill="currentColor" stroke="none"/><path stroke-linecap="round" d="M8.5 15c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/>'
+      },
+      thinking: {
+        color: '#f59e0b',
+        ring: 'rgba(245,158,11,0.5)',
+        grad: 'radial-gradient(circle at 30% 30%, #fde68a, #d97706 65%, #0f172a)',
+        orb: { title: 'Agent Thinking', desc: 'Amber orbital indicator active while the AI agent runs tool calls, web research, or speech synthesis.', ctx: 'Agent working / recording' },
+        mic: { title: 'Cloning Voice', desc: 'Recording or processing the 10–30 second M4A sample and generating the preview audio clip.', ctx: 'Cloning your voice' },
+        icon: '<circle cx="9" cy="10" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.4" fill="currentColor" stroke="none"/><path stroke-linecap="round" d="M9 15.5h6"/>'
+      },
+      done: {
+        color: '#10b981',
+        ring: 'rgba(16,185,129,0.5)',
+        grad: 'radial-gradient(circle at 30% 30%, #6ee7b7, #059669 65%, #0f172a)',
+        orb: { title: 'Done!', desc: 'Emerald glow when a script draft is saved, the Pro plan card is displayed, or recording completes.', ctx: 'Home / Pro plan card' },
+        mic: { title: 'Voice Cloned', desc: 'The sample and preview clip are stored in Supabase Storage. The new voice is now selectable across the app.', ctx: 'Voice cloned' },
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>'
+      },
+      error: {
+        color: '#f43f5e',
+        ring: 'rgba(244,63,94,0.5)',
+        grad: 'radial-gradient(circle at 30% 30%, #fda4af, #e11d48 65%, #0f172a)',
+        orb: { title: 'Reply / Recording Error', desc: 'Coral-red alert triggered on OpenRouter rate limits (429), offline state, or failed audio generation.', ctx: 'Failed reply / recording' },
+        mic: { title: 'Cloning Failed', desc: 'Unable to upload or process sample.m4a. Prompts the user to retry recording.', ctx: 'Cloning failed' },
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v5m0 3.5h.01"/>'
+      }
+    };
+
+    function renderTimbo() {
+      const d = timboData[timboState];
+      const modeInfo = d[timboMode];
+      document.getElementById('timboGlow').style.background = d.color;
+      document.getElementById('timboRing').style.borderColor = d.ring;
+      document.getElementById('timboAvatar').style.background = d.grad;
+      document.getElementById('timboIcon').innerHTML = timboMode === 'mic' && timboState === 'idle'
+        ? '<path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/>'
+        : d.icon;
+      document.getElementById('timboBadge').textContent = `${timboState.toUpperCase()} • ${timboMode === 'orb' ? 'ORB' : 'MIC-STAND'}`;
+      document.getElementById('timboTitle').textContent = modeInfo.title;
+      document.getElementById('timboDesc').textContent = modeInfo.desc;
+      document.getElementById('timboContext').textContent = modeInfo.ctx;
+    }
+
+    document.querySelectorAll('.timbo-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        timboMode = btn.dataset.timboMode;
+        document.querySelectorAll('.timbo-mode-btn').forEach(b => {
+          b.className = 'timbo-mode-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white border border-transparent';
+        });
+        btn.className = 'timbo-mode-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+        renderTimbo();
+      });
+    });
+
+    document.querySelectorAll('.timbo-state-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        timboState = btn.dataset.timboState;
+        document.querySelectorAll('.timbo-state-btn').forEach(b => {
+          b.className = 'timbo-state-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition bg-slate-800/80 text-slate-300 border border-slate-700';
+        });
+        btn.className = 'timbo-state-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition bg-cyan-500/20 text-cyan-300 border border-cyan-400/50';
+        renderTimbo();
+      });
+    });
+
+    // ==============================
+    // 6. Interactive 8-Step Voice Cloning Stepper
+    // ==============================
+    const cloneSteps = [
+      { title: 'Record sample.m4a (10–30 s)', desc: 'The user records clean speech directly on the phone via expo-audio in M4A (AAC) format. Recording stops automatically at 30 seconds.', code: 'const audioUri = recorder.uri; // sample.m4a (AAC, <= 30s)' },
+      { title: 'Synthesize test line with input_references', desc: 'There is no separate "create voice" API. The sample is base64-encoded and sent inline to /audio/speech inside input_references.', code: 'input_references: [{ type: "input_audio", input_audio: { data: base64, format: "m4a" } }]' },
+      { title: 'Preview the generated MP3', desc: 'The app immediately plays back the synthesized test line so the user can evaluate cloning quality before saving.', code: 'await AudioPlayer.play(previewMp3Uri);' },
+      { title: 'Upload files to Supabase Storage', desc: 'Both files are uploaded to the private audio bucket under the user folder so future previews do not consume API requests.', code: 'audio/<user_id>/voices/<id>/sample.m4a + preview.mp3' },
+      { title: 'Insert into voices table (no fish_voice_id)', desc: 'A row is inserted into the voices table. fish_voice_id stays empty because Fish Audio clones the voice inline from the sample on each call.', code: 'INSERT INTO voices (user_id, name, clip_path) VALUES (...);' },
+      { title: 'Cache the sample locally on device', desc: 'sample.m4a is cached once via expo-file-system to avoid re-downloading it for every subsequent generation.', code: 'FileSystem.cacheDirectory + `voices/${id}/sample.m4a`' },
+      { title: 'One request per sentence', desc: 'The approved script is split by regex into individual sentences, each synthesized in parallel.', code: 'const parts = await Promise.all(splitSentences(script).map(createSpeech));' },
+      { title: 'Concatenate MP3s with a 0.7 s pause', desc: 'Generated MP3 chunks are joined into a single audio file with a natural 0.7-second silence between sentences.', code: 'const finalMp3 = joinMp3(parts, { pauseSeconds: 0.7 });' }
+    ];
+
+    let activeStep = 0;
+    const stepPills = document.getElementById('stepPills');
+
+    function renderStepper() {
+      stepPills.innerHTML = cloneSteps.map((s, i) => `
+        <button data-step="${i}" class="py-2 rounded-lg text-xs font-mono font-bold transition border ${
+          i === activeStep
+            ? 'bg-gradient-to-r from-cyan-500/25 to-violet-500/25 border-cyan-400 text-cyan-200 shadow-cyan-sm'
+            : i < activeStep
+            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+            : 'bg-[#0b101b] border-slate-700/80 text-slate-400 hover:border-slate-500'
+        }">${i + 1}</button>
+      `).join('');
+
+      const s = cloneSteps[activeStep];
+      document.getElementById('stepperProgressText').textContent = `Step ${activeStep + 1} of ${cloneSteps.length}`;
+      document.getElementById('stepperBar').style.width = `${((activeStep + 1) / cloneSteps.length) * 100}%`;
+      document.getElementById('activeStepNum').textContent = String(activeStep + 1).padStart(2, '0');
+      document.getElementById('activeStepTitle').textContent = s.title;
+      document.getElementById('activeStepDesc').textContent = s.desc;
+      document.getElementById('activeStepCode').textContent = s.code;
+      document.getElementById('prevStepBtn').disabled = activeStep === 0;
+      document.getElementById('nextStepBtn').textContent = activeStep === cloneSteps.length - 1 ? 'Restart ↺' : 'Next Step →';
+
+      stepPills.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeStep = Number(btn.dataset.step);
+          renderStepper();
+        });
+      });
+    }
+
+    document.getElementById('prevStepBtn').addEventListener('click', () => {
+      if (activeStep > 0) { activeStep--; renderStepper(); }
+    });
+    document.getElementById('nextStepBtn').addEventListener('click', () => {
+      activeStep = (activeStep + 1) % cloneSteps.length;
+      renderStepper();
+    });
+    renderStepper();
+
+    // ==============================
+    // 7. Interactive Free vs Pro Toggle
+    // ==============================
+    document.querySelectorAll('.plan-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.plan;
+        document.querySelectorAll('.plan-toggle-btn').forEach(b => {
+          b.className = 'plan-toggle-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white border border-transparent';
+        });
+        btn.className = 'plan-toggle-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+
+        document.querySelectorAll('.plan-col-free').forEach(el => {
+          el.classList.toggle('hidden', mode === 'pro');
+        });
+        document.querySelectorAll('.plan-col-pro').forEach(el => {
+          el.classList.toggle('hidden', mode === 'free');
+        });
+      });
+    });
+
+    // ==============================
+    // 8. Interactive Directory & Tech Stack Explorer
+    // ==============================
+    const dirItems = [
+      { key: 'tabs', label: 'app/(tabs)', path: 'src/app/(tabs)/', title: 'Native Tabs', desc: 'Four primary screens styled natively with Liquid Glass (iOS) and Material Bar (Android).', code: 'src/app/(tabs)/\n├── _layout.tsx    // NativeTabs (Expo Router)\n├── index.tsx      // Home (greeting, Continue draft)\n├── studio.tsx     // Chat with Timbo agent\n├── voices.tsx     // 21 library voices + clones\n└── library.tsx    // Recordings list, SwipeToDelete' },
+      { key: 'clone', label: 'clone', path: 'src/app/clone.tsx', title: 'Voice Cloning', desc: 'Step-by-step screen to record a 10–30 s M4A sample, preview audio, and save the clone.', code: 'src/app/clone.tsx\n• M4A (AAC) recording via expo-audio\n• Preview generation with input_references\n• Name & photo picker (expo-image-picker)\n• Exit guard via usePreventRemove' },
+      { key: 'new', label: 'new', path: 'src/app/new.tsx', title: 'New Project', desc: 'Modal sheet for quickly starting a voice-over from an idea prompt or preset.', code: 'src/app/new.tsx\n• Idea prompt input\n• Preset selector (e.g. Explainer 30s)\n• Format picker (solo / dialogue)' },
+      { key: 'record', label: 'record', path: 'src/app/record.tsx', title: 'Approve & Record', desc: 'Script approval gate before triggering speech synthesis on Fish Audio.', code: 'src/app/record.tsx\n• Host & Guest voice selection\n• Playback speed slider\n• Updates approved_at & triggers generation' },
+      { key: 'generation', label: 'generation', path: 'src/app/generation/[id].tsx', title: 'Player & Subtitles', desc: 'MP3 playback, animated Waveform, synchronized live subtitles, and export.', code: 'src/app/generation/[id].tsx\n• Fetches Signed URL from Supabase Storage\n• Decorative Waveform component\n• Share Sheet for MP3 export' },
+      { key: 'components', label: 'components', path: 'src/components/', title: 'UI Components', desc: 'Reusable UI primitives including the Timbo mascot and swipe-to-delete wrapper.', code: 'src/components/\n├── timbo.tsx           // 4 states × 2 modes\n├── waveform.tsx        // Seeded waveform bars\n├── swipe-to-delete.tsx // ReanimatedSwipeable\n├── avatar.tsx          // User avatar\n└── card-picture.tsx    // Gradient voice card' },
+      { key: 'hooks', label: 'hooks', path: 'src/hooks/', title: 'Hooks & Mutations', desc: 'TanStack Query hooks and the core Timbo AI agent execution loop.', code: 'src/hooks/\n├── queries/      // useQuery (keyed by clerk_id)\n├── mutations/    // useDeleteProjects, useConfirmDeleteProject\n└── use-agent.ts  // Tool calling & web research loop' },
+      { key: 'services', label: 'lib/services', path: 'src/lib/services/', title: 'Services & API', desc: 'Pure async service functions for Supabase, OpenRouter, and Fish Audio.', code: 'src/lib/services/\n├── agent.ts         // Self-reprompting, plainText()\n├── projects.ts      // Project CRUD\n├── generations.ts   // splitSentences, joinMp3 (0.7s)\n└── script-guards.ts // Script validation' },
+      { key: 'store', label: 'store', path: 'src/store/studio-store.ts', title: 'Zustand Store', desc: 'Global client state for the active project, selected voices, and speech speed.', code: 'useStudioStore:\n• projectId: string | null\n• voice: Voice       // primary (Host)\n• guestVoice: Voice  // secondary (Guest)\n• speed: number      // playback speed' },
+      { key: 'schema', label: 'schema.sql', path: 'scripts/schema.sql', title: 'Supabase DB Schema', desc: 'SQL migrations for tables, enums, RLS policies, and the private audio bucket.', code: 'Tables:\n• users (clerk_id PK)\n• projects (cascade delete)\n• messages\n• voices (clip_path, photo_path)\n• generations (turns jsonb, cost_usd)\n• usage_events (decoupled quota tracking)' }
+    ];
+
+    let activeDir = 0;
+    const dirTabs = document.getElementById('dirTabs');
+
+    function renderDirExplorer() {
+      dirTabs.innerHTML = dirItems.map((item, i) => `
+        <button data-dir="${i}" class="px-3 py-1.5 rounded-lg text-xs font-mono transition border ${
+          i === activeDir
+            ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
+            : 'bg-[#0b101b] border-slate-700/80 text-slate-400 hover:text-white hover:border-slate-500'
+        }">${item.label}</button>
+      `).join('');
+
+      const item = dirItems[activeDir];
+      document.getElementById('dirPathBadge').textContent = item.path;
+      document.getElementById('dirTitle').textContent = item.title;
+      document.getElementById('dirDesc').textContent = item.desc;
+      document.getElementById('dirCode').textContent = item.code;
+
+      dirTabs.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeDir = Number(btn.dataset.dir);
+          renderDirExplorer();
+        });
+      });
+    }
+    renderDirExplorer();
+  </script>
+</body>
+</html>
