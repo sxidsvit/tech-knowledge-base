@@ -12,7 +12,7 @@
 
 ## Documentation
 
-- 🌐 [Full online technical documentation of the project (HTML)](https://sxidsvit.github.io/tech-knowledge-base/ai-mobile-miles/docs/interactive_documentation.html)
+- 🌐 [Full online technical documentation of the project (HTML)](https://sxidsvit.github.io/tech-knowledge-base/ai-mobile-miles/docs/interactive_documentation_v2.html)
 
 ---
 
