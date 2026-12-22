@@ -20,6 +20,6 @@
 
 ---
 
-📄 [Project t- technical documentation (PDF)](./docs/technical_specification_ai_development_guide_miles_uber_clone-EN.pdf)
+- 📄 [Project t- technical documentation (PDF)](./docs/technical_specification_ai_development_guide_miles_uber_clone-EN.pdf)
 
 ---
