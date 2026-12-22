@@ -23,3 +23,9 @@
 - 📄 [Project t- technical documentation (PDF)](./docs/technical_specification_ai_development_guide_miles_uber_clone-EN.pdf)
 
 ---
+
+### Skydive internal device, interaction loop with Claude Opus 5.6 and Human, installation and setup
+
+![Skydive  interaction loop ](./infographics/skydive_human_in_the_loop_setup.jpeg)
+
+---
