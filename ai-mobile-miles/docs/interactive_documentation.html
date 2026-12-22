@@ -141,7 +141,7 @@
       <div class="lg:col-span-5">
         <button type="button" onclick="openLightbox(3)" class="infographic-card group relative w-full rounded-2xl overflow-hidden border border-slate-700/80 bg-card shadow-2xl text-left focus:outline-none focus:ring-2 focus:ring-sky-400">
           <img
-            src="https://i.postimg.cc/bJW0yjw8/miles-overall-architecture.jpg"
+            src="https://sxidsvit.github.io/tech-knowledge-base/ai-mobile-miles/infographics/miles_overall_architecture.jpeg"
             alt="Overall Miles Architecture Infographic"
             class="w-full aspect-video object-cover"
             onerror="this.src='https://placehold.co/1280x720/101726/38bdf8?text=Miles+Overall+Architecture'"
@@ -314,11 +314,11 @@
       </div>
       <div class="lg:col-span-6 grid sm:grid-cols-2 gap-4">
         <button type="button" onclick="openLightbox(7)" class="infographic-card rounded-xl overflow-hidden border border-slate-700 bg-slate-950 text-left">
-          <img src="https://i.postimg.cc/HnMwjPrn/planning-and-interview-workflow.jpg" alt="Planning workflow" class="w-full aspect-video object-cover" />
+          <img src="https://sxidsvit.github.io/tech-knowledge-base/ai-mobile-miles/infographics/planning_and_interview_workflow.jpeg" alt="Planning workflow" class="w-full aspect-video object-cover" />
           <div class="p-3 text-xs font-mono text-slate-300">planning_and_interview_workflow</div>
         </button>
         <button type="button" onclick="openLightbox(9)" class="infographic-card rounded-xl overflow-hidden border border-slate-700 bg-slate-950 text-left">
-          <img src="https://i.postimg.cc/yxRmWrDZ/Schedule-the-app.webp" alt="Schedule the app" class="w-full aspect-video object-cover" />
+          <img src="https://sxidsvit.github.io/tech-knowledge-base/ai-mobile-miles/infographics/Schedule_the_app.webp" alt="Schedule the app" class="w-full aspect-video object-cover" />
           <div class="p-3 text-xs font-mono text-slate-300">Schedule_the_app</div>
         </button>
       </div>
@@ -340,11 +340,11 @@
       </div>
       <div class="lg:col-span-6 grid sm:grid-cols-2 gap-4">
         <button type="button" onclick="openLightbox(1)" class="infographic-card rounded-xl overflow-hidden border border-slate-700 bg-slate-950 text-left">
-          <img src="https://i.postimg.cc/FR8brQHQ/database-schema-and-relations.jpg" alt="Database schema" class="w-full aspect-video object-cover" />
+          <img src="https://sxidsvit.github.io/tech-knowledge-base/ai-mobile-miles/infographics/database_schema_and_relations.jpeg" alt="Database schema" class="w-full aspect-video object-cover" />
           <div class="p-3 text-xs font-mono text-slate-300">database_schema_and_relations</div>
         </button>
         <button type="button" onclick="openLightbox(2)" class="infographic-card rounded-xl overflow-hidden border border-slate-700 bg-slate-950 text-left">
-          <img src="https://i.postimg.cc/XJmKj0YW/dispatch-and-live-gps-tracking.jpg" alt="Dispatch & GPS" class="w-full aspect-video object-cover" />
+          <img src="https://sxidsvit.github.io/tech-knowledge-base/ai-mobile-miles/infographics/dispatch_and_live_gps_tracking.jpeg" alt="Dispatch & GPS" class="w-full aspect-video object-cover" />
           <div class="p-3 text-xs font-mono text-slate-300">dispatch_and_live_gps_tracking</div>
         </button>
       </div>
@@ -363,7 +363,7 @@
       </div>
       <div class="lg:col-span-6">
         <button type="button" onclick="openLightbox(4)" class="infographic-card rounded-xl overflow-hidden border border-slate-700 bg-slate-950 text-left w-full">
-          <img src="https://i.postimg.cc/D0GrmYS3/multi-agent-dev-review-and-testing.jpg" alt="Multi-agent dev review" class="w-full aspect-video object-cover" />
+          <img src="https://sxidsvit.github.io/tech-knowledge-base/ai-mobile-miles/infographics/multi_agent_dev_review_and_testing.jpeg" alt="Multi-agent dev review" class="w-full aspect-video object-cover" />
           <div class="p-3 text-xs font-mono text-slate-300">multi_agent_dev_review_and_testing</div>
         </button>
       </div>
@@ -479,8 +479,8 @@
     Copied to clipboard
   </div>
 
-  <script>
-    // All 10 infographics from the technical specification
+    // All 10 infographics from the technical specification (hosted on GitHub Pages)
+    const BASE_IMG_URL = 'https://sxidsvit.github.io/tech-knowledge-base/ai-mobile-miles/infographics/';
     const INFOGRAPHICS = [
       {
         num: 1,
@@ -489,8 +489,8 @@
         sectionRu: 'Раздел 7.10',
         purposeEn: 'Animated 3D landing pages with scroll-linked car motion, rotating map phone, and mascot.',
         purposeRu: 'Анимированные 3D-лендинги со скролл-анимацией авто, вращающимся смартфоном и маскотом.',
-        img: 'https://i.postimg.cc/k4zNJdXh/animated-3d-landings-and-mascot.jpg',
-        page: 'https://postimg.cc/mz31jJ9Q'
+        img: `${BASE_IMG_URL}animated_3d_landings_and_mascot.jpeg`,
+        page: `${BASE_IMG_URL}animated_3d_landings_and_mascot.jpeg`
       },
       {
         num: 2,
@@ -499,8 +499,8 @@
         sectionRu: 'Раздел 5.2',
         purposeEn: 'Database schema & real-time relations for riders, drivers, rides, and dispatch.',
         purposeRu: 'Схема таблиц и связей реального времени для пассажиров, водителей, поездок и диспетчеризации.',
-        img: 'https://i.postimg.cc/FR8brQHQ/database-schema-and-relations.jpg',
-        page: 'https://postimg.cc/phQ5C4j0'
+        img: `${BASE_IMG_URL}database_schema_and_relations.jpeg`,
+        page: `${BASE_IMG_URL}database_schema_and_relations.jpeg`
       },
       {
         num: 3,
@@ -509,8 +509,8 @@
         sectionRu: 'Раздел 5.3',
         purposeEn: 'Sequential driver matching, live GPS updates, cancellation window, and in-app chat.',
         purposeRu: 'Пошаговый подбор водителя, живые GPS-координаты, окно отмены и чат в приложении.',
-        img: 'https://i.postimg.cc/XJmKj0YW/dispatch-and-live-gps-tracking.jpg',
-        page: 'https://postimg.cc/7G1J9dzt'
+        img: `${BASE_IMG_URL}dispatch_and_live_gps_tracking.jpeg`,
+        page: `${BASE_IMG_URL}dispatch_and_live_gps_tracking.jpeg`
       },
       {
         num: 4,
@@ -519,8 +519,8 @@
         sectionRu: 'Раздел 0',
         purposeEn: 'Overall Miles architecture, tech stack, and notebook topic map.',
         purposeRu: 'Общая архитектура Miles, технологический стек и карта тем блокнота.',
-        img: 'https://i.postimg.cc/bJW0yjw8/miles-overall-architecture.jpg',
-        page: 'https://postimg.cc/BL5PpkFw'
+        img: `${BASE_IMG_URL}miles_overall_architecture.jpeg`,
+        page: `${BASE_IMG_URL}miles_overall_architecture.jpeg`
       },
       {
         num: 5,
@@ -529,8 +529,8 @@
         sectionRu: 'Раздел 6',
         purposeEn: 'Closed loop of feature implementation, automated review, batch fixes, and GitHub merge.',
         purposeRu: 'Замкнутый цикл реализации фич, авторевью, пакетных исправлений и мержа в GitHub.',
-        img: 'https://i.postimg.cc/D0GrmYS3/multi-agent-dev-review-and-testing.jpg',
-        page: 'https://postimg.cc/SYy2vdLg'
+        img: `${BASE_IMG_URL}multi_agent_dev_review_and_testing.jpeg`,
+        page: `${BASE_IMG_URL}multi_agent_dev_review_and_testing.jpeg`
       },
       {
         num: 6,
@@ -539,8 +539,8 @@
         sectionRu: 'Раздел 2',
         purposeEn: 'Coordination workflow across Claude Opus 5.6, OpenAI Skydive, and CodeRabbit.',
         purposeRu: 'Координация работы Claude Opus 5.6, OpenAI Skydive и CodeRabbit.',
-        img: 'https://i.postimg.cc/ZnN80DWY/Multi-agent_app_development_and_testing.webp',
-        page: 'https://postimg.cc/30K4c1jz'
+        img: `${BASE_IMG_URL}Multi-agent_app_development_and_testing%20.webp`,
+        page: `${BASE_IMG_URL}Multi-agent_app_development_and_testing%20.webp`
       },
       {
         num: 7,
@@ -549,8 +549,8 @@
         sectionRu: 'Раздел 5.2',
         purposeEn: 'Passenger vs. driver onboarding flows with role personalization and haptics.',
         purposeRu: 'Онбординг пассажира и водителя с персонализацией ролей и тактильным откликом.',
-        img: 'https://i.postimg.cc/PJDWNFCr/onboarding-and-role-flows.jpg',
-        page: 'https://postimg.cc/T5RL40jZ'
+        img: `${BASE_IMG_URL}onboarding_and_role_flows.jpeg`,
+        page: `${BASE_IMG_URL}onboarding_and_role_flows.jpeg`
       },
       {
         num: 8,
@@ -559,8 +559,8 @@
         sectionRu: 'Раздел 3',
         purposeEn: 'Batched interview planning, ASSUMPTION tracking, and plan.md blueprint.',
         purposeRu: 'Интервью батчами, фиксация ASSUMPTION и спецификация plan.md.',
-        img: 'https://i.postimg.cc/HnMwjPrn/planning-and-interview-workflow.jpg',
-        page: 'https://postimg.cc/CnFBQ7Hp'
+        img: `${BASE_IMG_URL}planning_and_interview_workflow.jpeg`,
+        page: `${BASE_IMG_URL}planning_and_interview_workflow.jpeg`
       },
       {
         num: 9,
@@ -569,8 +569,8 @@
         sectionRu: 'Раздел 7.12',
         purposeEn: 'Catalog setup, paywall configuration, and sandbox purchase testing.',
         purposeRu: 'Настройка каталогов, paywall и тестирование покупок в sandbox.',
-        img: 'https://i.postimg.cc/6qZrT182/revenuecat-and-skydive-setup.jpg',
-        page: 'https://postimg.cc/PvtpRyzT'
+        img: `${BASE_IMG_URL}revenuecat_and_skydive_setup.jpeg`,
+        page: `${BASE_IMG_URL}revenuecat_and_skydive_setup.jpeg`
       },
       {
         num: 10,
@@ -579,8 +579,8 @@
         sectionRu: 'Раздел 3',
         purposeEn: 'Project schedule and stage-by-stage breakdown from planning to release.',
         purposeRu: 'Расписание проекта и поэтапная декомпозиция от планирования до релиза.',
-        img: 'https://i.postimg.cc/yxRmWrDZ/Schedule-the-app.webp',
-        page: 'https://postimg.cc/9wWRnbtm'
+        img: `${BASE_IMG_URL}Schedule_the_app.webp`,
+        page: `${BASE_IMG_URL}Schedule_the_app.webp`
       }
     ];
 
@@ -875,7 +875,7 @@
         lbPrev: 'Prev',
         lbNext: 'Next',
         lbClose: 'Close',
-        lbOpenPostimages: 'Open on Postimages ↗'
+        lbOpenPostimages: 'Open Image ↗'
       },
       ru: {
         navTopics: 'Темы',
@@ -958,7 +958,7 @@
         lbPrev: 'Назад',
         lbNext: 'Далее',
         lbClose: 'Закрыть',
-        lbOpenPostimages: 'Открыть на Postimages ↗'
+        lbOpenPostimages: 'Открыть изображение ↗'
       }
     };
     let currentLang = 'en';
