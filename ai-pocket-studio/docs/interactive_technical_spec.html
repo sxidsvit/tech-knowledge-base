@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open Field — AI Pocket Studio | Technical Specification</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#090b10',
+            surface: '#111520',
+            surfaceLight: '#171c2b',
+            accent: '#38bdf8',
+            accentGlow: '#0ea5e9',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090b10;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+    .glass-card {
+      background: rgba(17, 21, 32, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .img-zoom {
+      cursor: zoom-in;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .img-zoom:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 40px -15px rgba(56, 189, 248, 0.25);
+    }
+    pre::-webkit-scrollbar {
+      height: 6px;
+    }
+    pre::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#090b10]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+      <a href="#top" class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 text-sm font-extrabold text-slate-950 shadow-lg shadow-sky-500/20">
+          OF
+        </div>
+        <div>
+          <span class="block text-sm font-bold tracking-tight text-white">Open Field</span>
+          <span class="block text-[11px] text-slate-400" data-i18n="nav_subtitle">AI Pocket Studio • Tech Spec</span>
+        </div>
+      </a>
+
+      <!-- Desktop Anchor Links -->
+      <nav class="hidden items-center gap-5 text-xs font-medium text-slate-300 lg:flex">
+        <a href="#purpose" class="hover:text-sky-400 transition" data-i18n="nav_purpose">Назначение</a>
+        <a href="#stack" class="hover:text-sky-400 transition" data-i18n="nav_stack">Стек</a>
+        <a href="#design" class="hover:text-sky-400 transition" data-i18n="nav_design">Дизайн</a>
+        <a href="#architecture" class="hover:text-sky-400 transition" data-i18n="nav_arch">Архитектура</a>
+        <a href="#code" class="hover:text-sky-400 transition" data-i18n="nav_code">Код и ENV</a>
+        <a href="#prompts" class="hover:text-sky-400 transition" data-i18n="nav_prompts">Промпты</a>
+      </nav>
+
+      <!-- Language Switcher -->
+      <div class="flex items-center gap-2">
+        <button
+          id="langToggle"
+          type="button"
+          class="flex items-center gap-2 rounded-full border border-sky-500/40 bg-sky-500/10 px-3.5 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/20 active:scale-95"
+          aria-label="Switch language"
+        >
+          <span id="langBadgeRU" class="rounded-full bg-sky-400 px-2 py-0.5 text-slate-950">RU</span>
+          <span id="langBadgeEN" class="px-2 py-0.5 text-slate-400">EN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="top" class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-16">
+
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-br from-[#111827] via-[#0d1322] to-[#090b10] p-6 sm:p-10 lg:p-12 shadow-2xl">
+      <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-sky-500/15 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl"></div>
+
+      <div class="relative z-10 max-w-4xl space-y-6">
+        <div class="inline-flex items-center gap-2 rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-xs font-medium text-sky-300">
+          <span class="h-2 w-2 rounded-full bg-sky-400 animate-pulse"></span>
+          <span data-i18n="hero_badge">Техническая спецификация • В разработке (iOS & Android)</span>
+        </div>
+
+        <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+          Open Field: <span class="bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent">AI Pocket Studio</span>
+        </h1>
+
+        <p class="max-w-3xl text-base leading-relaxed text-slate-300 sm:text-lg" data-i18n="hero_desc">
+          Независимое коммерческое мобильное приложение («карманная AI-студия») — упрощённый мобильный аналог Higgsfield для генерации изображений, видео и кинематографических эффектов с фоновым выполнением задач через Inngest и нулевой наценкой через Vercel AI Gateway.
+        </p>
+
+        <!-- Passport Metadata Cards -->
+        <div class="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-3">
+          <div class="rounded-2xl border border-slate-800/90 bg-slate-900/60 p-4">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400" data-i18n="meta_status_label">Статус</p>
+            <p class="mt-1 text-sm font-semibold text-white" data-i18n="meta_status_val">В разработке (закрытый доступ / превью)</p>
+          </div>
+          <div class="rounded-2xl border border-slate-800/90 bg-slate-900/60 p-4">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400" data-i18n="meta_type_label">Тип приложения</p>
+            <p class="mt-1 text-sm font-semibold text-white" data-i18n="meta_type_val">React Native / Expo + Cloudflare Pages</p>
+          </div>
+          <div class="rounded-2xl border border-slate-800/90 bg-slate-900/60 p-4">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400" data-i18n="meta_preview_label">Превью и демо</p>
+            <a href="https://open-field-studio.pages.dev/#top" target="_blank" rel="noopener noreferrer" class="mt-1 block truncate text-sm font-semibold text-sky-400 hover:underline">
+              open-field-studio.pages.dev
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Project Purpose -->
+    <section id="purpose" class="space-y-8 scroll-mt-24">
+      <div class="flex items-center gap-3">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sm font-bold text-sky-400">1</span>
+        <h2 class="text-2xl font-bold text-white sm:text-3xl" data-i18n="sec1_title">Назначение проекта</h2>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-2">
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <h3 class="text-lg font-semibold text-sky-300" data-i18n="sec1_sub1">Какую задачу решает проект</h3>
+          <p class="text-sm leading-relaxed text-slate-300" data-i18n="sec1_p1">
+            Перенос сложных инструментов генерации и редактирования медиаконтента (изображений и видео) с веб-интерфейса в удобное нативное мобильное приложение для iOS и Android.
+          </p>
+          <ul class="space-y-2.5 text-sm text-slate-300">
+            <li class="flex gap-2.5"><span class="text-sky-400">▸</span><span data-i18n="sec1_li1"><strong>AI images:</strong> создание сцены по текстовому описанию или с фото-референсом, выбор модели и кадрирование.</span></li>
+            <li class="flex gap-2.5"><span class="text-sky-400">▸</span><span data-i18n="sec1_li2"><strong>AI video:</strong> генерация видео из текста или стартового кадра (image-to-video), настройка длительности и трекинг в Library.</span></li>
+            <li class="flex gap-2.5"><span class="text-sky-400">▸</span><span data-i18n="sec1_li3"><strong>Cinematic effects:</strong> Orbital Drift, Prism shift, Aerial pullback, Flash frame, Blue hour, Tracking shot.</span></li>
+            <li class="flex gap-2.5"><span class="text-sky-400">▸</span><span data-i18n="sec1_li4"><strong>Асинхронная работа:</strong> пользователь может закрыть приложение — фоновый процесс дойдёт до конца и сохранит результат.</span></li>
+          </ul>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <h3 class="text-lg font-semibold text-indigo-300" data-i18n="sec1_sub2">Как проект решает эту задачу</h3>
+          <ol class="space-y-3 text-sm text-slate-300">
+            <li class="flex gap-3"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-sky-400">1</span><span data-i18n="sec1_s1"><strong>Единая кодовая база</strong> на Expo / React Native с тестированием в облачных симуляторах без macOS.</span></li>
+            <li class="flex gap-3"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-sky-400">2</span><span data-i18n="sec1_s2"><strong>Zero Markup AI-модели</strong> через Vercel AI SDK (v6+) и AI Gateway — оплата только оригинальной цены провайдера.</span></li>
+            <li class="flex gap-3"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-sky-400">3</span><span data-i18n="sec1_s3"><strong>Durable Execution</strong> через Inngest: серверный воркфлоу с шагами (<code>step.run</code>), чекпоинтами и ретраями.</span></li>
+            <li class="flex gap-3"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-sky-400">4</span><span data-i18n="sec1_s4"><strong>Auth & Backend</strong> через связку Clerk (Google / Apple Sign-In) и реактивную БД Convex.</span></li>
+            <li class="flex gap-3"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-sky-400">5</span><span data-i18n="sec1_s5"><strong>Self-Healing</strong> через Sentry: Session Replay, анализ ошибок и автоматические Pull Request.</span></li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Infographic 1 -->
+      <figure class="glass-card overflow-hidden rounded-2xl p-4 sm:p-5">
+        <img
+          src="https://i.postimg.cc/3RqgcXDd/open-field-system-architecture.jpg"
+          alt="Open Field System Architecture"
+          class="img-zoom w-full rounded-xl object-cover"
+          onclick="openModal(this.src, this.alt)"
+        />
+        <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <span data-i18n="fig1_cap">Рис. 1. Общая архитектура системы Open Field</span>
+          <a href="https://postimg.cc/9RGR4qbh" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">open-field-system-architecture.jpg ↗</a>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- 2. Tech Stack -->
+    <section id="stack" class="space-y-8 scroll-mt-24">
+      <div class="flex items-center gap-3">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sm font-bold text-sky-400">2</span>
+        <h2 class="text-2xl font-bold text-white sm:text-3xl" data-i18n="sec2_title">Перечень сервисов, библиотек и инструментов</h2>
+      </div>
+
+      <div class="glass-card overflow-hidden rounded-2xl">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-slate-800 bg-slate-900/80 text-xs uppercase tracking-wider text-slate-400">
+              <tr>
+                <th class="px-5 py-3.5" data-i18n="th_cat">Категория</th>
+                <th class="px-5 py-3.5" data-i18n="th_service">Сервис / Библиотека</th>
+                <th class="px-5 py-3.5" data-i18n="th_role">Описание и роль в проекте</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70 text-slate-300">
+              <tr class="hover:bg-slate-800/30"><td class="px-5 py-3.5 text-slate-400" data-i18n="cat_mobile">Мобильный фреймворк</td><td class="px-5 py-3.5 font-semibold text-white">Expo / React Native</td><td class="px-5 py-3.5" data-i18n="role_expo">Кроссплатформенная сборка под iOS и Android из единой кодовой базы, обновления, публикация в сторы.</td></tr>
+              <tr class="hover:bg-slate-800/30"><td class="px-5 py-3.5 text-slate-400" data-i18n="cat_cloud">Облачная инфраструктура</td><td class="px-5 py-3.5 font-semibold text-white">EAS (Expo)</td><td class="px-5 py-3.5" data-i18n="role_eas">Облачные сборки, хранение секретов (SENTRY_AUTH_TOKEN) и облачные симуляторы.</td></tr>
+              <tr class="hover:bg-slate-800/30"><td class="px-5 py-3.5 text-slate-400" data-i18n="cat_auth">Аутентификация</td><td class="px-5 py-3.5 font-semibold text-white">Clerk</td><td class="px-5 py-3.5" data-i18n="role_clerk">Управление пользователями, сессиями и входом через OAuth (Google и Apple).</td></tr>
+              <tr class="hover:bg-slate-800/30"><td class="px-5 py-3.5 text-slate-400" data-i18n="cat_db">Бэкенд и БД</td><td class="px-5 py-3.5 font-semibold text-white">Convex</td><td class="px-5 py-3.5" data-i18n="role_convex">Реактивная база данных и бэкенд. Хранит профили, метаданные медиа и статусы задач.</td></tr>
+              <tr class="hover:bg-slate-800/30"><td class="px-5 py-3.5 text-slate-400" data-i18n="cat_bg">Фоновые задачи</td><td class="px-5 py-3.5 font-semibold text-white">Inngest</td><td class="px-5 py-3.5" data-i18n="role_inngest">Durable runtime для длительных AI-воркфлоу с шагами (step.run), ретраями и чекпоинтами.</td></tr>
+              <tr class="hover:bg-slate-800/30"><td class="px-5 py-3.5 text-slate-400" data-i18n="cat_ai">AI-интеграция</td><td class="px-5 py-3.5 font-semibold text-white">Vercel AI SDK (v6+) & Gateway</td><td class="px-5 py-3.5" data-i18n="role_vercel">Унифицированный шлюз к моделям генерации изображений и видео с нулевой наценкой.</td></tr>
+              <tr class="hover:bg-slate-800/30"><td class="px-5 py-3.5 text-slate-400" data-i18n="cat_mon">Мониторинг и ошибки</td><td class="px-5 py-3.5 font-semibold text-white">Sentry</td><td class="px-5 py-3.5" data-i18n="role_sentry">Отслеживание ошибок, Session Replay, трассировка и интеграция для autofix PR.</td></tr>
+              <tr class="hover:bg-slate-800/30"><td class="px-5 py-3.5 text-slate-400" data-i18n="cat_host">Хостинг лендинга</td><td class="px-5 py-3.5 font-semibold text-white">Cloudflare Pages</td><td class="px-5 py-3.5" data-i18n="role_cf">Размещение промо-лендинга, веб-превью и юридических страниц.</td></tr>
+              <tr class="hover:bg-slate-800/30"><td class="px-5 py-3.5 text-slate-400" data-i18n="cat_vcs">Контроль версий</td><td class="px-5 py-3.5 font-semibold text-white">GitHub</td><td class="px-5 py-3.5" data-i18n="role_gh">Хранение кода (master / main) и интеграция с Sentry для автоматических PR.</td></tr>
+              <tr class="hover:bg-slate-800/30"><td class="px-5 py-3.5 text-slate-400" data-i18n="cat_ide">AI-среда разработки</td><td class="px-5 py-3.5 font-semibold text-white">OpenAI Codex (Desktop)</td><td class="px-5 py-3.5" data-i18n="role_codex">Архитектурное планирование (Plan Mode), генерация кода, отладка и деплой.</td></tr>
+              <tr class="hover:bg-slate-800/30"><td class="px-5 py-3.5 text-slate-400" data-i18n="cat_agent">Браузерный AI-агент</td><td class="px-5 py-3.5 font-semibold text-white">Skydive</td><td class="px-5 py-3.5" data-i18n="role_skydive">Анализ веб-дашборда Higgsfield, снятие скриншотов и навигация по дашбордам сервисов.</td></tr>
+              <tr class="hover:bg-slate-800/30"><td class="px-5 py-3.5 text-slate-400" data-i18n="cat_voice">Голосовой ввод</td><td class="px-5 py-3.5 font-semibold text-white">Whisper Flow</td><td class="px-5 py-3.5" data-i18n="role_whisper">Диктовка промптов, UI-правок и требований голосом с конвертацией в текст.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Infographic 2 -->
+      <figure class="glass-card overflow-hidden rounded-2xl p-4 sm:p-5">
+        <img
+          src="https://i.postimg.cc/9MkGndq4/open-field-tech-stack.jpg"
+          alt="Open Field Technology Stack"
+          class="img-zoom w-full rounded-xl object-cover"
+          onclick="openModal(this.src, this.alt)"
+        />
+        <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <span data-i18n="fig2_cap">Рис. 2. Карта технологического стека Open Field по слоям</span>
+          <a href="https://postimg.cc/N919yrDY" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">open-field-tech-stack.jpg ↗</a>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- 3. Design, UI/UX, Skills & AI Models -->
+    <section id="design" class="space-y-8 scroll-mt-24">
+      <div class="flex items-center gap-3">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sm font-bold text-sky-400">3</span>
+        <h2 class="text-2xl font-bold text-white sm:text-3xl" data-i18n="sec3_title">Дизайн, UI/UX, скилы и AI-модели</h2>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-3">
+        <div class="glass-card rounded-2xl p-6 space-y-3">
+          <h3 class="text-base font-semibold text-white" data-i18n="d_card1_t">Агентный дизайн-воркфлоу</h3>
+          <p class="text-sm text-slate-300 leading-relaxed" data-i18n="d_card1_p">
+            Без ручной вёрстки макетов в Figma: агент Skydive анализирует дашборд Higgsfield и снимает скриншоты, а OpenAI Codex генерирует нативный UI на React Native / Expo.
+          </p>
+        </div>
+        <div class="glass-card rounded-2xl p-6 space-y-3">
+          <h3 class="text-base font-semibold text-white" data-i18n="d_card2_t">Основные экраны</h3>
+          <ul class="space-y-1.5 text-sm text-slate-300">
+            <li>• <strong>Auth:</strong> Google & Apple Sign-In</li>
+            <li>• <strong>Onboarding:</strong> 2 шага после регистрации</li>
+            <li>• <strong>Explore:</strong> Featured & Viral effects</li>
+            <li>• <strong>Create:</strong> выбор модели, фото и промпт</li>
+            <li>• <strong>Library:</strong> статусы pending / finished</li>
+          </ul>
+        </div>
+        <div class="glass-card rounded-2xl p-6 space-y-3">
+          <h3 class="text-base font-semibold text-white" data-i18n="d_card3_t">AI-модели и скилы</h3>
+          <ul class="space-y-1.5 text-sm text-slate-300">
+            <li data-i18n="d_m1">• <strong>Разработка:</strong> GPT 6.3 Astra (high / extra high)</li>
+            <li data-i18n="d_m2">• <strong>Генерация:</strong> Kling и др. через AI Gateway</li>
+            <li data-i18n="d_m3">• <strong>Скил:</strong> eas-simulator (облачные симуляторы)</li>
+            <li data-i18n="d_m4">• <strong>MCP/плагины:</strong> сторонние не используются</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Infographic 3 -->
+      <figure class="glass-card overflow-hidden rounded-2xl p-4 sm:p-5">
+        <img
+          src="https://i.postimg.cc/d1f8x2TT/open-field-ui-design-workflow.jpg"
+          alt="Open Field UI/UX Design Workflow"
+          class="img-zoom w-full rounded-xl object-cover"
+          onclick="openModal(this.src, this.alt)"
+        />
+        <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <span data-i18n="fig3_cap">Рис. 3. Цикл создания и улучшения UI/UX</span>
+          <a href="https://postimg.cc/Q9p9BWmX" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">open-field-ui-design-workflow.jpg ↗</a>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- 4. Architecture: Inngest & Convex -->
+    <section id="architecture" class="space-y-8 scroll-mt-24">
+      <div class="flex items-center gap-3">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sm font-bold text-sky-400">4</span>
+        <h2 class="text-2xl font-bold text-white sm:text-3xl" data-i18n="sec4_title">Фоновые задачи (Inngest) и схема БД (Convex)</h2>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-2">
+        <!-- Infographic 4 -->
+        <figure class="glass-card overflow-hidden rounded-2xl p-4">
+          <img
+            src="https://i.postimg.cc/j51zFHJ2/open-field-inngest-workflow.jpg"
+            alt="Inngest Durable Workflows vs Synchronous Polling"
+            class="img-zoom w-full rounded-xl object-cover"
+            onclick="openModal(this.src, this.alt)"
+          />
+          <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+            <span data-i18n="fig4_cap">Рис. 4. Сравнение синхронной генерации и Inngest workflows</span>
+            <a href="https://postimg.cc/G8k8BsKn" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">open-field-inngest-workflow.jpg ↗</a>
+          </figcaption>
+        </figure>
+
+        <!-- Infographic 5 -->
+        <figure class="glass-card overflow-hidden rounded-2xl p-4">
+          <img
+            src="https://i.postimg.cc/Tw1V07hn/open-field-database-schema.jpg"
+            alt="Convex Database Schema Overview"
+            class="img-zoom w-full rounded-xl object-cover"
+            onclick="openModal(this.src, this.alt)"
+          />
+          <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+            <span data-i18n="fig5_cap">Рис. 5. Концептуальная схема таблиц базы данных Convex</span>
+            <a href="https://postimg.cc/9R3wFBdf" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">open-field-database-schema.jpg ↗</a>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 5. Code & Environment Variables -->
+    <section id="code" class="space-y-8 scroll-mt-24">
+      <div class="flex items-center gap-3">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sm font-bold text-sky-400">5</span>
+        <h2 class="text-2xl font-bold text-white sm:text-3xl" data-i18n="sec5_title">Примеры кода и переменные окружения</h2>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-2">
+        <!-- Code Card -->
+        <div class="glass-card overflow-hidden rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Inngest Durable Workflow (TS)</span>
+            <button onclick="copyCode('inngestCode', this)" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700 transition" data-i18n="btn_copy">Копировать</button>
+          </div>
+          <pre id="inngestCode" class="overflow-x-auto rounded-xl bg-[#070a0f] p-4 font-mono text-xs leading-relaxed text-sky-100"><code>export const generateMediaJob = inngest.createFunction(
+  { id: "generate-media-job" },
+  { event: "media/generate.requested" },
+  async ({ event, step }) => {
+    const { prompt, modelId, userId } = event.data;
+
+    const task = await step.run("trigger-ai-model", () =>
+      startAIGeneration({ model: modelId, prompt })
+    );
+
+    const mediaUrl = await step.run("fetch-result", () =>
+      waitForAndFetchMedia(task.id)
+    );
+
+    await step.run("save-to-convex", () =>
+      convexMutation("library:saveItem", {
+        userId, prompt, modelId, mediaUrl, status: "finished"
+      })
+    );
+
+    return { status: "completed", mediaUrl };
+  }
+);</code></pre>
+        </div>
+
+        <!-- ENV Table -->
+        <div class="glass-card overflow-hidden rounded-2xl p-5 space-y-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-indigo-300" data-i18n="env_title">Переменные окружения (.env / Secrets)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-slate-800 text-slate-400">
+                <tr>
+                  <th class="py-2 pr-3" data-i18n="env_th1">Переменная</th>
+                  <th class="py-2 pr-3" data-i18n="env_th2">Где хранится</th>
+                  <th class="py-2" data-i18n="env_th3">Назначение</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/60 text-slate-300">
+                <tr><td class="py-2.5 pr-3 font-mono text-sky-300">SENTRY_AUTH_TOKEN</td><td class="py-2.5 pr-3">EAS / CI</td><td class="py-2.5" data-i18n="env_r1">Токен Sentry, source maps</td></tr>
+                <tr><td class="py-2.5 pr-3 font-mono text-slate-200">Clerk keys</td><td class="py-2.5 pr-3">.env.local / EAS</td><td class="py-2.5" data-i18n="env_r2">OAuth Google и Apple</td></tr>
+                <tr><td class="py-2.5 pr-3 font-mono text-slate-200">Convex keys</td><td class="py-2.5 pr-3">.env.local / EAS</td><td class="py-2.5" data-i18n="env_r3">URL деплоя и доступ к БД</td></tr>
+                <tr><td class="py-2.5 pr-3 font-mono text-slate-200">Inngest keys</td><td class="py-2.5 pr-3">Dev / Cloud</td><td class="py-2.5" data-i18n="env_r4">События и фоновые воркфлоу</td></tr>
+                <tr><td class="py-2.5 pr-3 font-mono text-slate-200">AI Gateway keys</td><td class="py-2.5 pr-3">Backend</td><td class="py-2.5" data-i18n="env_r5">Вызов моделей (Zero Markup)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pt-2">
+            <span class="block text-[11px] text-slate-400 mb-1" data-i18n="cli_label">Запуск облачного симулятора:</span>
+            <code class="block rounded-lg bg-[#070a0f] px-3 py-2 font-mono text-xs text-emerald-400">eas simulator --platform ios</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Prompts -->
+    <section id="prompts" class="space-y-8 scroll-mt-24">
+      <div class="flex items-center gap-3">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sm font-bold text-sky-400">6</span>
+        <h2 class="text-2xl font-bold text-white sm:text-3xl" data-i18n="sec6_title">Перечень ключевых промптов проекта</h2>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="glass-card rounded-2xl p-5 space-y-2">
+          <h3 class="text-sm font-bold text-sky-300">PLAN MODE PROMPT</h3>
+          <p class="text-xs leading-relaxed text-slate-300" data-i18n="p_plan">
+            Роль senior technical co-founder & product architect. Запрещает писать код до интервью; задаёт вопросы батчами по 3–6 штук, предлагает trade-off варианты и фиксирует ASSUMPTION.
+          </p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-2">
+          <h3 class="text-sm font-bold text-indigo-300">TERMS & PRIVACY PROMPTS</h3>
+          <p class="text-xs leading-relaxed text-slate-300" data-i18n="p_legal">
+            Трёхэтапный аудит кодовой базы для Apple App Store: Investigate → Confirm the gaps → Draft с цитированием файлов и заметкой о юридической проверке.
+          </p>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <h3 class="text-sm font-bold text-white" data-i18n="p_ops_title">Операционные и голосовые промпты этапов разработки</h3>
+        <div class="grid gap-2.5 text-xs text-slate-300 sm:grid-cols-2">
+          <div class="rounded-xl bg-slate-900/70 p-3 border border-slate-800"><strong class="text-sky-400">1. Skydive:</strong> "Analyze the Higgsfield dashboard and see which models they're using... take screenshots for Codex."</div>
+          <div class="rounded-xl bg-slate-900/70 p-3 border border-slate-800"><strong class="text-sky-400">2. Tab bar fix:</strong> "The tab bar is overlapping with the content behind it, give some extra padding so user can scroll."</div>
+          <div class="rounded-xl bg-slate-900/70 p-3 border border-slate-800"><strong class="text-sky-400">3. Auth & DB:</strong> "Implement authentication with Clerk and backend with Convex. Feel free to use my browser."</div>
+          <div class="rounded-xl bg-slate-900/70 p-3 border border-slate-800"><strong class="text-sky-400">4. AI SDK:</strong> "Integrate images/videos generation like Higgsfield using Vercel AI SDK..."</div>
+          <div class="rounded-xl bg-slate-900/70 p-3 border border-slate-800"><strong class="text-sky-400">5. Sentry:</strong> "Commit and push all changes to master, then set up Sentry and Session Replay (do not mask anything)."</div>
+          <div class="rounded-xl bg-slate-900/70 p-3 border border-slate-800"><strong class="text-sky-400">6. Landing 3D:</strong> "In the hero section I want you to have a 3D scroll animation..."</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer / Links -->
+    <footer class="border-t border-slate-800/80 pt-8 pb-12 text-xs text-slate-400">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p class="font-semibold text-white">Open Field — AI Pocket Studio</p>
+          <p class="mt-1" data-i18n="footer_note">Интерактивная техническая спецификация со всеми 5 инфографиками.</p>
+        </div>
+        <div class="flex flex-wrap gap-4">
+          <a href="https://open-field-studio.pages.dev/#top" target="_blank" rel="noopener noreferrer" class="hover:text-sky-400 transition">Landing Page</a>
+          <a href="https://open-field-studio.pages.dev/privacy-policy/" target="_blank" rel="noopener noreferrer" class="hover:text-sky-400 transition">Privacy Policy</a>
+          <a href="https://open-field-studio.pages.dev/terms-of-service/" target="_blank" rel="noopener noreferrer" class="hover:text-sky-400 transition">Terms of Service</a>
+          <a href="https://www.inngest.com/docs/durable-execution/durable-agents" target="_blank" rel="noopener noreferrer" class="hover:text-sky-400 transition">Inngest Docs</a>
+          <a href="https://docs.expo.dev/preview/simulators/introduction/" target="_blank" rel="noopener noreferrer" class="hover:text-sky-400 transition">Expo Simulators</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Image Lightbox Modal -->
+  <div id="imageModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4 backdrop-blur-sm" onclick="closeModal()">
+    <button type="button" class="absolute right-5 top-5 rounded-full bg-slate-800/90 px-3 py-1.5 text-sm font-bold text-white hover:bg-slate-700" onclick="closeModal()">✕</button>
+    <img id="modalImg" src="" alt="" class="max-h-[90vh] max-w-[95vw] rounded-xl shadow-2xl" onclick="event.stopPropagation()" />
+  </div>
+
+  <script>
+    const translations = {
+      ru: {
+        nav_subtitle: 'AI Pocket Studio • Тех. спецификация',
+        nav_purpose: 'Назначение',
+        nav_stack: 'Стек',
+        nav_design: 'Дизайн',
+        nav_arch: 'Архитектура',
+        nav_code: 'Код и ENV',
+        nav_prompts: 'Промпты',
+        hero_badge: 'Техническая спецификация • В разработке (iOS & Android)',
+        hero_desc: 'Независимое коммерческое мобильное приложение («карманная AI-студия») — упрощённый мобильный аналог Higgsfield для генерации изображений, видео и кинематографических эффектов с фоновым выполнением задач через Inngest и нулевой наценкой через Vercel AI Gateway.',
+        meta_status_label: 'Статус',
+        meta_status_val: 'В разработке (закрытый доступ / превью)',
+        meta_type_label: 'Тип приложения',
+        meta_type_val: 'React Native / Expo + Cloudflare Pages',
+        meta_preview_label: 'Превью и демо',
+        sec1_title: 'Назначение проекта',
+        sec1_sub1: 'Какую задачу решает проект',
+        sec1_p1: 'Перенос сложных инструментов генерации и редактирования медиаконтента (изображений и видео) с веб-интерфейса в удобное нативное мобильное приложение для iOS и Android.',
+        sec1_li1: '<strong>AI images:</strong> создание сцены по текстовому описанию или с фото-референсом, выбор модели и кадрирование.',
+        sec1_li2: '<strong>AI video:</strong> генерация видео из текста или стартового кадра (image-to-video), настройка длительности и трекинг в Library.',
+        sec1_li3: '<strong>Cinematic effects:</strong> Orbital Drift, Prism shift, Aerial pullback, Flash frame, Blue hour, Tracking shot.',
+        sec1_li4: '<strong>Асинхронная работа:</strong> пользователь может закрыть приложение — фоновый процесс дойдёт до конца и сохранит результат.',
+        sec1_sub2: 'Как проект решает эту задачу',
+        sec1_s1: '<strong>Единая кодовая база</strong> на Expo / React Native с тестированием в облачных симуляторах без macOS.',
+        sec1_s2: '<strong>Zero Markup AI-модели</strong> через Vercel AI SDK (v6+) и AI Gateway — оплата только оригинальной цены провайдера.',
+        sec1_s3: '<strong>Durable Execution</strong> через Inngest: серверный воркфлоу с шагами (<code>step.run</code>), чекпоинтами и ретраями.',
+        sec1_s4: '<strong>Auth & Backend</strong> через связку Clerk (Google / Apple Sign-In) и реактивную БД Convex.',
+        sec1_s5: '<strong>Self-Healing</strong> через Sentry: Session Replay, анализ ошибок и автоматические Pull Request.',
+        fig1_cap: 'Рис. 1. Общая архитектура системы Open Field',
+        sec2_title: 'Перечень сервисов, библиотек и инструментов',
+        th_cat: 'Категория',
+        th_service: 'Сервис / Библиотека',
+        th_role: 'Описание и роль в проекте',
+        cat_mobile: 'Мобильный фреймворк',
+        role_expo: 'Кроссплатформенная сборка под iOS и Android из единой кодовой базы, обновления, публикация в сторы.',
+        cat_cloud: 'Облачная инфраструктура',
+        role_eas: 'Облачные сборки, хранение секретов (SENTRY_AUTH_TOKEN) и облачные симуляторы.',
+        cat_auth: 'Аутентификация',
+        role_clerk: 'Управление пользователями, сессиями и входом через OAuth (Google и Apple).',
+        cat_db: 'Бэкенд и БД',
+        role_convex: 'Реактивная база данных и бэкенд. Хранит профили, метаданные медиа и статусы задач.',
+        cat_bg: 'Фоновые задачи',
+        role_inngest: 'Durable runtime для длительных AI-воркфлоу с шагами (step.run), ретраями и чекпоинтами.',
+        cat_ai: 'AI-интеграция',
+        role_vercel: 'Унифицированный шлюз к моделям генерации изображений и видео с нулевой наценкой.',
+        cat_mon: 'Мониторинг и ошибки',
+        role_sentry: 'Отслеживание ошибок, Session Replay, трассировка и интеграция для autofix PR.',
+        cat_host: 'Хостинг лендинга',
+        role_cf: 'Размещение промо-лендинга, веб-превью и юридических страниц.',
+        cat_vcs: 'Контроль версий',
+        role_gh: 'Хранение кода (master / main) и интеграция с Sentry для автоматических PR.',
+        cat_ide: 'AI-среда разработки',
+        role_codex: 'Архитектурное планирование (Plan Mode), генерация кода, отладка и деплой.',
+        cat_agent: 'Браузерный AI-агент',
+        role_skydive: 'Анализ веб-дашборда Higgsfield, снятие скриншотов и навигация по дашбордам сервисов.',
+        cat_voice: 'Голосовой ввод',
+        role_whisper: 'Диктовка промптов, UI-правок и требований голосом с конвертацией в текст.',
+        fig2_cap: 'Рис. 2. Карта технологического стека Open Field по слоям',
+        sec3_title: 'Дизайн, UI/UX, скилы и AI-модели',
+        d_card1_t: 'Агентный дизайн-воркфлоу',
+        d_card1_p: 'Без ручной вёрстки макетов в Figma: агент Skydive анализирует дашборд Higgsfield и снимает скриншоты, а OpenAI Codex генерирует нативный UI на React Native / Expo.',
+        d_card2_t: 'Основные экраны',
+        d_card3_t: 'AI-модели и скилы',
+        d_m1: '• <strong>Разработка:</strong> GPT 6.3 Astra (high / extra high)',
+        d_m2: '• <strong>Генерация:</strong> Kling и др. через AI Gateway',
+        d_m3: '• <strong>Скил:</strong> eas-simulator (облачные симуляторы)',
+        d_m4: '• <strong>MCP/плагины:</strong> сторонние не используются',
+        fig3_cap: 'Рис. 3. Цикл создания и улучшения UI/UX',
+        sec4_title: 'Фоновые задачи (Inngest) и схема БД (Convex)',
+        fig4_cap: 'Рис. 4. Сравнение синхронной генерации и Inngest workflows',
+        fig5_cap: 'Рис. 5. Концептуальная схема таблиц базы данных Convex',
+        sec5_title: 'Примеры кода и переменные окружения',
+        btn_copy: 'Копировать',
+        env_title: 'Переменные окружения (.env / Secrets)',
+        env_th1: 'Переменная',
+        env_th2: 'Где хранится',
+        env_th3: 'Назначение',
+        env_r1: 'Токен Sentry, source maps',
+        env_r2: 'OAuth Google и Apple',
+        env_r3: 'URL деплоя и доступ к БД',
+        env_r4: 'События и фоновые воркфлоу',
+        env_r5: 'Вызов моделей (Zero Markup)',
+        cli_label: 'Запуск облачного симулятора:',
+        sec6_title: 'Перечень ключевых промптов проекта',
+        p_plan: 'Роль senior technical co-founder & product architect. Запрещает писать код до интервью; задаёт вопросы батчами по 3–6 штук, предлагает trade-off варианты и фиксирует ASSUMPTION.',
+        p_legal: 'Трёхэтапный аудит кодовой базы для Apple App Store: Investigate → Confirm the gaps → Draft с цитированием файлов и заметкой о юридической проверке.',
+        p_ops_title: 'Операционные и голосовые промпты этапов разработки',
+        footer_note: 'Интерактивная техническая спецификация со всеми 5 инфографиками.',
+      },
+      en: {
+        nav_subtitle: 'AI Pocket Studio • Tech Spec',
+        nav_purpose: 'Purpose',
+        nav_stack: 'Stack',
+        nav_design: 'Design',
+        nav_arch: 'Architecture',
+        nav_code: 'Code & ENV',
+        nav_prompts: 'Prompts',
+        hero_badge: 'Technical Specification • In Development (iOS & Android)',
+        hero_desc: 'An independent commercial mobile app ("pocket AI studio") — a streamlined mobile alternative to Higgsfield for generating images, videos, and cinematic effects with durable background jobs via Inngest and zero markup via Vercel AI Gateway.',
+        meta_status_label: 'Status',
+        meta_status_val: 'In development (private access / preview)',
+        meta_type_label: 'App Type',
+        meta_type_val: 'React Native / Expo + Cloudflare Pages',
+        meta_preview_label: 'Preview & Demo',
+        sec1_title: 'Project Purpose',
+        sec1_sub1: 'What problem it solves',
+        sec1_p1: 'Bringing complex AI media generation and editing tools (images and video) from web dashboards into a fast, native mobile experience for iOS and Android.',
+        sec1_li1: '<strong>AI images:</strong> create scenes from text prompts or reference photos, choose a model, and frame the result.',
+        sec1_li2: '<strong>AI video:</strong> text-to-video or image-to-video generation, duration control, and job tracking in Library.',
+        sec1_li3: '<strong>Cinematic effects:</strong> Orbital Drift, Prism shift, Aerial pullback, Flash frame, Blue hour, Tracking shot.',
+        sec1_li4: '<strong>Async execution:</strong> users can close the app — background workflows finish reliably and save results.',
+        sec1_sub2: 'How it solves it',
+        sec1_s1: '<strong>Single codebase</strong> with Expo / React Native and cloud simulators without needing macOS.',
+        sec1_s2: '<strong>Zero Markup AI models</strong> via Vercel AI SDK (v6+) and AI Gateway — pay original provider rates only.',
+        sec1_s3: '<strong>Durable Execution</strong> with Inngest: server workflows with steps (<code>step.run</code>), checkpoints, and retries.',
+        sec1_s4: '<strong>Auth & Backend</strong> pairing Clerk (Google / Apple Sign-In) with the Convex reactive database.',
+        sec1_s5: '<strong>Self-Healing</strong> via Sentry: Session Replay, root-cause analysis, and automated Pull Requests.',
+        fig1_cap: 'Fig. 1. Open Field overall system architecture',
+        sec2_title: 'Services, Libraries & Tooling',
+        th_cat: 'Category',
+        th_service: 'Service / Library',
+        th_role: 'Description & Role',
+        cat_mobile: 'Mobile Framework',
+        role_expo: 'Cross-platform iOS & Android builds from a single codebase, OTA updates, and store publishing.',
+        cat_cloud: 'Cloud Infrastructure',
+        role_eas: 'Cloud builds, secrets storage (SENTRY_AUTH_TOKEN), and cloud simulators.',
+        cat_auth: 'Authentication',
+        role_clerk: 'User management, sessions, and OAuth sign-in (Google & Apple).',
+        cat_db: 'Backend & DB',
+        role_convex: 'Reactive database & backend storing profiles, media metadata, and job statuses.',
+        cat_bg: 'Background Jobs',
+        role_inngest: 'Durable runtime for long-running AI workflows with steps (step.run), retries, and checkpoints.',
+        cat_ai: 'AI Integration',
+        role_vercel: 'Unified gateway to image & video generation models with zero markup.',
+        cat_mon: 'Observability',
+        role_sentry: 'Error tracking, Session Replay, tracing, and automated autofix PR integration.',
+        cat_host: 'Landing Hosting',
+        role_cf: 'Hosts the promo landing page, web preview, and legal documents.',
+        cat_vcs: 'Version Control',
+        role_gh: 'Code repository (master / main) integrated with Sentry for automated PRs.',
+        cat_ide: 'AI Dev Environment',
+        role_codex: 'Architectural planning (Plan Mode), code generation, debugging, and deployment.',
+        cat_agent: 'Browser AI Agent',
+        role_skydive: 'Analyzes Higgsfield dashboard, captures screenshots, and navigates service dashboards.',
+        cat_voice: 'Voice Input',
+        role_whisper: 'Voice dictation for prompts, UI tweaks, and requirements converted to text.',
+        fig2_cap: 'Fig. 2. Open Field technology stack by layer',
+        sec3_title: 'Design, UI/UX, Skills & AI Models',
+        d_card1_t: 'Agentic Design Workflow',
+        d_card1_p: 'No manual Figma wireframing: Skydive analyzes the Higgsfield dashboard and takes screenshots, while OpenAI Codex generates native React Native / Expo UI.',
+        d_card2_t: 'Core Screens',
+        d_card3_t: 'AI Models & Skills',
+        d_m1: '• <strong>Development:</strong> GPT 6.3 Astra (high / extra high)',
+        d_m2: '• <strong>Generation:</strong> Kling & others via AI Gateway',
+        d_m3: '• <strong>Skill:</strong> eas-simulator (cloud simulators)',
+        d_m4: '• <strong>MCP/plugins:</strong> no third-party plugins used',
+        fig3_cap: 'Fig. 3. UI/UX creation and iteration loop',
+        sec4_title: 'Background Jobs (Inngest) & DB Schema (Convex)',
+        fig4_cap: 'Fig. 4. Synchronous generation vs Inngest durable workflows',
+        fig5_cap: 'Fig. 5. Conceptual Convex database schema overview',
+        sec5_title: 'Code Examples & Environment Variables',
+        btn_copy: 'Copy',
+        env_title: 'Environment Variables (.env / Secrets)',
+        env_th1: 'Variable',
+        env_th2: 'Storage',
+        env_th3: 'Purpose',
+        env_r1: 'Sentry token, source maps',
+        env_r2: 'Google & Apple OAuth',
+        env_r3: 'Deploy URL & DB access',
+        env_r4: 'Events & background workflows',
+        env_r5: 'Model calls (Zero Markup)',
+        cli_label: 'Launch cloud simulator:',
+        sec6_title: 'Key Project Prompts',
+        p_plan: 'Acts as senior technical co-founder & product architect. No code before interview; asks 3–6 questions per batch, offers trade-offs, and logs ASSUMPTIONS.',
+        p_legal: 'Three-step codebase audit for Apple App Store compliance: Investigate → Confirm the gaps → Draft with file citations and legal review notes.',
+        p_ops_title: 'Operational & Voice Prompts by Development Stage',
+        footer_note: 'Interactive technical specification featuring all 5 infographics.',
+      },
+    };
+
+    let currentLang = 'ru';
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      const dict = translations[lang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.innerHTML = dict[key];
+        }
+      });
+
+      const badgeRU = document.getElementById('langBadgeRU');
+      const badgeEN = document.getElementById('langBadgeEN');
+      if (lang === 'ru') {
+        badgeRU.className = 'rounded-full bg-sky-400 px-2 py-0.5 text-slate-950';
+        badgeEN.className = 'px-2 py-0.5 text-slate-400';
+      } else {
+        badgeEN.className = 'rounded-full bg-sky-400 px-2 py-0.5 text-slate-950';
+        badgeRU.className = 'px-2 py-0.5 text-slate-400';
+      }
+    }
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      setLanguage(currentLang === 'ru' ? 'en' : 'ru');
+    });
+
+    function copyCode(id, btn) {
+      const code = document.getElementById(id).innerText;
+      const textarea = document.createElement('textarea');
+      textarea.value = code;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      const original = btn.innerText;
+      btn.innerText = currentLang === 'ru' ? 'Скопировано!' : 'Copied!';
+      setTimeout(() => { btn.innerText = original; }, 1600);
+    }
+
+    function openModal(src, alt) {
+      const modal = document.getElementById('imageModal');
+      const img = document.getElementById('modalImg');
+      img.src = src;
+      img.alt = alt || '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('imageModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  </script>
+</body>
+</html>
