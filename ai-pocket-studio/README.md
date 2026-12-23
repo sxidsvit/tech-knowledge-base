@@ -1,8 +1,8 @@
 # AI mobile app MILES
 
-## Opus 5.6 build mobile app
+## GPT 6.3 Astra build mobile app
 
-### Simplified Uber analog with real-time location tracking. Multi-modal and multi-agent development.
+### Mobile app ("pocket AI studio"), which is a simplified mobile equivalent of the Higgsfield platform.
 
 ---
 
@@ -12,20 +12,20 @@
 
 ## Documentation
 
-- 🌐 [Full online technical documentation of the project (HTML)](https://sxidsvit.github.io/tech-knowledge-base/ai-pocket-studio/docs/interactive_technical_spec.html)
+- 🌐 [Full online technical documentation of the project v2 (HTML)](https://sxidsvit.github.io/tech-knowledge-base/ai-pocket-studio/docs/interactive_technical_spec_v2.html)
 
 ---
 
-- 📄 [User’s guide for this project (PDF)](./docs/How_the_Network_Team_Creates_Taxi_Service.pdf)
+- 📄 [Project t- technical documentation (PDF)](./docs/open-field-ai-pocket-studio.pdf)
 
 ---
 
-- 📄 [Project t- technical documentation (PDF)](./docs/technical_specification_ai_development_guide_miles_uber_clone-EN.pdf)
+- 📄 [User’s guide for this project (PDF)](./docs/how_a_neurosis_makes_videos_while_the_phone_is_sleeping.pdf)
 
 ---
 
-### Skydive internal device, interaction loop with Claude Opus 5.6 and Human, installation and setup
+### UI/UX Creation and Enhancement Cycle
 
-![Skydive  interaction loop ](./infographics/skydive_human_in_the_loop_setup.jpeg)
+![Skydive  interaction loop ](./infographics/open_field_ui_design_workflow.jpeg)
 
 ---
