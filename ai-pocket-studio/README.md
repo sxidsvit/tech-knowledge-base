@@ -16,7 +16,11 @@
 
 ---
 
-- 📄 [Project t- technical documentation (PDF)](./docs/open-field-ai-pocket-studio.pdf)
+- 🌐 [Audiobook](https://sxidsvit.github.io/tech-knowledge-base/ai-pocket-studio/audiobook/how-a-neurosis-makes-videos-while-the-phone-is-sleeping-audiobook.html)
+
+---
+
+- 📄 [Project technical documentation (PDF)](./docs/open-field-ai-pocket-studio.pdf)
 
 ---
 
