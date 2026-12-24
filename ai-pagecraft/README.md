@@ -12,7 +12,7 @@
 
 ## Documentation
 
-- 🌐 [Full online technical documentation of the project v2 (HTML)](https://sxidsvit.github.io/tech-knowledge-base/ai-pagecraft/docs/pagecraft.html)
+- 🌐 [Full online technical documentation of the project (HTML)](https://sxidsvit.github.io/tech-knowledge-base/ai-pagecraft/docs/pagecraft.html)
 
 ---
 
