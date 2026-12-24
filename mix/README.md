@@ -3,3 +3,7 @@
 - 📄 [Навыки AI-дизайна (Agent Skills) и настройка для Google Antigravity (PDF)](./docs/Как_собрать_онлайн-магазин_с_нейросетью_по_чертежу.pdf)
 
 - 📄 [Как собрать онлайн-магазин с нейросетью по чертежу (PDF)](./docs/Как_собрать_онлайн-магазин_с_нейросетью_по_чертежу.pdf)
+
+### Audiobooks
+
+- 🐓 [Утренняя песня петушка Бартолито (HTML)](ttps://sxidsvit.github.io/tech-knowledge-base/mix/docs/the_morning_song_of_the_cockerel_bartolito_audiobook.html)
