@@ -6,7 +6,7 @@
 
 ---
 
-## ![](./infographics/pagecraft_architecture_infographic.jpeg)
+## ![](./infographics/pagecraft-architecture-infographic.jpeg)
 
 ---
 
@@ -26,6 +26,6 @@
 
 ### Technical stack
 
-![Skydive  interaction loop ](./infographics/pagecraft_tech_stack_infographic.jpeg)
+![Skydive  interaction loop ](./infographics/pagecraft-tech-stack-infographic.jpeg)
 
 ---
