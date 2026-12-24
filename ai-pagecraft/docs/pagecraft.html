@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clone Lovable - Codesistency: Pagecraft — Интерактивная монография</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #FBF9F5;
+      --card: #FFFFFF;
+      --ink: #1E242B;
+      --muted: #52606D;
+      --accent-blue: #2563EB;
+      --accent-amber: #D97706;
+      --accent-emerald: #059669;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--paper);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .editorial-card {
+      background: var(--card);
+      border: 1.5px solid #1E242B;
+      border-radius: 14px;
+      box-shadow: 0 4px 0 #1E242B;
+    }
+
+    .editorial-card-subtle {
+      background: var(--card);
+      border: 1px solid #CBD5E1;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(30, 36, 43, 0.04);
+    }
+
+    .grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(30, 36, 43, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 36, 43, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .badge-ink {
+      border: 1px solid #1E242B;
+      border-radius: 9999px;
+    }
+
+    @keyframes pulseDash {
+      to {
+        stroke-dashoffset: -36;
+      }
+    }
+
+    .flow-dash {
+      stroke-dasharray: 7 5;
+      animation: pulseDash 1.2s linear infinite;
+    }
+  </style>
+</head>
+<body class="grid-paper min-h-screen antialiased">
+  <!-- Toast / Status Banner -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border-2 border-[#1E242B] bg-[#1E242B] px-4 py-3 text-sm font-medium text-white shadow-xl">
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b-2 border-[#1E242B] bg-[#FBF9F5]/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <a href="#top" class="flex items-center gap-2.5 font-bold tracking-tight text-[#1E242B]">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#1E242B] bg-[#2563EB] font-mono text-xs text-white">PC</span>
+        <span class="text-sm sm:text-base">Pagecraft <span class="hidden font-normal text-[#52606D] sm:inline">/ Монография</span></span>
+      </a>
+
+      <nav class="hidden items-center gap-1 lg:flex text-xs font-medium">
+        <a href="#architecture" class="rounded-lg px-2.5 py-1.5 text-[#1E242B] hover:bg-white hover:ring-1 hover:ring-[#1E242B]">Архитектура</a>
+        <a href="#simulator" class="rounded-lg px-2.5 py-1.5 text-[#1E242B] hover:bg-white hover:ring-1 hover:ring-[#1E242B]">Симулятор</a>
+        <a href="#stack-table" class="rounded-lg px-2.5 py-1.5 text-[#1E242B] hover:bg-white hover:ring-1 hover:ring-[#1E242B]">Стек и модели</a>
+        <a href="#failure-modes" class="rounded-lg px-2.5 py-1.5 text-[#1E242B] hover:bg-white hover:ring-1 hover:ring-[#1E242B]">Ошибки</a>
+        <a href="#checklist" class="rounded-lg px-2.5 py-1.5 text-[#1E242B] hover:bg-white hover:ring-1 hover:ring-[#1E242B]">Чек-лист</a>
+        <a href="#prompts" class="rounded-lg px-2.5 py-1.5 text-[#1E242B] hover:bg-white hover:ring-1 hover:ring-[#1E242B]">Промпты</a>
+        <a href="#gallery" class="rounded-lg px-2.5 py-1.5 text-[#1E242B] hover:bg-white hover:ring-1 hover:ring-[#1E242B]">Инфографика</a>
+        <a href="#repo-env" class="rounded-lg px-2.5 py-1.5 text-[#1E242B] hover:bg-white hover:ring-1 hover:ring-[#1E242B]">Репо и .env</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="export-md-btn" type="button" class="rounded-lg border-2 border-[#1E242B] bg-white px-3 py-1.5 text-xs font-semibold text-[#1E242B] transition hover:bg-[#EFF6FF] active:translate-y-0.5">
+          Экспорт MD
+        </button>
+        <button id="reset-state-btn" type="button" class="rounded-lg border-2 border-[#1E242B] bg-[#FEF3C7] px-3 py-1.5 text-xs font-semibold text-[#1E242B] transition hover:bg-[#FDE68A] active:translate-y-0.5">
+          Сброс
+        </button>
+        <button id="mobile-menu-btn" type="button" aria-label="Открыть меню" class="rounded-lg border-2 border-[#1E242B] bg-white p-1.5 text-[#1E242B] lg:hidden">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-drawer" class="hidden border-t border-[#1E242B] bg-[#FBF9F5] px-4 py-3 lg:hidden">
+      <div class="grid grid-cols-2 gap-2 text-xs font-medium">
+        <a href="#architecture" class="mobile-nav-link rounded-lg border border-[#1E242B] bg-white px-3 py-2">1. Архитектура</a>
+        <a href="#simulator" class="mobile-nav-link rounded-lg border border-[#1E242B] bg-white px-3 py-2">2. Симулятор</a>
+        <a href="#stack-table" class="mobile-nav-link rounded-lg border border-[#1E242B] bg-white px-3 py-2">3. Стек и модели</a>
+        <a href="#failure-modes" class="mobile-nav-link rounded-lg border border-[#1E242B] bg-white px-3 py-2">4. Ошибки</a>
+        <a href="#checklist" class="mobile-nav-link rounded-lg border border-[#1E242B] bg-white px-3 py-2">5. Чек-лист</a>
+        <a href="#prompts" class="mobile-nav-link rounded-lg border border-[#1E242B] bg-white px-3 py-2">6. Промпты</a>
+        <a href="#gallery" class="mobile-nav-link rounded-lg border border-[#1E242B] bg-white px-3 py-2">7. Инфографика</a>
+        <a href="#repo-env" class="mobile-nav-link rounded-lg border border-[#1E242B] bg-white px-3 py-2">8. Репо и .env</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="mx-auto max-w-7xl space-y-14 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+    <!-- Hero Header -->
+    <section class="editorial-card p-6 sm:p-8 lg:p-10">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="badge-ink bg-[#DBEAFE] px-3 py-1 font-mono text-xs font-semibold text-[#1E3A8A]">NOTEBOOK: Clone Lovable - Codesistency</span>
+          <span class="badge-ink bg-[#D1FAE5] px-3 py-1 font-mono text-xs font-semibold text-[#065F46]">MVP / OPEN SOURCE</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+          <a href="https://github.com/burakorkmez/pagecraft" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-[#1E242B] bg-[#F8FAFC] px-3 py-1 font-semibold text-[#2563EB] hover:underline">
+            github.com/burakorkmez/pagecraft
+          </a>
+          <span class="rounded-lg border border-[#1E242B] bg-[#FEF3C7] px-2.5 py-1 text-[#92400E]" title="Commit SHA">
+            db750657a5a5366733277ce5b56901702d1bcfc6
+          </span>
+        </div>
+      </div>
+
+      <div class="mt-6 grid gap-8 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-8 space-y-4">
+          <h1 class="text-3xl font-extrabold tracking-tight text-[#1E242B] sm:text-4xl lg:text-5xl">
+            Clone Lovable - Codesistency: Pagecraft
+          </h1>
+          <p class="max-w-3xl text-base leading-relaxed text-[#52606D] sm:text-lg">
+            Интерактивная техническая монография по AI-конструктору сайтов <strong>Pagecraft</strong>: единый шлюз <strong>OpenRouter</strong>, проксирование потока через серверный роут <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[#1E242B]">POST /api/generate</code>, однофайловый контракт <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[#1E242B]">/App.js</code> и живой предпросмотр в изолированной песочнице <strong>Sandpack</strong> (<code class="rounded bg-slate-100 px-1.5 py-0.5 text-[#1E242B]">iframe</code>).
+          </p>
+        </div>
+
+        <div class="lg:col-span-4 rounded-xl border-2 border-[#1E242B] bg-[#FBF9F5] p-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#52606D]">Контракт MVP</div>
+          <ul class="mt-3 space-y-2 text-xs text-[#1E242B]">
+            <li class="flex items-start gap-2">
+              <span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#059669]"></span>
+              <span>Стриминг ответа со <code class="font-mono">stream: true</code> и скрытием ключа на сервере.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#2563EB]"></span>
+              <span>Внешние зависимости (<code class="font-mono">lucide-react</code>) и URL картинок отдельно от тела <code class="font-mono">App.js</code>.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#D97706]"></span>
+              <span>Без БД, авторизации и биллинга в базовой версии урока.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Key Metrics Strip -->
+      <div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div class="rounded-xl border border-[#1E242B] bg-white p-3.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-[#52606D]">Фреймворк</div>
+          <div class="mt-1 font-mono text-sm font-bold text-[#2563EB]">Next.js App Router</div>
+        </div>
+        <div class="rounded-xl border border-[#1E242B] bg-white p-3.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-[#52606D]">AI-шлюз</div>
+          <div class="mt-1 font-mono text-sm font-bold text-[#059669]">OpenRouter API</div>
+        </div>
+        <div class="rounded-xl border border-[#1E242B] bg-white p-3.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-[#52606D]">Песочница</div>
+          <div class="mt-1 font-mono text-sm font-bold text-[#1E242B]">Sandpack iframe</div>
+        </div>
+        <div class="rounded-xl border border-[#1E242B] bg-white p-3.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-[#52606D]">Формат вывода</div>
+          <div class="mt-1 font-mono text-sm font-bold text-[#D97706]">Single-file App.js</div>
+        </div>
+        <div class="col-span-2 rounded-xl border border-[#1E242B] bg-white p-3.5 sm:col-span-1">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-[#52606D]">MVP Инфраструктура</div>
+          <div class="mt-1 font-mono text-sm font-bold text-[#1E242B]">0 DB / Auth / Pay</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Architecture & Layer Inspector -->
+    <section id="architecture" class="space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB]">Раздел 01</span>
+          <h2 class="text-2xl font-bold tracking-tight text-[#1E242B] sm:text-3xl">Интерактивный инспектор архитектуры и слоёв</h2>
+        </div>
+        <p class="text-sm text-[#52606D]">Выберите слой, чтобы увидеть зоны ответственности, файлы и предотвращённые сбои.</p>
+      </div>
+
+      <div class="editorial-card p-5 sm:p-7">
+        <div id="layer-tabs" class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5" role="tablist" aria-label="Слои архитектуры Pagecraft"></div>
+
+        <div id="layer-detail" class="mt-6 grid gap-6 rounded-xl border border-[#1E242B] bg-[#FBF9F5] p-5 lg:grid-cols-12"></div>
+      </div>
+    </section>
+
+    <!-- 2. Runtime & Streaming Simulator -->
+    <section id="simulator" class="space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-[#059669]">Раздел 02</span>
+          <h2 class="text-2xl font-bold tracking-tight text-[#1E242B] sm:text-3xl">Симулятор рантайма и проксирования потока</h2>
+        </div>
+        <p class="text-sm text-[#52606D]">Сравните обычный SPA-билд и потоковое проксирование Pagecraft при разных сценариях.</p>
+      </div>
+
+      <div class="editorial-card p-5 sm:p-7 space-y-6">
+        <div class="grid gap-4 md:grid-cols-3">
+          <!-- Mode -->
+          <div class="rounded-xl border border-slate-300 bg-white p-4">
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#52606D]">Режим выполнения</label>
+            <div class="mt-2.5 grid grid-cols-1 gap-2">
+              <button type="button" data-sim-mode="proxy" class="sim-mode-btn rounded-lg border-2 border-[#1E242B] bg-[#2563EB] px-3 py-2 text-left text-xs font-semibold text-white">
+                Pagecraft Streaming Proxy
+              </button>
+              <button type="button" data-sim-mode="spa" class="sim-mode-btn rounded-lg border border-slate-300 bg-[#F8FAFC] px-3 py-2 text-left text-xs font-semibold text-[#1E242B]">
+                Normal SPA Build (pre-built)
+              </button>
+            </div>
+          </div>
+
+          <!-- Fault / Event Scenario -->
+          <div class="rounded-xl border border-slate-300 bg-white p-4">
+            <label for="sim-scenario" class="block text-xs font-bold uppercase tracking-wider text-[#52606D]">Сценарий / событие</label>
+            <select id="sim-scenario" class="mt-2.5 w-full rounded-lg border border-[#1E242B] bg-[#FBF9F5] px-3 py-2 text-xs font-medium text-[#1E242B]">
+              <option value="normal">Normal stream (потоковый ответ в /App.js)</option>
+              <option value="module_not_found">Module Not Found (импорт ./Header.jsx)</option>
+              <option value="key_leak">API key leak attempt (вызов из браузера)</option>
+              <option value="timeout">Long generation timeout (тяжёлый промпт)</option>
+            </select>
+
+            <label for="sim-model" class="mt-3 block text-xs font-bold uppercase tracking-wider text-[#52606D]">Модель (оценка стоимости)</label>
+            <select id="sim-model" class="mt-1.5 w-full rounded-lg border border-[#1E242B] bg-[#FBF9F5] px-3 py-2 text-xs font-medium text-[#1E242B]">
+              <option value="gpt-6.3-astra">GPT-6.3 Astra ($8/M in, $40/M out)</option>
+              <option value="claude-sonnet-5.5">Claude Sonnet 5.5 (демо-сравнение)</option>
+              <option value="free-router">Free Models Router ($0 / лимит)</option>
+            </select>
+          </div>
+
+          <!-- Token Slider -->
+          <div class="rounded-xl border border-slate-300 bg-white p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <label for="sim-tokens" class="text-xs font-bold uppercase tracking-wider text-[#52606D]">Объём токенов (in+out)</label>
+                <span id="sim-tokens-val" class="font-mono text-sm font-bold text-[#2563EB]">24k</span>
+              </div>
+              <input id="sim-tokens" type="range" min="1" max="200" value="24" class="mt-3 w-full accent-[#2563EB]" />
+              <div class="mt-1 flex justify-between font-mono text-[10px] text-[#52606D]">
+                <span>1k</span>
+                <span>100k</span>
+                <span>200k</span>
+              </div>
+            </div>
+            <div class="mt-3 rounded-lg bg-[#FEF3C7] px-3 py-2 text-[11px] text-[#92400E]">
+              Для GPT-6.3 Astra учитывается ориентир из урока: <strong>$8/M input</strong>, <strong>$40/M output</strong> (доля вывода ~75%).
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic SVG Pipeline Diagram -->
+        <div class="rounded-xl border border-[#1E242B] bg-[#FBF9F5] p-4">
+          <div class="mb-2 flex items-center justify-between text-xs font-semibold text-[#52606D]">
+            <span>Динамическая схема конвейера</span>
+            <span id="sim-status-badge" class="rounded-full border border-[#1E242B] bg-[#D1FAE5] px-2.5 py-0.5 font-mono text-[#065F46]">STREAM OK</span>
+          </div>
+          <svg id="pipeline-svg" viewBox="0 0 920 155" class="w-full h-auto" role="img" aria-label="Динамическая схема конвейера генерации и предпросмотра">
+            <rect x="15" y="32" width="175" height="86" rx="10" fill="#FFFFFF" stroke="#1E242B" stroke-width="2" />
+            <text x="102" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1E242B">1. Browser UI</text>
+            <text x="102" y="86" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#52606D">Prompt + Model</text>
+
+            <line id="edge-1" x1="190" y1="75" x2="255" y2="75" stroke="#2563EB" stroke-width="3" class="flow-dash" />
+
+            <rect x="255" y="32" width="195" height="86" rx="10" fill="#FFFFFF" stroke="#1E242B" stroke-width="2" />
+            <text id="node-server-title" x="352" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1E242B">2. POST /api/generate</text>
+            <text id="node-server-sub" x="352" y="86" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#059669">stream: true + ENV</text>
+
+            <line id="edge-2" x1="450" y1="75" x2="515" y2="75" stroke="#2563EB" stroke-width="3" class="flow-dash" />
+
+            <rect x="515" y="32" width="175" height="86" rx="10" fill="#FFFFFF" stroke="#1E242B" stroke-width="2" />
+            <text x="602" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1E242B">3. OpenRouter</text>
+            <text id="node-ai-sub" x="602" y="86" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#52606D">LLM + Hero Img</text>
+
+            <line id="edge-3" x1="690" y1="75" x2="745" y2="75" stroke="#059669" stroke-width="3" class="flow-dash" />
+
+            <rect id="node-sandbox" x="745" y="32" width="160" height="86" rx="10" fill="#FFFFFF" stroke="#1E242B" stroke-width="2" />
+            <text x="825" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1E242B">4. Sandpack</text>
+            <text id="node-sandbox-sub" x="825" y="86" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#2563EB">/App.js iframe</text>
+          </svg>
+        </div>
+
+        <!-- Readouts -->
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-xl border border-[#1E242B] bg-white p-4">
+            <div class="text-xs font-semibold text-[#52606D]">Time to First Token / View</div>
+            <div id="metric-ttfb" class="mt-1 font-mono text-2xl font-bold text-[#059669]">1.2s</div>
+          </div>
+          <div class="rounded-xl border border-[#1E242B] bg-white p-4">
+            <div class="text-xs font-semibold text-[#52606D]">Оценка задержки цикла</div>
+            <div id="metric-latency" class="mt-1 font-mono text-2xl font-bold text-[#1E242B]">14.8s</div>
+          </div>
+          <div class="rounded-xl border border-[#1E242B] bg-white p-4">
+            <div class="text-xs font-semibold text-[#52606D]">Оценка стоимости</div>
+            <div id="metric-cost" class="mt-1 font-mono text-2xl font-bold text-[#D97706]">$0.77</div>
+          </div>
+          <div class="rounded-xl border border-[#1E242B] bg-white p-4">
+            <div class="text-xs font-semibold text-[#52606D]">Безопасность ключа</div>
+            <div id="metric-security" class="mt-1 font-mono text-sm font-bold text-[#059669]">SERVER-ONLY</div>
+          </div>
+        </div>
+
+        <div id="sim-diagnosis" class="rounded-xl border-l-4 border-[#2563EB] bg-[#EFF6FF] p-4 text-sm text-[#1E242B]"></div>
+      </div>
+    </section>
+
+    <!-- 3. Model & Stack Comparison Table -->
+    <section id="stack-table" class="space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-[#D97706]">Раздел 03</span>
+          <h2 class="text-2xl font-bold tracking-tight text-[#1E242B] sm:text-3xl">Таблица стека, моделей и компромиссов</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-stack-filter="all" class="stack-filter-btn rounded-lg border border-[#1E242B] bg-[#1E242B] px-3 py-1.5 text-xs font-semibold text-white">Все</button>
+          <button type="button" data-stack-filter="stack" class="stack-filter-btn rounded-lg border border-[#1E242B] bg-white px-3 py-1.5 text-xs font-semibold text-[#1E242B]">Стек</button>
+          <button type="button" data-stack-filter="model" class="stack-filter-btn rounded-lg border border-[#1E242B] bg-white px-3 py-1.5 text-xs font-semibold text-[#1E242B]">Модели</button>
+        </div>
+      </div>
+
+      <div class="editorial-card overflow-x-auto">
+        <table class="w-full min-w-[720px] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b-2 border-[#1E242B] bg-[#FBF9F5] text-xs font-bold uppercase tracking-wider text-[#1E242B]">
+              <th class="cursor-pointer px-4 py-3.5" data-sort="name">Компонент / Модель ↕</th>
+              <th class="cursor-pointer px-4 py-3.5" data-sort="category">Тип ↕</th>
+              <th class="px-4 py-3.5">Роль в Pagecraft</th>
+              <th class="cursor-pointer px-4 py-3.5" data-sort="cost">Стоимость / Ориентир ↕</th>
+              <th class="px-4 py-3.5">Ключевой компромисс</th>
+            </tr>
+          </thead>
+          <tbody id="stack-table-body" class="divide-y divide-slate-200 bg-white"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Bug & Failure Mode Cards -->
+    <section id="failure-modes" class="space-y-5">
+      <div>
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB]">Раздел 04</span>
+        <h2 class="text-2xl font-bold tracking-tight text-[#1E242B] sm:text-3xl">Типовые сбои и архитектурные решения</h2>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-2">
+        <article class="editorial-card p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="badge-ink bg-[#FEE2E2] px-2.5 py-0.5 font-mono text-xs font-bold text-[#991B1B]">Module Not Found</span>
+            <span class="font-mono text-xs text-[#52606D]">Однофайловый контракт</span>
+          </div>
+          <h3 class="text-lg font-bold text-[#1E242B]">Импорт ./Header.jsx при передаче только /App.js</h3>
+          <p class="text-sm text-[#52606D]">
+            Песочница получает словарь <code class="font-mono text-[#1E242B]">files</code> с единственным ключом <code class="font-mono text-[#1E242B]">"/App.js"</code>. Если модель импортирует внешний локальный компонент, сборщик не находит файл.
+          </p>
+          <div class="rounded-lg border border-emerald-200 bg-[#ECFDF5] p-3 text-xs text-[#065F46]">
+            <strong>Решение:</strong> жёстко фиксировать в системном промпте самодостаточный <code class="font-mono">App.js</code> без локальных относительных импортов.
+          </div>
+        </article>
+
+        <article class="editorial-card p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="badge-ink bg-[#DBEAFE] px-2.5 py-0.5 font-mono text-xs font-bold text-[#1E40AF]">CSS &amp; iframe</span>
+            <span class="font-mono text-xs text-[#52606D]">Изоляция среды</span>
+          </div>
+          <h3 class="text-lg font-bold text-[#1E242B]">Конфликт стилей и глобалов оболочки конструктора</h3>
+          <p class="text-sm text-[#52606D]">
+            Сгенерированный лендинг может менять фон, отступы или обработчики событий. Выполнение в <code class="font-mono text-[#1E242B]">iframe</code> Sandpack изолирует превью от чата и панели управления.
+          </p>
+          <div class="rounded-lg border border-blue-200 bg-[#EFF6FF] p-3 text-xs text-[#1E3A8A]">
+            <strong>Решение:</strong> передавать зависимости через <code class="font-mono">customSetup.dependencies</code> и внешние ресурсы песочницы отдельно от родительского DOM.
+          </div>
+        </article>
+
+        <article class="editorial-card p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="badge-ink bg-[#FEF3C7] px-2.5 py-0.5 font-mono text-xs font-bold text-[#92400E]">Secret Leak</span>
+            <span class="font-mono text-xs text-[#52606D]">Безопасность API</span>
+          </div>
+          <h3 class="text-lg font-bold text-[#1E242B]">Утечка OPENROUTER_API_KEY в клиентский бандл</h3>
+          <p class="text-sm text-[#52606D]">
+            Прямые вызовы OpenRouter из браузера раскрывают ключ и позволяют расходовать баланс аккаунта сторонним лицам.
+          </p>
+          <div class="rounded-lg border border-amber-200 bg-[#FFFBEB] p-3 text-xs text-[#92400E]">
+            <strong>Решение:</strong> проксировать запросы через серверный <code class="font-mono">POST /api/generate</code>, задавать срок ключа (7 дней) и лимит кредитов ($50).
+          </div>
+        </article>
+
+        <article class="editorial-card p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="badge-ink bg-[#D1FAE5] px-2.5 py-0.5 font-mono text-xs font-bold text-[#065F46]">Multi-Page UX</span>
+            <span class="font-mono text-xs text-[#52606D]">Навигация в App.js</span>
+          </div>
+          <h3 class="text-lg font-bold text-[#1E242B]">«Многостраничный» сайт без нескольких файлов</h3>
+          <p class="text-sm text-[#52606D]">
+            Однофайловый формат не запрещает разделы, меню, цены и переключение экранов — компоненты секций и вкладок живут внутри одного <code class="font-mono text-[#1E242B]">App.js</code>.
+          </p>
+          <div class="rounded-lg border border-emerald-200 bg-[#ECFDF5] p-3 text-xs text-[#065F46]">
+            <strong>Решение:</strong> переключать представления через локальное состояние <code class="font-mono">useState("home")</code> внутри <code class="font-mono">App.js</code>.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. Stateful Build Checklist -->
+    <section id="checklist" class="space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-[#059669]">Раздел 05</span>
+          <h2 class="text-2xl font-bold tracking-tight text-[#1E242B] sm:text-3xl">Чек-лист сборки по таймкодам урока</h2>
+        </div>
+        <button id="export-checklist-md-btn" type="button" class="rounded-lg border-2 border-[#1E242B] bg-white px-3.5 py-2 text-xs font-semibold text-[#1E242B] hover:bg-[#ECFDF5]">
+          Экспорт чек-листа в MD
+        </button>
+      </div>
+
+      <div class="editorial-card p-5 sm:p-7 space-y-5">
+        <div>
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span class="text-[#52606D]">Прогресс выполнения</span>
+            <span id="checklist-progress-label" class="font-mono text-[#1E242B]">0 / 8 (0%)</span>
+          </div>
+          <div class="mt-2 h-3 w-full overflow-hidden rounded-full border border-[#1E242B] bg-[#F1F5F9]">
+            <div id="checklist-progress-bar" class="h-full bg-[#059669] transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="checklist-items" class="grid gap-2.5 sm:grid-cols-2"></div>
+      </div>
+    </section>
+
+    <!-- 6. Searchable & Filterable Prompt Catalog -->
+    <section id="prompts" class="space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB]">Раздел 06</span>
+          <h2 class="text-2xl font-bold tracking-tight text-[#1E242B] sm:text-3xl">Каталог промптов из материалов урока</h2>
+        </div>
+        <span id="prompt-count-label" class="font-mono text-xs font-semibold text-[#52606D]">14 промптов</span>
+      </div>
+
+      <div class="editorial-card p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <input id="prompt-search" type="search" placeholder="Поиск по промпту, таймкоду или модели..." class="w-full rounded-lg border border-[#1E242B] bg-[#FBF9F5] px-3.5 py-2 text-sm text-[#1E242B] sm:max-w-md" />
+          <div id="prompt-filters" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="prompt-list" class="grid gap-3.5 md:grid-cols-2"></div>
+      </div>
+    </section>
+
+    <!-- 7. Visual Diagrams & Infographics Gallery -->
+    <section id="gallery" class="space-y-5">
+      <div>
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-[#D97706]">Раздел 07</span>
+        <h2 class="text-2xl font-bold tracking-tight text-[#1E242B] sm:text-3xl">Галерея инфографики и схем</h2>
+      </div>
+
+      <div id="infographics-grid" class="grid gap-5 md:grid-cols-2"></div>
+    </section>
+
+    <!-- 8. Repository Structure & Environment (.env.local) -->
+    <section id="repo-env" class="space-y-5">
+      <div>
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-[#1E242B]">Раздел 08</span>
+        <h2 class="text-2xl font-bold tracking-tight text-[#1E242B] sm:text-3xl">Структура репозитория и переменные окружения</h2>
+      </div>
+
+      <div class="grid gap-5 lg:grid-cols-12">
+        <div class="editorial-card p-6 lg:col-span-7 space-y-3">
+          <h3 class="text-base font-bold text-[#1E242B]">Каталоги и файлы <code class="font-mono text-sm font-normal text-[#2563EB]">burakorkmez/pagecraft</code></h3>
+          <pre class="overflow-x-auto rounded-xl border border-[#1E242B] bg-[#1E242B] p-4 text-xs leading-relaxed text-slate-100">pagecraft/
+├── .claude/              # Конфигурация агента Claude Code
+├── app/                  # Next.js App Router, страницы и POST-роуты
+├── components/           # UI-компоненты, чат и песочница Sandpack
+├── lib/                  # Вспомогательные модули и клиенты
+├── public/               # Статические ассеты
+├── AGENTS.md             # Правила и контекст для AI-агентов
+├── PLAN.md               # План реализации проекта
+├── README.md             # Описание репозитория
+├── components.json       # Конфигурация Shadcn UI
+├── next.config.ts        # Настройки Next.js
+├── package.json          # Зависимости и скрипты
+├── tsconfig.json         # Настройки TypeScript
+└── eslint.config.mjs     # Конфигурация линтера</pre>
+        </div>
+
+        <div class="editorial-card p-6 lg:col-span-5 space-y-4">
+          <h3 class="text-base font-bold text-[#1E242B]">Переменные окружения (<code class="font-mono text-sm font-normal">.env.local</code>)</h3>
+          <div class="rounded-xl border border-[#1E242B] bg-[#FBF9F5] p-4">
+            <div class="font-mono text-xs font-bold text-[#059669]">OPENROUTER_API_KEY</div>
+            <p class="mt-1 text-xs text-[#52606D]">
+              Единственный секретный ключ шлюза OpenRouter для потоковой генерации кода и изображений. Не коммитится в Git; в продакшене задаётся в переменных окружения Vercel.
+            </p>
+          </div>
+          <div class="rounded-xl border border-amber-300 bg-[#FFFBEB] p-4 text-xs text-[#92400E]">
+            <strong>Примечание по источникам:</strong> дополнительные переменные окружения, внешние MCP-серверы и встроенные платёжные ключи в базовом репозитории не указаны.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="relative max-h-[90vh] w-full max-w-5xl overflow-hidden rounded-2xl border-2 border-[#1E242B] bg-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+        <div>
+          <h3 id="lightbox-title" class="text-sm font-bold text-[#1E242B]"></h3>
+          <p id="lightbox-filename" class="font-mono text-xs text-[#52606D]"></p>
+        </div>
+        <button id="lightbox-close" type="button" class="rounded-lg border border-[#1E242B] bg-[#FBF9F5] px-3 py-1 text-xs font-semibold text-[#1E242B] hover:bg-slate-100">
+          Закрыть
+        </button>
+      </div>
+      <div class="flex max-h-[78vh] items-center justify-center bg-[#FBF9F5] p-4 overflow-auto">
+        <img id="lightbox-img" src="" alt="" class="max-h-[72vh] w-auto rounded-lg object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "pagecraft_monograph_state_v1";
+
+      const LAYERS = [
+        {
+          id: "ui",
+          title: "1. UI & Frontend",
+          badge: "Next.js + Tailwind + Shadcn",
+          role: "Стартовый экран (Landing) и рабочее пространство (Workspace) с чатом, переключением Code/Preview, Desktop/Mobile, историей версий и скачиванием кода.",
+          files: ["app/page.tsx", "components/", "components.json", "next.config.ts"],
+          prevents: "Сложный ручной монтаж панелей и потерю контекста при итеративных правках в чате."
+        },
+        {
+          id: "proxy",
+          title: "2. Streaming Proxy",
+          badge: "POST /api/generate",
+          role: "Серверный роут Next.js берёт OPENROUTER_API_KEY, отправляет запрос со stream: true и проксирует ReadableStream в браузер без буферизации всего ответа.",
+          files: ["app/api/generate/route.ts", ".env.local"],
+          prevents: "Утечку секретного API-ключа в браузер и долгий «пустой» экран до конца генерации."
+        },
+        {
+          id: "gateway",
+          title: "3. OpenRouter Gateway",
+          badge: "LLM + Hero Images",
+          role: "Единый API-шлюз для выбора моделей (Claude Sonnet 5.5, GPT-6.3 Astra, бесплатные маршруты) и параллельной генерации изображений.",
+          files: ["lib/", "OPENROUTER_API_KEY"],
+          prevents: "Необходимость поддерживать десятки отдельных SDK, ключей и биллингов провайдеров."
+        },
+        {
+          id: "sandpack",
+          title: "4. Sandpack iframe",
+          badge: "Single-file /App.js",
+          role: "Компилирует и запускает сгенерированный JSX в изолированном iframe, подтягивая lucide-react через customSetup.dependencies.",
+          files: ["components/PreviewSandbox.tsx", "files['/App.js']"],
+          prevents: "Конфликт стилей и глобального состояния сгенерированного сайта с оболочкой конструктора."
+        },
+        {
+          id: "repo",
+          title: "5. Repo & Agent Config",
+          badge: ".claude / AGENTS / PLAN",
+          role: "Хранит правила работы AI-агентов, архитектурный план PLAN.md и конфигурацию репозитория burakorkmez/pagecraft.",
+          files: [".claude/", "AGENTS.md", "PLAN.md", "package.json"],
+          prevents: "Хаотичный старт кодирования без фиксации стека и ограничений MVP."
+        }
+      ];
+
+      const STACK_ROWS = [
+        { name: "Next.js (App Router)", category: "stack", role: "Фреймворк, страницы и серверные POST-роуты", cost: "Open Source", tradeoff: "Требует разделения 'use client' и серверных роутов" },
+        { name: "Tailwind CSS + Shadcn UI", category: "stack", role: "Стилизация и UI-компоненты конструктора", cost: "Open Source", tradeoff: "Стили родителя не проникают внутрь Sandpack iframe" },
+        { name: "Lucide React", category: "stack", role: "Иконки UI и зависимость песочницы", cost: "Open Source", tradeoff: "Должна быть объявлена в customSetup.dependencies" },
+        { name: "OpenRouter", category: "stack", role: "Единый шлюз для LLM и картинок", cost: "Pay-as-you-go / Free", tradeoff: "Нужны лимиты кредитов и срок жизни ключа" },
+        { name: "Sandpack", category: "stack", role: "Браузерная компиляция и iframe-превью", cost: "Open Source", tradeoff: "В базовом MVP ожидает один файл /App.js" },
+        { name: "Claude Sonnet 5.5", category: "model", role: "Генерация и сравнение Caffè Aurelia", cost: "По тарифу OpenRouter", tradeoff: "Качество зависит от строгости single-file контракта" },
+        { name: "GPT-6.3 Astra", category: "model", role: "Повторная генерация и полировка сайта", cost: "$8/M in, $40/M out", tradeoff: "Высокая стоимость на длинных ответах" },
+        { name: "Free Models Router", category: "model", role: "Бесплатный старт и тесты без бюджета", cost: "$0 (лимиты)", tradeoff: "Возможны очереди и более слабая точность правок" }
+      ];
+
+      const CHECKLIST_ITEMS = [
+        { id: "c1", time: "05:43", text: "Запросить план реализации Pagecraft у Claude Code (стек, функции, single-file App.js)." },
+        { id: "c2", time: "07:05", text: "Ответить на вопросы планирования (хранение в браузере, .env, lucide-react, hero image)." },
+        { id: "c3", time: "08:21", text: "Сохранить план в PLAN.md до начала кодирования." },
+        { id: "c4", time: "09:32", text: "Собрать фронтенд (Landing + Workspace) на мок-данных без внешнего API." },
+        { id: "c5", time: "16:43", text: "Создать ключ OpenRouter с защитой: срок 7 дней и лимит кредитов $50." },
+        { id: "c6", time: "18:03", text: "Сохранить ключ в .env.local (OPENROUTER_API_KEY=) и запустить приложение." },
+        { id: "c7", time: "20:24", text: "Сгенерировать Caffè Aurelia на Claude Sonnet 5.5 с включённым Hero image." },
+        { id: "c8", time: "22:56", text: "Добавить GPT-6.3 Astra в селектор и сравнить генерацию тем же промптом." }
+      ];
+
+      const PROMPTS = [
+        { time: "00:06", category: "demo", title: "Landing спорткара", text: "Build a beautiful landing page for a luxury sports car." },
+        { time: "01:34", category: "edit", title: "Оранжевые кнопки", text: "Make the buttons orange." },
+        { time: "01:51", category: "demo", title: "Caffè Aurelia (сравнение)", text: "A warm website for Caffè Aurelia, a neighborhood Italian café with a menu and opening hours" },
+        { time: "07:05", category: "plan", title: "Ответы на вопросы плана", text: "Project storage: Browser, one project (Recommended)\nAPI key: Mine, in .env (Recommended)\nIcons: React + lucide-react (Recommended)\nHero image: First build + button (Recommended)" },
+        { time: "08:21", category: "plan", title: "Сохранение плана", text: "Save as PLAN.md first" },
+        { time: "09:32", category: "ui", title: "Фронтенд на мок-данных", text: "Let's implement the entire frontend of Pagecraft. Create a beautiful, modern and minimal AI website builder inspired by Lovable and Bolt. Use Next.js, Tailwind CSS, Shadcn UI and Lucide React..." },
+        { time: "16:07", category: "tokens", title: "Пример токенов (1)", text: "Build a café website" },
+        { time: "16:11", category: "tokens", title: "Пример токенов (2)", text: "Build a website for a café." },
+        { time: "18:03", category: "setup", title: "Настройка API-ключа", text: "Can you please run my application in the background? Also, I got the secret key, which is my API key. How do I provide it to you? Should I paste it right here, or should I put it in a .env file?" },
+        { time: "20:24", category: "compare", title: "Caffè Aurelia — Claude Sonnet 5.5", text: "A warm website for Caffè Aurelia, a neighborhood Italian café with a menu and opening hours" },
+        { time: "21:25", category: "edit", title: "Переключатель темы и логотип", text: "Can you please add a light and dark mode toggle in the nav bar? Can you also please generate a beautiful logo that's going to match our theme and update it in the application?" },
+        { time: "22:56", category: "setup", title: "Добавить GPT-6.3 Astra", text: "Can you please add GPT 6.3 Astra to this website? I should be able to select it from the dropdown." },
+        { time: "23:39", category: "compare", title: "Caffè Aurelia — GPT-6.3 Astra", text: "A warm website for Caffè Aurelia, a neighborhood Italian café with a menu and opening hours" },
+        { time: "24:14", category: "edit", title: "Тёмная тема и больше фото", text: "Make it dark you can create some more images and have it look a little bit more professional." }
+      ];
+
+      const INFOGRAPHICS = [
+        {
+          title: "Сквозная архитектура Pagecraft",
+          filename: "pagecraft_architecture_infographic.jpeg",
+          url: "https://i.postimg.cc/q71nyncq/pagecraft-architecture-infographic.jpg",
+          caption: "Поток от промпта через Next.js и POST /api/generate в OpenRouter и Sandpack iframe."
+        },
+        {
+          title: "Карта технологического стека Pagecraft",
+          filename: "pagecraft_tech_stack_infographic.jpeg",
+          url: "https://i.postimg.cc/ydWRPdn6/pagecraft-tech-stack-infographic.jpg",
+          caption: "Пять слоёв проекта: UI, браузерная песочница, бэкенд-прокси, AI-шлюз и деплой."
+        },
+        {
+          title: "Цикл создания и полировки дизайна",
+          filename: "pagecraft_design_workflow_infographic.jpeg",
+          url: "https://i.postimg.cc/LXhPTXvm/pagecraft-design-workflow-infographic.jpg",
+          caption: "От PLAN.md и UI на мок-данных до подключения ключа и A/B-сравнения моделей."
+        },
+        {
+          title: "Обычный React-сайт vs Sandpack",
+          filename: "pagecraft_sandbox_comparison_infographic.jpeg",
+          url: "https://i.postimg.cc/G29DQ2zc/pagecraft-sandbox-comparison-infographic.jpg",
+          caption: "Разница между предсобранным SPA и однофайловым /App.js в песочнице."
+        }
+      ];
+
+      const defaultState = {
+        activeLayer: "ui",
+        simMode: "proxy",
+        simScenario: "normal",
+        simModel: "gpt-6.3-astra",
+        simTokens: 24,
+        stackFilter: "all",
+        sortField: "name",
+        sortAsc: true,
+        promptCategory: "all",
+        promptQuery: "",
+        checked: {}
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+        } catch (_) {
+          return structuredClone(defaultState);
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      // Persistence hook for collaborative notebook environment
+      window.notebookAppApi = {
+        getState: () => structuredClone(state),
+        setState: (partial) => {
+          state = { ...state, ...partial };
+          saveState();
+          renderAll();
+        },
+        reset: () => {
+          state = structuredClone(defaultState);
+          saveState();
+          renderAll();
+        }
+      };
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        const text = document.getElementById("toast-text");
+        if (!toast || !text) return;
+        text.textContent = msg;
+        toast.classList.remove("hidden");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.add("hidden"), 2400);
+      }
+
+      function copyToClipboard(text, label) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(label || "Скопировано")).catch(() => fallbackCopy(text, label));
+        } else {
+          fallbackCopy(text, label);
+        }
+      }
+
+      function fallbackCopy(text, label) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(ta);
+        showToast(label || "Скопировано");
+      }
+
+      function renderLayers() {
+        const tabsEl = document.getElementById("layer-tabs");
+        const detailEl = document.getElementById("layer-detail");
+        if (!tabsEl || !detailEl) return;
+
+        tabsEl.innerHTML = LAYERS.map((layer) => {
+          const active = layer.id === state.activeLayer;
+          return `
+            <button type="button" data-layer-id="${layer.id}" class="layer-tab rounded-xl border-2 p-3 text-left transition ${
+              active
+                ? "border-[#1E242B] bg-[#2563EB] text-white shadow-[0_3px_0_#1E242B]"
+                : "border-slate-300 bg-white text-[#1E242B] hover:border-[#1E242B]"
+            }">
+              <div class="text-xs font-bold">${layer.title}</div>
+              <div class="mt-1 font-mono text-[11px] ${active ? "text-blue-100" : "text-[#52606D]"}">${layer.badge}</div>
+            </button>
+          `;
+        }).join("");
+
+        const current = LAYERS.find((l) => l.id === state.activeLayer) || LAYERS[0];
+        detailEl.innerHTML = `
+          <div class="lg:col-span-7 space-y-2">
+            <div class="font-mono text-xs font-bold uppercase text-[#2563EB]">${current.badge}</div>
+            <h3 class="text-xl font-bold text-[#1E242B]">${current.title}</h3>
+            <p class="text-sm leading-relaxed text-[#52606D]">${current.role}</p>
+          </div>
+          <div class="lg:col-span-5 space-y-3">
+            <div class="rounded-lg border border-slate-300 bg-white p-3">
+              <div class="text-[11px] font-bold uppercase text-[#52606D]">Ключевые файлы / сущности</div>
+              <div class="mt-1.5 flex flex-wrap gap-1.5">
+                ${current.files.map((f) => `<code class="rounded bg-slate-100 px-2 py-0.5 text-xs text-[#1E242B]">${f}</code>`).join("")}
+              </div>
+            </div>
+            <div class="rounded-lg border border-emerald-200 bg-[#ECFDF5] p-3 text-xs text-[#065F46]">
+              <strong>Предотвращает:</strong> ${current.prevents}
+            </div>
+          </div>
+        `;
+
+        tabsEl.querySelectorAll(".layer-tab").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.activeLayer = btn.getAttribute("data-layer-id");
+            saveState();
+            renderLayers();
+          });
+        });
+      }
+
+      function renderSimulator() {
+        const tokens = Number(state.simTokens) || 24;
+        document.getElementById("sim-tokens").value = String(tokens);
+        document.getElementById("sim-tokens-val").textContent = `${tokens}k`;
+        document.getElementById("sim-scenario").value = state.simScenario;
+        document.getElementById("sim-model").value = state.simModel;
+
+        document.querySelectorAll(".sim-mode-btn").forEach((btn) => {
+          const isActive = btn.getAttribute("data-sim-mode") === state.simMode;
+          btn.className = isActive
+            ? "sim-mode-btn rounded-lg border-2 border-[#1E242B] bg-[#2563EB] px-3 py-2 text-left text-xs font-semibold text-white"
+            : "sim-mode-btn rounded-lg border border-slate-300 bg-[#F8FAFC] px-3 py-2 text-left text-xs font-semibold text-[#1E242B]";
+        });
+
+        const inputTokensM = (tokens * 0.25) / 1000;
+        const outputTokensM = (tokens * 0.75) / 1000;
+        let cost = 0;
+        if (state.simModel === "gpt-6.3-astra") {
+          cost = inputTokensM * 8 + outputTokensM * 40;
+        } else if (state.simModel === "claude-sonnet-5.5") {
+          cost = inputTokensM * 3 + outputTokensM * 15;
+        }
+
+        const isProxy = state.simMode === "proxy";
+        let ttfb = isProxy ? "1.2s" : "— (build)";
+        let latency = `${(6 + tokens * 0.14).toFixed(1)}s`;
+        let security = isProxy ? "SERVER-ONLY" : "PRE-BUILT";
+        let badgeText = isProxy ? "STREAM OK" : "STATIC SPA";
+        let badgeClass = "border-[#1E242B] bg-[#D1FAE5] text-[#065F46]";
+        let diagnosis = "Потоковое проксирование передаёт токены в Sandpack по мере генерации: первый код виден быстро, ключ скрыт в .env.local.";
+        let sandboxStroke = "#1E242B";
+        let sandboxSub = "/App.js iframe";
+
+        if (state.simScenario === "module_not_found") {
+          badgeText = "MODULE NOT FOUND";
+          badgeClass = "border-[#991B1B] bg-[#FEE2E2] text-[#991B1B]";
+          sandboxStroke = "#DC2626";
+          sandboxSub = "ERR: ./Header.jsx";
+          diagnosis = "Сбой контракта одного файла: модель сгенерировала импорт ./Header.jsx, но в files передан только /App.js. Нужен жёсткий single-file промпт или мультифайловый парсер.";
+        } else if (state.simScenario === "key_leak") {
+          badgeText = "KEY EXPOSURE RISK";
+          badgeClass = "border-[#92400E] bg-[#FEF3C7] text-[#92400E]";
+          security = "EXPOSED IN CLIENT";
+          diagnosis = "Попытка вызывать OpenRouter напрямую из браузера раскрывает OPENROUTER_API_KEY. Используйте серверный POST /api/generate.";
+        } else if (state.simScenario === "timeout") {
+          badgeText = "TIMEOUT RISK";
+          badgeClass = "border-[#92400E] bg-[#FEF3C7] text-[#92400E]";
+          latency = `${(22 + tokens * 0.35).toFixed(1)}s`;
+          diagnosis = "Длинный ответ на большом объёме токенов повышает риск таймаута. Помогают stream: true, краткие правки и выбор более быстрой модели.";
+        }
+
+        const badge = document.getElementById("sim-status-badge");
+        badge.textContent = badgeText;
+        badge.className = `rounded-full border px-2.5 py-0.5 font-mono text-xs ${badgeClass}`;
+
+        document.getElementById("metric-ttfb").textContent = ttfb;
+        document.getElementById("metric-latency").textContent = latency;
+        document.getElementById("metric-cost").textContent = cost === 0 ? "$0.00" : `$${cost.toFixed(2)}`;
+        document.getElementById("metric-security").textContent = security;
+        document.getElementById("sim-diagnosis").innerHTML = `<strong>Диагноз:</strong> ${diagnosis}`;
+
+        document.getElementById("node-server-title").textContent = isProxy ? "2. POST /api/generate" : "2. Vite / Next Build";
+        document.getElementById("node-server-sub").textContent = isProxy ? "stream: true + ENV" : "dist/ (pre-built)";
+        document.getElementById("node-sandbox").setAttribute("stroke", sandboxStroke);
+        document.getElementById("node-sandbox-sub").textContent = sandboxSub;
+      }
+
+      function renderStackTable() {
+        const tbody = document.getElementById("stack-table-body");
+        if (!tbody) return;
+
+        document.querySelectorAll(".stack-filter-btn").forEach((btn) => {
+          const active = btn.getAttribute("data-stack-filter") === state.stackFilter;
+          btn.className = active
+            ? "stack-filter-btn rounded-lg border border-[#1E242B] bg-[#1E242B] px-3 py-1.5 text-xs font-semibold text-white"
+            : "stack-filter-btn rounded-lg border border-[#1E242B] bg-white px-3 py-1.5 text-xs font-semibold text-[#1E242B]";
+        });
+
+        const rows = STACK_ROWS
+          .filter((r) => state.stackFilter === "all" || r.category === state.stackFilter)
+          .sort((a, b) => {
+            const av = String(a[state.sortField] || "").toLowerCase();
+            const bv = String(b[state.sortField] || "").toLowerCase();
+            return state.sortAsc ? av.localeCompare(bv, "ru") : bv.localeCompare(av, "ru");
+          });
+
+        tbody.innerHTML = rows.map((r) => `
+          <tr class="hover:bg-[#FBF9F5]">
+            <td class="px-4 py-3 font-semibold text-[#1E242B]">${r.name}</td>
+            <td class="px-4 py-3 font-mono text-xs"><span class="rounded bg-slate-100 px-2 py-0.5">${r.category}</span></td>
+            <td class="px-4 py-3 text-[#52606D]">${r.role}</td>
+            <td class="px-4 py-3 font-mono text-xs font-semibold text-[#059669]">${r.cost}</td>
+            <td class="px-4 py-3 text-xs text-[#52606D]">${r.tradeoff}</td>
+          </tr>
+        `).join("");
+      }
+
+      function renderChecklist() {
+        const container = document.getElementById("checklist-items");
+        if (!container) return;
+
+        container.innerHTML = CHECKLIST_ITEMS.map((item) => {
+          const done = Boolean(state.checked[item.id]);
+          return `
+            <label class="flex cursor-pointer items-start gap-3 rounded-xl border ${done ? "border-[#059669] bg-[#ECFDF5]" : "border-slate-300 bg-white"} p-3.5 transition">
+              <input type="checkbox" data-check-id="${item.id}" ${done ? "checked" : ""} class="mt-1 h-4 w-4 accent-[#059669]" />
+              <div class="text-xs leading-relaxed">
+                <span class="mr-1.5 rounded bg-[#1E242B] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">${item.time}</span>
+                <span class="${done ? "line-through text-[#065F46]" : "text-[#1E242B]"}">${item.text}</span>
+              </div>
+            </label>
+          `;
+        }).join("");
+
+        const doneCount = CHECKLIST_ITEMS.filter((i) => state.checked[i.id]).length;
+        const pct = Math.round((doneCount / CHECKLIST_ITEMS.length) * 100);
+        document.getElementById("checklist-progress-label").textContent = `${doneCount} / ${CHECKLIST_ITEMS.length} (${pct}%)`;
+        document.getElementById("checklist-progress-bar").style.width = `${pct}%`;
+
+        container.querySelectorAll("input[type='checkbox']").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const id = cb.getAttribute("data-check-id");
+            state.checked[id] = cb.checked;
+            saveState();
+            renderChecklist();
+          });
+        });
+      }
+
+      function renderPrompts() {
+        const filtersEl = document.getElementById("prompt-filters");
+        const listEl = document.getElementById("prompt-list");
+        const countEl = document.getElementById("prompt-count-label");
+        if (!filtersEl || !listEl) return;
+
+        const categories = [
+          { id: "all", label: "Все" },
+          { id: "demo", label: "Демо" },
+          { id: "plan", label: "План" },
+          { id: "ui", label: "UI" },
+          { id: "setup", label: "Настройка" },
+          { id: "compare", label: "Сравнение" },
+          { id: "edit", label: "Правки" },
+          { id: "tokens", label: "Токены" }
+        ];
+
+        filtersEl.innerHTML = categories.map((c) => {
+          const active = state.promptCategory === c.id;
+          return `<button type="button" data-pcat="${c.id}" class="pcat-btn rounded-lg border border-[#1E242B] px-2.5 py-1 text-xs font-semibold ${active ? "bg-[#2563EB] text-white" : "bg-white text-[#1E242B]"}">${c.label}</button>`;
+        }).join("");
+
+        const q = (state.promptQuery || "").trim().toLowerCase();
+        const filtered = PROMPTS.filter((p) => {
+          const catOk = state.promptCategory === "all" || p.category === state.promptCategory;
+          const qOk = !q || p.title.toLowerCase().includes(q) || p.text.toLowerCase().includes(q) || p.time.includes(q);
+          return catOk && qOk;
+        });
+
+        countEl.textContent = `${filtered.length} промптов`;
+
+        listEl.innerHTML = filtered.map((p, idx) => `
+          <div class="rounded-xl border border-[#1E242B] bg-[#FBF9F5] p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs font-bold text-[#2563EB]">${p.time}</span>
+                <span class="rounded bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-[#52606D] border border-slate-300">${p.category}</span>
+              </div>
+              <h3 class="mt-1.5 text-sm font-bold text-[#1E242B]">${p.title}</h3>
+              <pre class="mt-2 whitespace-pre-wrap rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-[#1E242B]">${p.text}</pre>
+            </div>
+            <div class="flex justify-end">
+              <button type="button" data-copy-idx="${idx}" class="copy-prompt-btn rounded-lg border border-[#1E242B] bg-white px-3 py-1 text-xs font-semibold text-[#1E242B] hover:bg-[#EFF6FF]">
+                Копировать
+              </button>
+            </div>
+          </div>
+        `).join("") || `<div class="col-span-2 rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-[#52606D]">Промпты по заданному фильтру не найдены.</div>`;
+
+        filtersEl.querySelectorAll(".pcat-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.promptCategory = btn.getAttribute("data-pcat");
+            saveState();
+            renderPrompts();
+          });
+        });
+
+        listEl.querySelectorAll(".copy-prompt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-copy-idx"));
+            const item = filtered[idx];
+            if (item) copyToClipboard(item.text, `Скопирован промпт ${item.time}`);
+          });
+        });
+      }
+
+      function renderGallery() {
+        const grid = document.getElementById("infographics-grid");
+        if (!grid) return;
+
+        grid.innerHTML = INFOGRAPHICS.map((item, idx) => `
+          <figure class="editorial-card overflow-hidden flex flex-col">
+            <button type="button" data-img-idx="${idx}" class="gallery-open-btn group relative block w-full bg-[#FBF9F5] text-left focus:outline-none">
+              <img
+                src="${item.url}"
+                alt="${item.title}"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='https://placehold.co/1280x720/FBF9F5/1E242B?text=${encodeURIComponent(item.filename)}';"
+                class="aspect-video w-full object-cover transition duration-300 group-hover:scale-[1.01]"
+              />
+              <span class="absolute bottom-3 right-3 rounded-lg border border-[#1E242B] bg-white/95 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#1E242B]">
+                Открыть
+              </span>
+            </button>
+            <figcaption class="border-t border-[#1E242B] bg-white p-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-[#1E242B]">${item.title}</h3>
+                <span class="font-mono text-[11px] text-[#52606D]">${item.filename}</span>
+              </div>
+              <p class="mt-1 text-xs text-[#52606D]">${item.caption}</p>
+            </figcaption>
+          </figure>
+        `).join("");
+
+        grid.querySelectorAll(".gallery-open-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const item = INFOGRAPHICS[Number(btn.getAttribute("data-img-idx"))];
+            if (!item) return;
+            document.getElementById("lightbox-title").textContent = item.title;
+            document.getElementById("lightbox-filename").textContent = item.filename;
+            const img = document.getElementById("lightbox-img");
+            img.src = item.url;
+            img.alt = item.title;
+            const modal = document.getElementById("lightbox-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+          });
+        });
+      }
+
+      function buildMarkdownSummary() {
+        const lines = [
+          "# Clone Lovable - Codesistency: Pagecraft (Экспорт монографии)",
+          "Репозиторий: https://github.com/burakorkmez/pagecraft",
+          "Коммит: db750657a5a5366733277ce5b56901702d1bcfc6",
+          "",
+          "## Прогресс чек-листа"
+        ];
+        CHECKLIST_ITEMS.forEach((c) => {
+          lines.push(`- [${state.checked[c.id] ? "x" : " "}] ${c.time} — ${c.text}`);
+        });
+        lines.push("", "## Инфографика");
+        INFOGRAPHICS.forEach((g) => {
+          lines.push(`- ![${g.title}](${g.url}) (${g.filename})`);
+        });
+        return lines.join("\n");
+      }
+
+      function bindEvents() {
+        document.getElementById("mobile-menu-btn").addEventListener("click", () => {
+          document.getElementById("mobile-drawer").classList.toggle("hidden");
+        });
+        document.querySelectorAll(".mobile-nav-link").forEach((link) => {
+          link.addEventListener("click", () => {
+            document.getElementById("mobile-drawer").classList.add("hidden");
+          });
+        });
+
+        document.querySelectorAll(".sim-mode-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.simMode = btn.getAttribute("data-sim-mode");
+            saveState();
+            renderSimulator();
+          });
+        });
+        document.getElementById("sim-scenario").addEventListener("change", (e) => {
+          state.simScenario = e.target.value;
+          saveState();
+          renderSimulator();
+        });
+        document.getElementById("sim-model").addEventListener("change", (e) => {
+          state.simModel = e.target.value;
+          saveState();
+          renderSimulator();
+        });
+        document.getElementById("sim-tokens").addEventListener("input", (e) => {
+          state.simTokens = Number(e.target.value);
+          saveState();
+          renderSimulator();
+        });
+
+        document.querySelectorAll(".stack-filter-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.stackFilter = btn.getAttribute("data-stack-filter");
+            saveState();
+            renderStackTable();
+          });
+        });
+        document.querySelectorAll("th[data-sort]").forEach((th) => {
+          th.addEventListener("click", () => {
+            const field = th.getAttribute("data-sort");
+            if (state.sortField === field) state.sortAsc = !state.sortAsc;
+            else {
+              state.sortField = field;
+              state.sortAsc = true;
+            }
+            saveState();
+            renderStackTable();
+          });
+        });
+
+        const searchInput = document.getElementById("prompt-search");
+        searchInput.value = state.promptQuery || "";
+        searchInput.addEventListener("input", (e) => {
+          state.promptQuery = e.target.value;
+          saveState();
+          renderPrompts();
+        });
+
+        const closeModal = () => {
+          const modal = document.getElementById("lightbox-modal");
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        };
+        document.getElementById("lightbox-close").addEventListener("click", closeModal);
+        document.getElementById("lightbox-modal").addEventListener("click", (e) => {
+          if (e.target.id === "lightbox-modal") closeModal();
+        });
+
+        const downloadMd = (label) => {
+          const blob = new Blob([buildMarkdownSummary()], { type: "text/markdown;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "pagecraft_monograph_export.md";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast(label);
+        };
+
+        document.getElementById("export-md-btn").addEventListener("click", () => downloadMd("Экспортирован MD"));
+        document.getElementById("export-checklist-md-btn").addEventListener("click", () => downloadMd("Чек-лист экспортирован в MD"));
+
+        document.getElementById("reset-state-btn").addEventListener("click", () => {
+          window.notebookAppApi.reset();
+          document.getElementById("prompt-search").value = "";
+          showToast("Состояние сброшено");
+        });
+      }
+
+      function renderAll() {
+        renderLayers();
+        renderSimulator();
+        renderStackTable();
+        renderChecklist();
+        renderPrompts();
+        renderGallery();
+      }
+
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
