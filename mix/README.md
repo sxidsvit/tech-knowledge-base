@@ -6,4 +6,4 @@
 
 ### Audiobooks
 
-- 🐓 [Утренняя песня петушка Бартолито (HTML)](ttps://sxidsvit.github.io/tech-knowledge-base/mix/docs/the_morning_song_of_the_cockerel_bartolito_audiobook.html)
+- 🐓 [Утренняя песня петушка Бартолито (HTML)](https://sxidsvit.github.io/tech-knowledge-base/mix/audiobooks/the_morning_song_of_the_cockerel_bartolito_audiobook.html)
