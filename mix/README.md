@@ -4,6 +4,8 @@
 
 - 📄 [Как собрать онлайн-магазин с нейросетью по чертежу (PDF)](./docs/Как_собрать_онлайн-магазин_с_нейросетью_по_чертежу.pdf)
 
+- 📄 [Пошаговая инструкция (Antigravity 2.0 + Chrome CDP + Playwright)(PDF)](./docs/Automated_earphone_search_in_Belgium.pdf)
+
 ### Audiobooks
 
 - 🐓 [Утренняя песня петушка Бартолито (HTML)](https://sxidsvit.github.io/tech-knowledge-base/mix/audiobooks/the_morning_song_of_the_cockerel_bartolito_audiobook.html)
