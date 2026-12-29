@@ -6,6 +6,8 @@
 
 - 📄 [Пошаговая инструкция (Antigravity 2.0 + Chrome CDP + Playwright)(PDF)](./docs/Automated_earphone_search_in_Belgium.pdf)
 
+- 📄 [Установка Voxa на Windows (PDF)](./docs/Installing%20Voxa%20on%20Windows%2011.pdf)
+
 ### Audiobooks
 
 - 🐓 [Утренняя песня петушка Бартолито (HTML)](https://sxidsvit.github.io/tech-knowledge-base/mix/audiobooks/the_morning_song_of_the_cockerel_bartolito_audiobook.html)
