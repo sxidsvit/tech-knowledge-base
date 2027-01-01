@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Folio — Architecture, PostHog & AI Swarm Docs</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bgBase: '#0B0F17',
+            surface: '#111827',
+            surfaceAlt: '#0F172A',
+            borderCrisp: '#1F2937',
+            cobalt: '#3B82F6',
+            tealTech: '#14B8A6',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0B0F17;
+      color: #E5E7EB;
+      background-image:
+        linear-gradient(to right, rgba(31, 41, 55, 0.25) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(31, 41, 55, 0.25) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .glass-header {
+      background: rgba(11, 15, 23, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .infographic-card img {
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+    .infographic-card:hover img {
+      transform: scale(1.015);
+      filter: brightness(1.05);
+    }
+    .toc-link.active {
+      color: #3B82F6;
+      border-left-color: #3B82F6;
+      background: rgba(59, 130, 246, 0.08);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0B0F17; }
+    ::-webkit-scrollbar-thumb { background: #1F2937; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #374151; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-blue-500/30 selection:text-blue-200 overflow-x-hidden">
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="glass-header sticky top-0 z-40 border-b border-[#1F2937]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" aria-label="Toggle Menu" class="lg:hidden p-2 rounded-lg border border-[#1F2937] bg-[#111827] text-gray-300 hover:text-white hover:border-blue-500/50 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <a href="#overview" class="flex items-center gap-2.5 group">
+          <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-teal-400 flex items-center justify-center shadow-lg shadow-blue-500/20">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </span>
+          <span class="font-bold text-white tracking-tight text-base sm:text-lg">Folio <span class="text-blue-400 font-mono text-xs sm:text-sm px-1.5 py-0.5 rounded bg-blue-500/10 border border-blue-500/20">Docs</span></span>
+        </a>
+      </div>
+
+      <!-- Quick Desktop Links -->
+      <nav class="hidden md:flex items-center gap-1 text-sm text-gray-400">
+        <a href="#overview" data-i18n="nav_overview" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-[#111827] transition">Overview</a>
+        <a href="#architecture" data-i18n="nav_arch" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-[#111827] transition">Architecture</a>
+        <a href="#posthog" data-i18n="nav_posthog" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-[#111827] transition">PostHog</a>
+        <a href="#analytics" data-i18n="nav_analytics" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-[#111827] transition">Analytics &amp; AI</a>
+        <a href="#swarm" data-i18n="nav_swarm" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-[#111827] transition">AI Swarm</a>
+        <a href="#checklist" data-i18n="nav_checklist" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-[#111827] transition">Checklist</a>
+      </nav>
+
+      <!-- Language Switcher EN | RU -->
+      <div class="flex items-center gap-2">
+        <div class="inline-flex rounded-lg border border-[#1F2937] bg-[#111827] p-0.5 text-xs font-mono">
+          <button id="lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-md font-semibold transition bg-blue-600 text-white shadow-sm">EN</button>
+          <button id="lang-ru" onclick="setLanguage('ru')" class="px-2.5 py-1 rounded-md font-semibold transition text-gray-400 hover:text-white">RU</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-8 py-8">
+
+    <!-- Left Collapsible Sidebar Table of Contents -->
+    <aside id="sidebar" class="fixed lg:sticky top-16 lg:top-24 left-0 z-30 w-72 lg:w-64 shrink-0 h-[calc(100vh-4rem)] lg:h-[calc(100vh-7rem)] overflow-y-auto bg-[#0B0F17]/95 lg:bg-transparent border-r lg:border-r-0 border-[#1F2937] p-5 lg:p-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+      <div class="flex items-center justify-between lg:hidden mb-4 pb-3 border-b border-[#1F2937]">
+        <span class="font-semibold text-sm text-white" data-i18n="toc_title">Содержание</span>
+        <button id="close-sidebar-btn" class="p-1 text-gray-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <p class="hidden lg:block text-xs font-mono uppercase tracking-wider text-gray-500 mb-3 px-3" data-i18n="toc_title">Содержание</p>
+      <nav class="space-y-1 text-sm border-l border-[#1F2937]">
+        <a href="#overview" class="toc-link block pl-3 py-1.5 -ml-px border-l-2 border-transparent text-gray-400 hover:text-white transition" data-i18n="toc_1">1. Общее описание</a>
+        <a href="#architecture" class="toc-link block pl-3 py-1.5 -ml-px border-l-2 border-transparent text-gray-400 hover:text-white transition" data-i18n="toc_2">2. Архитектура и защита</a>
+        <a href="#posthog" class="toc-link block pl-3 py-1.5 -ml-px border-l-2 border-transparent text-gray-400 hover:text-white transition" data-i18n="toc_3">3. Устройство PostHog</a>
+        <a href="#events-contract" class="toc-link block pl-6 py-1 -ml-px border-l-2 border-transparent text-gray-500 hover:text-gray-200 text-xs transition" data-i18n="toc_3_3">3.3 Контракт событий</a>
+        <a href="#dual-projects" class="toc-link block pl-6 py-1 -ml-px border-l-2 border-transparent text-gray-500 hover:text-gray-200 text-xs transition" data-i18n="toc_3_4">3.4 Два проекта PostHog</a>
+        <a href="#analytics" class="toc-link block pl-3 py-1.5 -ml-px border-l-2 border-transparent text-gray-400 hover:text-white transition" data-i18n="toc_4">4. Запись, анализ и биллинг</a>
+        <a href="#ai-observability" class="toc-link block pl-6 py-1 -ml-px border-l-2 border-transparent text-gray-500 hover:text-gray-200 text-xs transition" data-i18n="toc_4_4">4.4 AI Observability</a>
+        <a href="#billing-flags" class="toc-link block pl-6 py-1 -ml-px border-l-2 border-transparent text-gray-500 hover:text-gray-200 text-xs transition" data-i18n="toc_4_5">4.5 Clerk и фиче-флаги</a>
+        <a href="#swarm" class="toc-link block pl-3 py-1.5 -ml-px border-l-2 border-transparent text-gray-400 hover:text-white transition" data-i18n="toc_5">5. Рой AI-агентов (Swarm)</a>
+        <a href="#checklist" class="toc-link block pl-3 py-1.5 -ml-px border-l-2 border-transparent text-gray-400 hover:text-white transition" data-i18n="toc_6">6. Чек-лист перед работой</a>
+      </nav>
+
+      <!-- Sidebar Info Badge -->
+      <div class="mt-8 p-3.5 rounded-xl bg-[#111827] border border-[#1F2937] text-xs text-gray-400">
+        <div class="flex items-center gap-2 text-teal-400 font-mono mb-1.5">
+          <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+          <span data-i18n="kb_status">База знаний актуальна</span>
+        </div>
+        <p data-i18n="kb_desc">7 схем высокого разрешения. Кликните по любой схеме для увеличения.</p>
+      </div>
+    </aside>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/60 z-20 hidden lg:hidden"></div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 space-y-16 pb-20">
+
+      <!-- Section 1: Hero & Overview -->
+      <section id="overview" class="scroll-mt-24 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-mono">
+          <span>knowledge-base</span>
+          <span class="text-gray-600">/</span>
+          <span>folio</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight" data-i18n="hero_title">
+          Architecture, Analytics &amp; Observability of Folio
+        </h1>
+
+        <div class="p-4 sm:p-5 rounded-xl bg-[#111827]/90 border-l-4 border-blue-500 border-t border-r border-b border-[#1F2937] text-gray-300 text-sm sm:text-base leading-relaxed">
+          <strong class="text-white" data-i18n="purpose_label">Document Purpose:</strong>
+          <span data-i18n="purpose_text"> A technical knowledge base covering the <strong>Folio</strong> AI website builder, <strong>PostHog</strong> analytics and observability integration, and pre-launch testing with an autonomous <strong>AI Swarm</strong>. Designed for quick recall of event contracts, funnels, and LLM tracing.</span>
+        </div>
+
+        <div class="space-y-2">
+          <h2 class="text-2xl font-bold text-white" data-i18n="s1_title">1. Project Overview &amp; Purpose</h2>
+          <p class="text-gray-300 leading-relaxed" data-i18n="s1_desc">
+            <strong>Folio</strong> is an AI website builder that lets users generate a complete site or portfolio from a short prompt, edit it manually or via AI, and publish it to a public URL at <code class="font-mono text-teal-400 bg-teal-500/10 px-1.5 py-0.5 rounded text-sm">/s/[slug]</code>.
+          </p>
+        </div>
+
+        <!-- Interactive 6-Step Activation Funnel -->
+        <div class="rounded-2xl bg-[#111827] border border-[#1F2937] p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="text-lg font-semibold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+              <span data-i18n="funnel_title">Ключевой пользовательский путь (Activation Funnel)</span>
+            </h3>
+            <span class="text-xs font-mono text-gray-500" data-i18n="funnel_hint">Нажмите на шаг для подробностей</span>
+          </div>
+
+          <div id="funnel-steps" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+
+          <div id="funnel-detail" class="p-4 rounded-xl bg-[#0B0F17] border border-[#1F2937] text-sm text-gray-300 transition-all">
+            <!-- Active step detail populated by JS -->
+          </div>
+        </div>
+
+        <!-- Tech Stack Badges -->
+        <div class="space-y-3">
+          <h3 class="text-lg font-semibold text-white" data-i18n="stack_title">Технологический стек и подход к разработке</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-4 rounded-xl bg-[#111827] border border-[#1F2937] hover:border-blue-500/40 transition">
+              <div class="text-xs font-mono text-blue-400 uppercase mb-1" data-i18n="stack_fw_lbl">Фреймворк</div>
+              <div class="font-semibold text-white">Next.js (App Router), TypeScript, Tailwind CSS</div>
+            </div>
+            <div class="p-4 rounded-xl bg-[#111827] border border-[#1F2937] hover:border-teal-500/40 transition">
+              <div class="text-xs font-mono text-teal-400 uppercase mb-1" data-i18n="stack_auth_lbl">Аутентификация и биллинг</div>
+              <div class="font-semibold text-white" data-i18n="stack_auth_val">Clerk (без самописной логики паролей и сессий)</div>
+            </div>
+            <div class="p-4 rounded-xl bg-[#111827] border border-[#1F2937] hover:border-blue-500/40 transition">
+              <div class="text-xs font-mono text-blue-400 uppercase mb-1" data-i18n="stack_ed_lbl">Собственный редактор без UI-библиотек</div>
+              <div class="text-sm text-gray-300" data-i18n="stack_ed_val">На базе <code class="font-mono text-xs text-teal-300">docs/prototype/editor.html</code> и <code class="font-mono text-xs text-teal-300">docs/spec.md</code> с помощью <strong>Claude Code</strong> и <code class="font-mono text-xs text-teal-300">CLAUDE.md</code>. Плавающий тулбар, Look/Sections, Undo, превью десктоп/мобильный.</div>
+            </div>
+            <div class="p-4 rounded-xl bg-[#111827] border border-[#1F2937] hover:border-teal-500/40 transition">
+              <div class="text-xs font-mono text-teal-400 uppercase mb-1" data-i18n="stack_an_lbl">Аналитика и наблюдаемость</div>
+              <div class="text-sm text-gray-300"><strong>PostHog</strong> (Product Analytics, Web Analytics, Session Replay, Error Tracking, Feature Flags &amp; Experiments, AI Observability)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Infographic 1 -->
+        <figure class="infographic-card rounded-2xl overflow-hidden bg-[#111827] border border-[#1F2937] p-3">
+          <div class="relative rounded-xl overflow-hidden cursor-zoom-in bg-[#0B0F17]" onclick="openLightbox(0)">
+            <img src="https://i.postimg.cc/RhYJYD0N/jsm-folio-architecture-overview.jpg" alt="Folio Architecture Overview" class="w-full h-auto block" loading="lazy" onerror="this.src='https://placehold.co/1200x675/111827/3B82F6?text=Folio+Architecture'" />
+            <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur text-xs font-mono text-gray-200 border border-white/10" data-i18n="zoom_hint">Click to zoom</div>
+          </div>
+          <figcaption class="mt-2.5 px-1 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
+            <span data-i18n="img1_cap">Fig. 1. Folio architecture, /s/[slug] sanitization, and dual PostHog projects.</span>
+            <a href="https://postimg.cc/H8QLc3Xg" target="_blank" rel="noopener noreferrer" class="font-mono text-blue-400 hover:underline">postimg.cc ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+
+      <hr class="border-[#1F2937]" />
+
+      <!-- Section 2: Architecture & Security -->
+      <section id="architecture" class="scroll-mt-24 space-y-6">
+        <div class="space-y-2">
+          <h2 class="text-2xl sm:text-3xl font-bold text-white" data-i18n="s2_title">2. Архитектура приложения: Клиент, Сервер и Безопасность</h2>
+          <p class="text-gray-300 leading-relaxed" data-i18n="s2_desc">
+            Ключевой архитектурный принцип Folio — <strong>жёсткое разделение контуров</strong> ради безопасности, скорости работы опубликованных страниц и чистоты аналитики.
+          </p>
+        </div>
+
+        <!-- Client vs Server Comparison Table -->
+        <div class="overflow-x-auto rounded-2xl border border-[#1F2937] bg-[#111827]">
+          <table class="w-full text-left text-sm border-collapse min-w-[600px]">
+            <thead>
+              <tr class="border-b border-[#1F2937] bg-[#0F172A] text-gray-300 font-mono text-xs uppercase">
+                <th class="p-4" data-i18n="tbl2_h1">Контур</th>
+                <th class="p-4" data-i18n="tbl2_h2">Компоненты и задачи</th>
+                <th class="p-4" data-i18n="tbl2_h3">Работа с данными и аналитикой</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#1F2937] text-gray-300">
+              <tr class="hover:bg-white/[0.02] transition">
+                <td class="p-4 font-semibold text-blue-400 whitespace-nowrap" data-i18n="tbl2_r1c1">Клиент (Браузер)</td>
+                <td class="p-4" data-i18n="tbl2_r1c2">Лендинг, визуальный редактор (Look/Sections, тулбар, Undo, превью), авторизация Clerk.</td>
+                <td class="p-4" data-i18n="tbl2_r1c3">Держит автозахват (autocapture), сессионные реплеи и клиентские события; при входе связывает сессию с ID пользователя (<code class="font-mono text-xs text-teal-300">identify</code>).</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02] transition">
+                <td class="p-4 font-semibold text-teal-400 whitespace-nowrap" data-i18n="tbl2_r2c1">Сервер (Next.js Backend)</td>
+                <td class="p-4" data-i18n="tbl2_r2c2">API-маршруты, слой санитизации/функций сайта, рендер <code class="font-mono text-xs">/s/[slug]</code>, чтение метрик для дашборда.</td>
+                <td class="p-4" data-i18n="tbl2_r2c3">Пропускает все правки через фильтр безопасности, хранит секретные ключи, отправляет серверные события и просмотры страниц без лишнего JS на клиенте.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- HTML Sanitization Rules Cards -->
+        <div class="space-y-3">
+          <h3 class="text-xl font-semibold text-white" data-i18n="san_title">Правила безопасности (Санитизация HTML)</h3>
+          <p class="text-sm text-gray-400" data-i18n="san_sub">Все правки — и ручные, и сгенерированные ИИ — проходят через узкий набор серверных функций с жёстким фильтром (<strong>allowlist</strong>):</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="p-4 rounded-xl bg-[#111827] border border-[#1F2937]">
+              <div class="font-mono text-xs text-red-400 mb-1">DENY: on*</div>
+              <p class="text-sm text-gray-300" data-i18n="san_r1">Запрещены любые <code class="font-mono text-xs text-white">on*</code>-атрибуты (<code class="font-mono text-xs">onclick</code>, <code class="font-mono text-xs">onload</code>, <code class="font-mono text-xs">onmouseover</code>) — интерактивность живёт в React-компонентах.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#111827] border border-[#1F2937]">
+              <div class="font-mono text-xs text-red-400 mb-1">STRIP TAGS</div>
+              <p class="text-sm text-gray-300" data-i18n="san_r2">Вырезаются <code class="font-mono text-xs">&lt;script&gt;</code>, <code class="font-mono text-xs">&lt;iframe&gt;</code>, формы и небезопасные SVG.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#111827] border border-[#1F2937]">
+              <div class="font-mono text-xs text-amber-400 mb-1">BLOCK JS URLs</div>
+              <p class="text-sm text-gray-300" data-i18n="san_r3">Блокируются ссылки вида <code class="font-mono text-xs">javascript:...</code> при сохранении обычных внешних ссылок.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#111827] border border-[#1F2937]">
+              <div class="font-mono text-xs text-teal-400 mb-1">ALLOWLIST IMG</div>
+              <p class="text-sm text-gray-300" data-i18n="san_r4">Контролируются источники изображений (только разрешённое хранилище приложения).</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#111827] border border-[#1F2937] md:col-span-2">
+              <div class="font-mono text-xs text-blue-400 mb-1">ZERO SDK ON /s/[slug]</div>
+              <p class="text-sm text-gray-300" data-i18n="san_r5">Опубликованные страницы (<code class="font-mono text-xs">/s/[slug]</code>) отдаются максимально лёгкими: они <strong>не загружают SDK PostHog и Clerk</strong> и не пишут реплеи посетителей.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive HTML Sanitizer Sandbox -->
+        <div class="rounded-2xl bg-[#111827] border border-[#1F2937] overflow-hidden">
+          <div class="px-5 py-3.5 bg-[#0F172A] border-b border-[#1F2937] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span>
+              <h4 class="font-semibold text-sm text-white" data-i18n="sb_title">Интерактивная песочница санитизации HTML (Allowlist Demo)</h4>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="resetSanitizerDemo()" class="px-2.5 py-1 text-xs font-mono rounded-md border border-[#1F2937] text-gray-400 hover:text-white transition" data-i18n="sb_reset">Сбросить</button>
+              <button onclick="runSanitizerDemo()" class="px-3 py-1 text-xs font-mono font-semibold rounded-md bg-teal-600 hover:bg-teal-500 text-white transition" data-i18n="sb_run">Очистить HTML</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#1F2937]">
+            <div class="p-4 space-y-2">
+              <label class="text-xs font-mono text-gray-400 block" data-i18n="sb_input_lbl">Входной HTML (сырой от ИИ / пользователя)</label>
+              <textarea id="sanitizer-input" rows="5" class="w-full rounded-lg bg-[#0B0F17] border border-[#1F2937] p-3 font-mono text-xs text-gray-200 focus:outline-none focus:border-blue-500 resize-y"></textarea>
+            </div>
+            <div class="p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-mono text-teal-400 block" data-i18n="sb_output_lbl">Очищенный результат (Allowlist)</label>
+                <span id="sanitizer-stats" class="text-[11px] font-mono text-amber-400"></span>
+              </div>
+              <pre id="sanitizer-output" class="w-full h-[116px] overflow-auto rounded-lg bg-[#0B0F17] border border-[#1F2937] p-3 font-mono text-xs text-teal-300 whitespace-pre-wrap break-all"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="border-[#1F2937]" />
+
+      <!-- Section 3: PostHog Architecture -->
+      <section id="posthog" class="scroll-mt-24 space-y-8">
+        <div class="space-y-2">
+          <h2 class="text-2xl sm:text-3xl font-bold text-white" data-i18n="s3_title">3. Устройство сервиса PostHog в проекте</h2>
+          <p class="text-gray-300 leading-relaxed" data-i18n="s3_desc">
+            В контексте проекта важно различать <strong>PostHog</strong> (платформу продуктовой аналитики и наблюдаемости) и смежные инструменты.
+          </p>
+        </div>
+
+        <!-- Infographic 2: PostHog System Architecture -->
+        <figure class="infographic-card rounded-2xl overflow-hidden bg-[#111827] border border-[#1F2937] p-3">
+          <div class="relative rounded-xl overflow-hidden cursor-zoom-in bg-[#0B0F17]" onclick="openLightbox(1)">
+            <img src="https://i.postimg.cc/SRPYPvKY/Post-Hog-System-architecture.jpg" alt="PostHog System Architecture" class="w-full h-auto block" loading="lazy" onerror="this.src='https://placehold.co/1200x675/111827/14B8A6?text=PostHog+System+Architecture'" />
+            <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur text-xs font-mono text-gray-200 border border-white/10" data-i18n="zoom_hint">Кликните для увеличения</div>
+          </div>
+          <figcaption class="mt-2.5 px-1 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
+            <span data-i18n="img2_cap">Рис. 2. Системная архитектура PostHog.</span>
+            <a href="https://postimg.cc/9wGfR1Zc" target="_blank" rel="noopener noreferrer" class="font-mono text-blue-400 hover:underline">postimg.cc ↗</a>
+          </figcaption>
+        </figure>
+
+        <!-- PostHog vs Sanity vs Sentry -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-5 rounded-xl bg-[#111827] border border-[#1F2937]">
+            <h3 class="font-semibold text-white mb-2 flex items-center gap-2">
+              <span class="px-2 py-0.5 text-xs font-mono rounded bg-blue-500/15 text-blue-400">vs Sanity</span>
+              <span class="text-sm text-gray-400">Headless CMS</span>
+            </h3>
+            <p class="text-sm text-gray-300" data-i18n="vs_sanity">Sanity управляет контентом (текстами, статьями, картинками). PostHog отслеживает поведение пользователей, события, ошибки и метрики ИИ.</p>
+          </div>
+          <div class="p-5 rounded-xl bg-[#111827] border border-[#1F2937]">
+            <h3 class="font-semibold text-white mb-2 flex items-center gap-2">
+              <span class="px-2 py-0.5 text-xs font-mono rounded bg-teal-500/15 text-teal-400">vs Sentry</span>
+              <span class="text-sm text-gray-400">APM / Debugging</span>
+            </h3>
+            <p class="text-sm text-gray-300" data-i18n="vs_sentry">Sentry исторически заточен под глубокий дебаггинг инцидентов и бэкенд-APM. PostHog — это комбайн продуктового цикла («где отвалился пользователь → почему → какой фиче-флаг/эксперимент включить»), куда также добавлен Error Tracking.</p>
+          </div>
+        </div>
+
+        <!-- 3.1 Installation CLI -->
+        <div class="space-y-3">
+          <h3 class="text-xl font-semibold text-white" data-i18n="s3_1_title">3.1. Установка и инициализация</h3>
+          <p class="text-sm text-gray-300" data-i18n="s3_1_desc">Первичное подключение выполняется с помощью агента-мастера <strong>PostHog Wizard</strong>. Он автоматически определяет Next.js, добавляет инициализацию <code class="font-mono text-xs text-teal-300">posthog-js</code>, перехват ошибок, автозахват взаимодействий, веб-метрики и сессионные реплеи.</p>
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#0B0F17] border border-[#1F2937]">
+            <code id="cli-wizard" class="font-mono text-sm text-teal-300 overflow-x-auto">npx -y @posthog/wizard@latest</code>
+            <button onclick="copyText('npx -y @posthog/wizard@latest', this)" class="shrink-0 px-3 py-1.5 rounded-lg bg-[#111827] border border-[#1F2937] hover:border-blue-500/60 text-xs font-mono text-gray-300 hover:text-white transition" data-i18n="btn_copy">Копировать</button>
+          </div>
+        </div>
+
+        <!-- 3.2 Autocapture vs Custom Events -->
+        <div class="space-y-3">
+          <h3 class="text-xl font-semibold text-white" data-i18n="s3_2_title">3.2. Концепция событий: Автозахват vs Кастомные события</h3>
+          <p class="text-sm text-gray-300" data-i18n="s3_2_desc">Для PostHog <strong>событие (event)</strong> — это любой зафиксированный факт действия или состояния с прикреплённым контекстом (кто, откуда, с какими параметрами и в какой среде).</p>
+          <div class="overflow-x-auto rounded-2xl border border-[#1F2937] bg-[#111827]">
+            <table class="w-full text-left text-sm border-collapse min-w-[640px]">
+              <thead>
+                <tr class="border-b border-[#1F2937] bg-[#0F172A] text-gray-300 font-mono text-xs uppercase">
+                  <th class="p-4" data-i18n="tbl3_h1">Критерий</th>
+                  <th class="p-4" data-i18n="tbl3_h2">Автозахват (Autocapture)</th>
+                  <th class="p-4" data-i18n="tbl3_h3">Кастомные события (Custom Events)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#1F2937] text-gray-300">
+                <tr>
+                  <td class="p-4 font-semibold text-white" data-i18n="tbl3_r1c1">Метафора</td>
+                  <td class="p-4" data-i18n="tbl3_r1c2">«Видеокамера в углу», пишущая всё подряд.</td>
+                  <td class="p-4" data-i18n="tbl3_r1c3">«Контрольные точки» в важных местах продукта.</td>
+                </tr>
+                <tr>
+                  <td class="p-4 font-semibold text-white" data-i18n="tbl3_r2c1">Что попадает</td>
+                  <td class="p-4" data-i18n="tbl3_r2c2">Клики, переходы, отправка форм, базовые ошибки фронта (<code class="font-mono text-xs">onerror</code>, <code class="font-mono text-xs">onunhandledrejection</code>).</td>
+                  <td class="p-4 font-mono text-xs text-teal-300">prompt_submitted, signed_up, site_generated, site_edited, site_published, ai_edit_applied, site_viewed, paywall_shown, checkout_started, subscription_started</td>
+                </tr>
+                <tr>
+                  <td class="p-4 font-semibold text-white" data-i18n="tbl3_r3c1">Надёжность</td>
+                  <td class="p-4" data-i18n="tbl3_r3c2">Хрупкая (зависит от CSS-классов и текста кнопок), много шума.</td>
+                  <td class="p-4" data-i18n="tbl3_r3c3">Надёжная (зафиксирована типизированным контрактом).</td>
+                </tr>
+                <tr>
+                  <td class="p-4 font-semibold text-white" data-i18n="tbl3_r4c1">Где использовать</td>
+                  <td class="p-4" data-i18n="tbl3_r4c2">Быстрый старт, разведка, связка с Session Replay и heatmaps.</td>
+                  <td class="p-4" data-i18n="tbl3_r4c3">Воронки активации и оплаты, эксперименты, фиче-флаги, серверные события.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-sm text-blue-200" data-i18n="s3_2_rule">
+            <strong>Практическое правило:</strong> автозахват держим включённым для контекста и дебага, а продуктовые решения и воронки строим <strong>только на кастомных событиях</strong>.
+          </div>
+        </div>
+
+        <!-- 3.3 Unified Typed Event Contract -->
+        <div id="events-contract" class="scroll-mt-24 space-y-3">
+          <h3 class="text-xl font-semibold text-white flex flex-wrap items-center gap-2">
+            <span data-i18n="s3_3_title">3.3. Единый контракт событий</span>
+            <code class="font-mono text-sm text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">lib/analytics/events.ts</code>
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="p-4 rounded-xl bg-[#111827] border border-[#1F2937]">
+              <div class="font-mono text-xs text-blue-400 mb-1.5">track() &amp; capture()</div>
+              <p class="text-sm text-gray-300" data-i18n="s3_3_c1">Два хелпера на одном контракте: отдельный отправитель для браузера (<code class="font-mono text-xs">track</code>) и для сервера (<code class="font-mono text-xs">capture</code>).</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#111827] border border-[#1F2937]">
+              <div class="font-mono text-xs text-teal-400 mb-1.5">environment &amp; simulated</div>
+              <p class="text-sm text-gray-300" data-i18n="s3_3_c2"><code class="font-mono text-xs">environment</code>: <code class="font-mono text-xs">dev</code> или <code class="font-mono text-xs">prod</code> (только для продакшн-деплоя). <code class="font-mono text-xs">simulated</code>: булев флаг для тестовых AI-агентов.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#111827] border border-[#1F2937]">
+              <div class="font-mono text-xs text-amber-400 mb-1.5" data-i18n="s3_3_c3_lbl">Дисциплина отправки</div>
+              <p class="text-sm text-gray-300" data-i18n="s3_3_c3"><code class="font-mono text-xs">site_edited</code> срабатывает по типу изменения (<code class="font-mono text-xs">section_hide</code>), а не на каждое нажатие клавиши. <code class="font-mono text-xs">signed_up</code> — после подтверждения.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3.4 Dual PostHog Projects -->
+        <div id="dual-projects" class="scroll-mt-24 space-y-3">
+          <h3 class="text-xl font-semibold text-white" data-i18n="s3_4_title">3.4. Два проекта PostHog (Изоляция трафика)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-5 rounded-xl bg-[#111827] border border-blue-500/30">
+              <div class="text-xs font-mono text-blue-400 uppercase mb-1" data-i18n="p1_lbl">Проект 1</div>
+              <h4 class="font-semibold text-white mb-2" data-i18n="p1_title">Продуктовая аналитика билдера</h4>
+              <p class="text-sm text-gray-300" data-i18n="p1_desc">Действия авторов сайтов, воронки, реплеи сессий, ошибки, LLM-трейсы, привязка к аккаунту.</p>
+            </div>
+            <div class="p-5 rounded-xl bg-[#111827] border border-teal-500/30">
+              <div class="text-xs font-mono text-teal-400 uppercase mb-1" data-i18n="p2_lbl">Проект 2</div>
+              <h4 class="font-semibold text-white mb-2" data-i18n="p2_title">Просмотры опубликованных сайтов</h4>
+              <p class="text-sm text-gray-300" data-i18n="p2_desc">Счётчик на <code class="font-mono text-xs">/s/[slug]</code> стучится в <code class="font-mono text-xs">/api/views</code> → сервер шлёт <code class="font-mono text-xs">site_viewed</code> (<code class="font-mono text-xs">slug</code>, <code class="font-mono text-xs">referrer</code>, <code class="font-mono text-xs">utm_source</code>) <strong>без профиля посетителя</strong>. Дашборд читает данные за 30 дней через <strong>PostHog Query API</strong> (<code class="font-mono text-xs">Personal API key</code>, кэширование).</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Infographic 3: Typed Events Contract -->
+        <figure class="infographic-card rounded-2xl overflow-hidden bg-[#111827] border border-[#1F2937] p-3">
+          <div class="relative rounded-xl overflow-hidden cursor-zoom-in bg-[#0B0F17]" onclick="openLightbox(2)">
+            <img src="https://i.postimg.cc/1XdVdjzG/posthog-typed-events-contract.jpg" alt="PostHog Typed Events Contract" class="w-full h-auto block" loading="lazy" onerror="this.src='https://placehold.co/1200x675/111827/3B82F6?text=Typed+Events+Contract'" />
+            <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur text-xs font-mono text-gray-200 border border-white/10" data-i18n="zoom_hint">Кликните для увеличения</div>
+          </div>
+          <figcaption class="mt-2.5 px-1 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
+            <span data-i18n="img3_cap">Рис. 3. Типизированные события lib/analytics/events.ts, браузер/сервер-хелперы и воронка.</span>
+            <a href="https://postimg.cc/LgzsYvL5" target="_blank" rel="noopener noreferrer" class="font-mono text-blue-400 hover:underline">postimg.cc ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+
+      <hr class="border-[#1F2937]" />
+
+      <!-- Section 4: Recording, Analysis & Monetization -->
+      <section id="analytics" class="scroll-mt-24 space-y-8">
+        <div class="space-y-2">
+          <h2 class="text-2xl sm:text-3xl font-bold text-white" data-i18n="s4_title">4. Как PostHog записывает и анализирует информацию</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-5 rounded-xl bg-[#111827] border border-[#1F2937] space-y-2">
+            <div class="font-mono text-xs text-blue-400">4.1 Session Replay</div>
+            <h3 class="font-semibold text-white" data-i18n="s4_1_title">Запись сессий</h3>
+            <p class="text-sm text-gray-300" data-i18n="s4_1_desc">Фиксирует клики, скролл, паузы и колебания. Пишется <strong>только в редакторе</strong> (не на <code class="font-mono text-xs">/s/...</code>). Для экономии времени и бюджета применяются фильтры и <strong>Replay Vision</strong> (суммаризация когорт).</p>
+          </div>
+          <div class="p-5 rounded-xl bg-[#111827] border border-[#1F2937] space-y-2">
+            <div class="font-mono text-xs text-teal-400">4.2 Funnels &amp; PostHog AI</div>
+            <h3 class="font-semibold text-white" data-i18n="s4_2_title">Воронки и PostHog AI</h3>
+            <p class="text-sm text-gray-300" data-i18n="s4_2_desc">Лента Activity и SQL-слой. Через <strong>PostHog AI</strong> можно запросом на естественном языке построить воронку (<code class="font-mono text-xs">paywall_shown</code> → <code class="font-mono text-xs">checkout_started</code> → <code class="font-mono text-xs">subscription_started</code>).</p>
+          </div>
+          <div class="p-5 rounded-xl bg-[#111827] border border-[#1F2937] space-y-2">
+            <div class="font-mono text-xs text-red-400">4.3 Error Tracking</div>
+            <h3 class="font-semibold text-white" data-i18n="s4_3_title">Отслеживание ошибок</h3>
+            <p class="text-sm text-gray-300" data-i18n="s4_3_desc">Исключения на фронтенде и сервере с привязкой к сессии (например, 30 ошибок <code class="font-mono text-xs">PrismaClientValidationError</code> и редкие проблемы гидратации Next.js).</p>
+          </div>
+        </div>
+
+        <!-- Infographic 4 -->
+        <figure class="infographic-card rounded-2xl overflow-hidden bg-[#111827] border border-[#1F2937] p-3">
+          <div class="relative rounded-xl overflow-hidden cursor-zoom-in bg-[#0B0F17]" onclick="openLightbox(3)">
+            <img src="https://i.postimg.cc/sxLGLN25/posthog-capture-query-funnels.jpg" alt="PostHog Capture, Query API and Funnels" class="w-full h-auto block" loading="lazy" onerror="this.src='https://placehold.co/1200x675/111827/14B8A6?text=Capture+Query+Funnels'" />
+            <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur text-xs font-mono text-gray-200 border border-white/10" data-i18n="zoom_hint">Кликните для увеличения</div>
+          </div>
+          <figcaption class="mt-2.5 px-1 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
+            <span data-i18n="img4_cap">Рис. 4. Запись реплеев, Query API, кэш и анализ воронок PostHog.</span>
+            <a href="https://postimg.cc/5QwtYpLt" target="_blank" rel="noopener noreferrer" class="font-mono text-blue-400 hover:underline">postimg.cc ↗</a>
+          </figcaption>
+        </figure>
+
+        <!-- 4.4 AI Observability -->
+        <div id="ai-observability" class="scroll-mt-24 space-y-4">
+          <h3 class="text-xl font-semibold text-white" data-i18n="s4_4_title">4.4. AI Observability (Наблюдаемость ИИ)</h3>
+          <p class="text-sm text-gray-300" data-i18n="s4_4_desc">Каждый вызов LLM трассируется в PostHog для контроля стоимости и качества: количество генераций, error rate, задержка (latency), стоимость по моделям (например, GPT) и на одного пользователя. В планах развития — <strong>Evals</strong> (автоматическая оценка качества ответов ИИ).</p>
+          <figure class="infographic-card rounded-2xl overflow-hidden bg-[#111827] border border-[#1F2937] p-3">
+            <div class="relative rounded-xl overflow-hidden cursor-zoom-in bg-[#0B0F17]" onclick="openLightbox(4)">
+              <img src="https://i.postimg.cc/1XXNJQyn/ai-observability-llm-traces.jpg" alt="AI Observability and LLM Traces" class="w-full h-auto block" loading="lazy" onerror="this.src='https://placehold.co/1200x675/111827/3B82F6?text=AI+Observability'" />
+              <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur text-xs font-mono text-gray-200 border border-white/10" data-i18n="zoom_hint">Кликните для увеличения</div>
+            </div>
+            <figcaption class="mt-2.5 px-1 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
+              <span data-i18n="img5_cap">Рис. 5. AI Observability, трассировка LLM, эксперимент first-draft-model и опросы.</span>
+              <a href="https://postimg.cc/Cny1x9BS" target="_blank" rel="noopener noreferrer" class="font-mono text-blue-400 hover:underline">postimg.cc ↗</a>
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- 4.5 Clerk Billing & Feature Flags -->
+        <div id="billing-flags" class="scroll-mt-24 space-y-4">
+          <h3 class="text-xl font-semibold text-white" data-i18n="s4_5_title">4.5. Биллинг Clerk, лимиты и фиче-флаги</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-[#111827] border border-[#1F2937] text-sm text-gray-300" data-i18n="s4_5_c1">
+              <strong class="text-white block mb-1">Тарифы и организации в Clerk</strong>
+              Планы (<code class="font-mono text-xs">Free</code> / <code class="font-mono text-xs">Pro</code>) и организации хранятся в <strong>Clerk</strong> (не в БД приложения), чтобы никто не мог выдать себе Pro-доступ правкой строки в БД.
+            </div>
+            <div class="p-4 rounded-xl bg-[#111827] border border-[#1F2937] text-sm text-gray-300" data-i18n="s4_5_c2">
+              <strong class="text-white block mb-1">Флаг <code class="font-mono text-teal-400">free-ai-allowance</code></strong>
+              Бесплатный месячный лимит (10 AI-правок) вынесен в PostHog с фолбэком <code class="font-mono text-xs">10</code> на сервере. Позволяет тестировать <code class="font-mono text-xs">3</code> / <code class="font-mono text-xs">10</code> / <code class="font-mono text-xs">20</code> без редеплоя.
+            </div>
+          </div>
+          <figure class="infographic-card rounded-2xl overflow-hidden bg-[#111827] border border-[#1F2937] p-3">
+            <div class="relative rounded-xl overflow-hidden cursor-zoom-in bg-[#0B0F17]" onclick="openLightbox(5)">
+              <img src="https://i.postimg.cc/kGHRHp54/clerk-billing-feature-flags.jpg" alt="Clerk Billing and Feature Flags" class="w-full h-auto block" loading="lazy" onerror="this.src='https://placehold.co/1200x675/111827/14B8A6?text=Clerk+Billing+%26+Flags'" />
+              <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur text-xs font-mono text-gray-200 border border-white/10" data-i18n="zoom_hint">Кликните для увеличения</div>
+            </div>
+            <figcaption class="mt-2.5 px-1 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
+              <span data-i18n="img6_cap">Рис. 6. Тарифы и организации Clerk, флаг free-ai-allowance и пайплайн деплоя.</span>
+              <a href="https://postimg.cc/N2109bmq" target="_blank" rel="noopener noreferrer" class="font-mono text-blue-400 hover:underline">postimg.cc ↗</a>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <hr class="border-[#1F2937]" />
+
+      <!-- Section 5: AI Swarm Testing -->
+      <section id="swarm" class="scroll-mt-24 space-y-6">
+        <div class="space-y-2">
+          <h2 class="text-2xl sm:text-3xl font-bold text-white" data-i18n="s5_title">5. Предварительное тестирование: Рой AI-агентов (AI Swarm)</h2>
+          <p class="text-gray-300 leading-relaxed" data-i18n="s5_desc">
+            Автономные AI-агенты ходят по живому сайту в реальных браузерах (Playwright Chrome), имитируя поведение людей до прихода первых пользователей.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-5 rounded-xl bg-[#111827] border border-[#1F2937] space-y-2">
+            <h3 class="font-semibold text-white" data-i18n="s5_1_title">5.1. Внешний раннер <code class="font-mono text-teal-400 text-sm">swarm/</code></h3>
+            <ul class="text-sm text-gray-300 space-y-1.5 list-disc list-inside">
+              <li data-i18n="s5_1_l1">Не меняет продакшн-код и не шлёт события в PostHog напрямую.</li>
+              <li data-i18n="s5_1_l2">Playwright с маскировкой под обычный Chrome.</li>
+              <li data-i18n="s5_1_l3">LLM-персоны с разным терпением и отношением к оплате.</li>
+              <li data-i18n="s5_1_l4">Тестовая аутентификация Clerk: <code class="font-mono text-xs">+clerk_test</code> и код <code class="font-mono text-xs">424242</code>.</li>
+              <li data-i18n="s5_1_l5">Пилот (5) → основной прогон (40–50) → скрипт очистки (<code class="font-mono text-xs">cleanup</code>).</li>
+            </ul>
+          </div>
+
+          <div class="p-5 rounded-xl bg-[#111827] border border-[#1F2937] space-y-2">
+            <h3 class="font-semibold text-white" data-i18n="s5_2_title">5.2. Тройная защита от искажения метрик</h3>
+            <ol class="text-sm text-gray-300 space-y-2 list-decimal list-inside">
+              <li data-i18n="s5_2_l1">Вход с URL-параметрами <code class="font-mono text-xs text-blue-300">?swarm=&lt;persona&gt;&amp;run=&lt;name&gt;&amp;key=&lt;SWARM_KEY&gt;</code>.</li>
+              <li data-i18n="s5_2_l2">Проверка ключа → <strong>подписанная cookie (30 дней)</strong> + редирект на чистый URL (ключ не утекает в PostHog).</li>
+              <li data-i18n="s5_2_l3">На всех событиях проставляются <code class="font-mono text-xs">simulated: true</code>, <code class="font-mono text-xs">persona</code> и <code class="font-mono text-xs">run</code>.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Interactive 5-Step PostHog MCP Loop -->
+        <div class="rounded-2xl bg-[#111827] border border-[#1F2937] p-5 sm:p-6 space-y-4">
+          <h3 class="text-lg font-semibold text-white" data-i18n="s5_3_title">5.3. Цикл улучшения через PostHog MCP</h3>
+          <div id="mcp-steps" class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+            <!-- Populated by JS -->
+          </div>
+          <div id="mcp-detail" class="p-4 rounded-xl bg-[#0B0F17] border border-[#1F2937] text-sm text-gray-300">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Infographic 7 -->
+        <figure class="infographic-card rounded-2xl overflow-hidden bg-[#111827] border border-[#1F2937] p-3">
+          <div class="relative rounded-xl overflow-hidden cursor-zoom-in bg-[#0B0F17]" onclick="openLightbox(6)">
+            <img src="https://i.postimg.cc/fyy0BNMX/ai-swarm-runner-testing.jpg" alt="AI Swarm Runner Testing" class="w-full h-auto block" loading="lazy" onerror="this.src='https://placehold.co/1200x675/111827/3B82F6?text=AI+Swarm+Testing'" />
+            <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur text-xs font-mono text-gray-200 border border-white/10" data-i18n="zoom_hint">Кликните для увеличения</div>
+          </div>
+          <figcaption class="mt-2.5 px-1 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
+            <span data-i18n="img7_cap">Рис. 7. Рой AI-агентов в каталоге swarm/, Playwright и отчёты.</span>
+            <a href="https://postimg.cc/ctqHLPg4" target="_blank" rel="noopener noreferrer" class="font-mono text-blue-400 hover:underline">postimg.cc ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+
+      <hr class="border-[#1F2937]" />
+
+      <!-- Section 6: Quick Refresh Checklist -->
+      <section id="checklist" class="scroll-mt-24 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-2xl sm:text-3xl font-bold text-white" data-i18n="s6_title">6. Чек-лист: быстрое освежение памяти перед работой</h2>
+          <div class="flex items-center gap-3">
+            <span id="checklist-progress" class="text-xs font-mono text-teal-400">0 / 5</span>
+            <button onclick="resetChecklist()" class="px-2.5 py-1 rounded-lg border border-[#1F2937] bg-[#111827] text-xs font-mono text-gray-400 hover:text-white transition" data-i18n="btn_reset_cl">Сбросить</button>
+          </div>
+        </div>
+
+        <div id="checklist-items" class="space-y-2.5">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <footer class="pt-8 border-t border-[#1F2937] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500 font-mono">
+        <span>Folio Docs • PostHog &amp; AI Swarm</span>
+        <span data-i18n="footer_note">Interactive single-page knowledge base</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Lightbox Modal for Infographics -->
+  <div id="lightbox" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeLightbox(event)">
+    <div class="relative max-w-6xl w-full bg-[#111827] border border-[#1F2937] rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#1F2937] bg-[#0F172A]">
+        <span id="lightbox-caption" class="text-sm font-medium text-white truncate pr-4"></span>
+        <div class="flex items-center gap-3 shrink-0">
+          <a id="lightbox-link" href="#" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-blue-400 hover:underline">postimg.cc ↗</a>
+          <button onclick="closeLightbox()" class="p-1.5 rounded-lg bg-[#111827] border border-[#1F2937] text-gray-300 hover:text-white transition" aria-label="Close">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="max-h-[82vh] overflow-auto bg-[#0B0F17] flex items-center justify-center p-2">
+        <img id="lightbox-img" src="" alt="" class="max-w-full h-auto rounded-lg" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Complete bilingual dictionary (EN default / RU toggle)
+    const i18n = {
+      ru: {
+        nav_overview: "Обзор", nav_arch: "Архитектура", nav_posthog: "PostHog", nav_analytics: "Аналитика и ИИ", nav_swarm: "AI Swarm", nav_checklist: "Чек-лист",
+        toc_title: "Содержание",
+        toc_1: "1. Общее описание", toc_2: "2. Архитектура и защита", toc_3: "3. Устройство PostHog",
+        toc_3_3: "3.3 Контракт событий", toc_3_4: "3.4 Два проекта PostHog",
+        toc_4: "4. Запись, анализ и биллинг", toc_4_4: "4.4 AI Observability", toc_4_5: "4.5 Clerk и фиче-флаги",
+        toc_5: "5. Рой AI-агентов (Swarm)", toc_6: "6. Чек-лист перед работой",
+        kb_status: "База знаний актуальна", kb_desc: "7 схем высокого разрешения. Кликните по любой схеме для увеличения.",
+        hero_title: "Архитектура, аналитика и наблюдаемость проекта Folio",
+        purpose_label: "Назначение документа:",
+        purpose_text: " Справочное руководство (knowledge base) по устройству AI-конструктора сайтов <strong>Folio</strong>, интеграции платформы аналитики и наблюдаемости <strong>PostHog</strong>, а также методологии предварительного тестирования с помощью роя AI-агентов (<strong>AI Swarm</strong>). Документ структурирован так, чтобы в будущем можно было быстро освежить знания по архитектуре событий, воронкам и AI-трейсингу.",
+        s1_title: "1. Общее описание и назначение проекта",
+        s1_desc: "<strong>Folio</strong> — это веб-приложение (AI website builder), позволяющее пользователю из нескольких предложений (промпта) сгенерировать готовый сайт/портфолио, отредактировать его вручную или с помощью ИИ и опубликовать по публичной ссылке <code class='font-mono text-teal-400 bg-teal-500/10 px-1.5 py-0.5 rounded text-sm'>/s/[slug]</code>.",
+        funnel_title: "Ключевой пользовательский путь (Activation Funnel)",
+        funnel_hint: "Нажмите на шаг для подробностей",
+        stack_title: "Технологический стек и подход к разработке",
+        stack_fw_lbl: "Фреймворк", stack_auth_lbl: "Аутентификация и биллинг",
+        stack_auth_val: "Clerk (без самописной логики паролей и сессий)",
+        stack_ed_lbl: "Собственный редактор без UI-библиотек",
+        stack_ed_val: "На базе <code class='font-mono text-xs text-teal-300'>docs/prototype/editor.html</code> и <code class='font-mono text-xs text-teal-300'>docs/spec.md</code> с помощью <strong>Claude Code</strong> и <code class='font-mono text-xs text-teal-300'>CLAUDE.md</code>. Плавающий тулбар, Look/Sections, Undo, превью десктоп/мобильный.",
+        stack_an_lbl: "Аналитика и наблюдаемость",
+        zoom_hint: "Кликните для увеличения",
+        img1_cap: "Рис. 1. Общая архитектура Folio, санитизация /s/[slug] и два проекта PostHog.",
+        img2_cap: "Рис. 2. Системная архитектура PostHog.",
+        img3_cap: "Рис. 3. Типизированные события lib/analytics/events.ts, браузер/сервер-хелперы и воронка.",
+        img4_cap: "Рис. 4. Запись реплеев, Query API, кэш и анализ воронок PostHog.",
+        img5_cap: "Рис. 5. AI Observability, трассировка LLM, эксперимент first-draft-model и опросы.",
+        img6_cap: "Рис. 6. Тарифы и организации Clerk, флаг free-ai-allowance и пайплайн деплоя.",
+        img7_cap: "Рис. 7. Рой AI-агентов в каталоге swarm/, Playwright и отчёты.",
+        s2_title: "2. Архитектура приложения: Клиент, Сервер и Безопасность",
+        s2_desc: "Ключевой архитектурный принцип Folio — <strong>жёсткое разделение контуров</strong> ради безопасности, скорости работы опубликованных страниц и чистоты аналитики.",
+        tbl2_h1: "Контур", tbl2_h2: "Компоненты и задачи", tbl2_h3: "Работа с данными и аналитикой",
+        tbl2_r1c1: "Клиент (Браузер)", tbl2_r1c2: "Лендинг, визуальный редактор (Look/Sections, тулбар, Undo, превью), авторизация Clerk.", tbl2_r1c3: "Держит автозахват (autocapture), сессионные реплеи и клиентские события; при входе связывает сессию с ID пользователя (<code class='font-mono text-xs text-teal-300'>identify</code>).",
+        tbl2_r2c1: "Сервер (Next.js Backend)", tbl2_r2c2: "API-маршруты, слой санитизации/функций сайта, рендер <code class='font-mono text-xs'>/s/[slug]</code>, чтение метрик для дашборда.", tbl2_r2c3: "Пропускает все правки через фильтр безопасности, хранит секретные ключи, отправляет серверные события и просмотры страниц без лишнего JS на клиенте.",
+        san_title: "Правила безопасности (Санитизация HTML)",
+        san_sub: "Все правки — и ручные, и сгенерированные ИИ — проходят через узкий набор серверных функций с жёстким фильтром (<strong>allowlist</strong>):",
+        san_r1: "Запрещены любые <code class='font-mono text-xs text-white'>on*</code>-атрибуты (<code class='font-mono text-xs'>onclick</code>, <code class='font-mono text-xs'>onload</code>, <code class='font-mono text-xs'>onmouseover</code>) — интерактивность живёт в React-компонентах.",
+        san_r2: "Вырезаются <code class='font-mono text-xs'>&lt;script&gt;</code>, <code class='font-mono text-xs'>&lt;iframe&gt;</code>, формы и небезопасные SVG.",
+        san_r3: "Блокируются ссылки вида <code class='font-mono text-xs'>javascript:...</code> при сохранении обычных внешних ссылок.",
+        san_r4: "Контролируются источники изображений (только разрешённое хранилище приложения).",
+        san_r5: "Опубликованные страницы (<code class='font-mono text-xs'>/s/[slug]</code>) отдаются максимально лёгкими: они <strong>не загружают SDK PostHog и Clerk</strong> и не пишут реплеи посетителей.",
+        sb_title: "Интерактивная песочница санитизации HTML (Allowlist Demo)",
+        sb_reset: "Сбросить", sb_run: "Очистить HTML",
+        sb_input_lbl: "Входной HTML (сырой от ИИ / пользователя)", sb_output_lbl: "Очищенный результат (Allowlist)",
+        s3_title: "3. Устройство сервиса PostHog в проекте",
+        s3_desc: "В контексте проекта важно различать <strong>PostHog</strong> (платформу продуктовой аналитики и наблюдаемости) и смежные инструменты.",
+        vs_sanity: "Sanity управляет контентом (текстами, статьями, картинками). PostHog отслеживает поведение пользователей, события, ошибки и метрики ИИ.",
+        vs_sentry: "Sentry исторически заточен под глубокий дебаггинг инцидентов и бэкенд-APM. PostHog — это комбайн продуктового цикла («где отвалился пользователь → почему → какой фиче-флаг/эксперимент включить»), куда также добавлен Error Tracking.",
+        s3_1_title: "3.1. Установка и инициализация",
+        s3_1_desc: "Первичное подключение выполняется с помощью агента-мастера <strong>PostHog Wizard</strong>. Он автоматически определяет Next.js, добавляет инициализацию <code class='font-mono text-xs text-teal-300'>posthog-js</code>, перехват ошибок, автозахват взаимодействий, веб-метрики и сессионные реплеи.",
+        btn_copy: "Копировать", btn_copied: "Скопировано!",
+        s3_2_title: "3.2. Концепция событий: Автозахват vs Кастомные события",
+        s3_2_desc: "Для PostHog <strong>событие (event)</strong> — это любой зафиксированный факт действия или состояния с прикреплённым контекстом (кто, откуда, с какими параметрами и в какой среде).",
+        tbl3_h1: "Критерий", tbl3_h2: "Автозахват (Autocapture)", tbl3_h3: "Кастомные события (Custom Events)",
+        tbl3_r1c1: "Метафора", tbl3_r1c2: "«Видеокамера в углу», пишущая всё подряд.", tbl3_r1c3: "«Контрольные точки» в важных местах продукта.",
+        tbl3_r2c1: "Что попадает", tbl3_r2c2: "Клики, переходы, отправка форм, базовые ошибки фронта (<code class='font-mono text-xs'>onerror</code>, <code class='font-mono text-xs'>onunhandledrejection</code>).",
+        tbl3_r3c1: "Надёжность", tbl3_r3c2: "Хрупкая (зависит от CSS-классов и текста кнопок), много шума.", tbl3_r3c3: "Надёжная (зафиксирована типизированным контрактом).",
+        tbl3_r4c1: "Где использовать", tbl3_r4c2: "Быстрый старт, разведка, связка с Session Replay и heatmaps.", tbl3_r4c3: "Воронки активации и оплаты, эксперименты, фиче-флаги, серверные события.",
+        s3_2_rule: "<strong>Практическое правило:</strong> автозахват держим включённым для контекста и дебага, а продуктовые решения и воронки строим <strong>только на кастомных событиях</strong>.",
+        s3_3_title: "3.3. Единый контракт событий",
+        s3_3_c1: "Два хелпера на одном контракте: отдельный отправитель для браузера (<code class='font-mono text-xs'>track</code>) и для сервера (<code class='font-mono text-xs'>capture</code>).",
+        s3_3_c2: "<code class='font-mono text-xs'>environment</code>: <code class='font-mono text-xs'>dev</code> или <code class='font-mono text-xs'>prod</code> (только для продакшн-деплоя). <code class='font-mono text-xs'>simulated</code>: булев флаг для тестовых AI-агентов.",
+        s3_3_c3_lbl: "Дисциплина отправки",
+        s3_3_c3: "<code class='font-mono text-xs'>site_edited</code> срабатывает по типу изменения (<code class='font-mono text-xs'>section_hide</code>), а не на каждое нажатие клавиши. <code class='font-mono text-xs'>signed_up</code> — после подтверждения.",
+        s3_4_title: "3.4. Два проекта PostHog (Изоляция трафика)",
+        p1_lbl: "Проект 1", p1_title: "Продуктовая аналитика билдера", p1_desc: "Действия авторов сайтов, воронки, реплеи сессий, ошибки, LLM-трейсы, привязка к аккаунту.",
+        p2_lbl: "Проект 2", p2_title: "Просмотры опубликованных сайтов", p2_desc: "Счётчик на <code class='font-mono text-xs'>/s/[slug]</code> стучится в <code class='font-mono text-xs'>/api/views</code> → сервер шлёт <code class='font-mono text-xs'>site_viewed</code> (<code class='font-mono text-xs'>slug</code>, <code class='font-mono text-xs'>referrer</code>, <code class='font-mono text-xs'>utm_source</code>) <strong>без профиля посетителя</strong>. Дашборд читает данные за 30 дней через <strong>PostHog Query API</strong> (<code class='font-mono text-xs'>Personal API key</code>, кэширование).",
+        s4_title: "4. Как PostHog записывает и анализирует информацию",
+        s4_1_title: "Запись сессий", s4_1_desc: "Фиксирует клики, скролл, паузы и колебания. Пишется <strong>только в редакторе</strong> (не на <code class='font-mono text-xs'>/s/...</code>). Для экономии времени и бюджета применяются фильтры и <strong>Replay Vision</strong> (суммаризация когорт).",
+        s4_2_title: "Воронки и PostHog AI", s4_2_desc: "Лента Activity и SQL-слой. Через <strong>PostHog AI</strong> можно запросом на естественном языке построить воронку (<code class='font-mono text-xs'>paywall_shown</code> → <code class='font-mono text-xs'>checkout_started</code> → <code class='font-mono text-xs'>subscription_started</code>).",
+        s4_3_title: "Отслеживание ошибок", s4_3_desc: "Исключения на фронтенде и сервере с привязкой к сессии (например, 30 ошибок <code class='font-mono text-xs'>PrismaClientValidationError</code> и редкие проблемы гидратации Next.js).",
+        s4_4_title: "4.4. AI Observability (Наблюдаемость ИИ)",
+        s4_4_desc: "Каждый вызов LLM трассируется в PostHog для контроля стоимости и качества: количество генераций, error rate, задержка (latency), стоимость по моделям (например, GPT) и на одного пользователя. В планах развития — <strong>Evals</strong> (автоматическая оценка качества ответов ИИ).",
+        s4_5_title: "4.5. Биллинг Clerk, лимиты и фиче-флаги",
+        s4_5_c1: "<strong class='text-white block mb-1'>Тарифы и организации в Clerk</strong>Планы (<code class='font-mono text-xs'>Free</code> / <code class='font-mono text-xs'>Pro</code>) и организации хранятся в <strong>Clerk</strong> (не в БД приложения), чтобы никто не мог выдать себе Pro-доступ правкой строки в БД.",
+        s4_5_c2: "<strong class='text-white block mb-1'>Флаг <code class='font-mono text-teal-400'>free-ai-allowance</code></strong>Бесплатный месячный лимит (10 AI-правок) вынесен в PostHog с фолбэком <code class='font-mono text-xs'>10</code> на сервере. Позволяет тестировать <code class='font-mono text-xs'>3</code> / <code class='font-mono text-xs'>10</code> / <code class='font-mono text-xs'>20</code> без редеплоя.",
+        s5_title: "5. Предварительное тестирование: Рой AI-агентов (AI Swarm)",
+        s5_desc: "Автономные AI-агенты ходят по живому сайту в реальных браузерах (Playwright Chrome), имитируя поведение людей до прихода первых пользователей.",
+        s5_1_title: "5.1. Внешний раннер <code class='font-mono text-teal-400 text-sm'>swarm/</code>",
+        s5_1_l1: "Не меняет продакшн-код и не шлёт события в PostHog напрямую.",
+        s5_1_l2: "Playwright с маскировкой под обычный Chrome.",
+        s5_1_l3: "LLM-персоны с разным терпением и отношением к оплате.",
+        s5_1_l4: "Тестовая аутентификация Clerk: <code class='font-mono text-xs'>+clerk_test</code> и код <code class='font-mono text-xs'>424242</code>.",
+        s5_1_l5: "Пилот (5) → основной прогон (40–50) → скрипт очистки (<code class='font-mono text-xs'>cleanup</code>).",
+        s5_2_title: "5.2. Тройная защита от искажения метрик",
+        s5_2_l1: "Вход с URL-параметрами <code class='font-mono text-xs text-blue-300'>?swarm=&lt;persona&gt;&amp;run=&lt;name&gt;&amp;key=&lt;SWARM_KEY&gt;</code>.",
+        s5_2_l2: "Проверка ключа → <strong>подписанная cookie (30 дней)</strong> + редирект на чистый URL (ключ не утекает в PostHog).",
+        s5_2_l3: "На всех событиях проставляются <code class='font-mono text-xs'>simulated: true</code>, <code class='font-mono text-xs'>persona</code> и <code class='font-mono text-xs'>run</code>.",
+        s5_3_title: "5.3. Цикл улучшения через PostHog MCP",
+        s6_title: "6. Чек-лист: быстрое освежение памяти перед работой",
+        btn_reset_cl: "Сбросить",
+        footer_note: "Интерактивная одностраничная база знаний"
+      },
+      en: {
+        nav_overview: "Overview", nav_arch: "Architecture", nav_posthog: "PostHog", nav_analytics: "Analytics & AI", nav_swarm: "AI Swarm", nav_checklist: "Checklist",
+        toc_title: "Table of Contents",
+        toc_1: "1. Project Overview", toc_2: "2. Architecture & Security", toc_3: "3. PostHog Setup",
+        toc_3_3: "3.3 Events Contract", toc_3_4: "3.4 Dual Projects",
+        toc_4: "4. Recording & Billing", toc_4_4: "4.4 AI Observability", toc_4_5: "4.5 Clerk & Flags",
+        toc_5: "5. AI Swarm Testing", toc_6: "6. Quick Checklist",
+        kb_status: "Knowledge base synced", kb_desc: "7 high-res diagrams. Click any diagram to zoom in.",
+        hero_title: "Architecture, Analytics & Observability of Folio",
+        purpose_label: "Document Purpose:",
+        purpose_text: " A technical knowledge base covering the <strong>Folio</strong> AI website builder, <strong>PostHog</strong> analytics and observability integration, and pre-launch testing with an autonomous <strong>AI Swarm</strong>. Designed for quick recall of event contracts, funnels, and LLM tracing.",
+        s1_title: "1. Project Overview & Purpose",
+        s1_desc: "<strong>Folio</strong> is an AI website builder that lets users generate a complete site or portfolio from a short prompt, edit it manually or via AI, and publish it to a public URL at <code class='font-mono text-teal-400 bg-teal-500/10 px-1.5 py-0.5 rounded text-sm'>/s/[slug]</code>.",
+        funnel_title: "Core User Journey (Activation Funnel)",
+        funnel_hint: "Click any step for technical notes",
+        stack_title: "Tech Stack & Development Approach",
+        stack_fw_lbl: "Framework", stack_auth_lbl: "Auth & Billing",
+        stack_auth_val: "Clerk (no custom password or session logic)",
+        stack_ed_lbl: "Custom Editor (no third-party UI libs)",
+        stack_ed_val: "Built from <code class='font-mono text-xs text-teal-300'>docs/prototype/editor.html</code> and <code class='font-mono text-xs text-teal-300'>docs/spec.md</code> using <strong>Claude Code</strong> and <code class='font-mono text-xs text-teal-300'>CLAUDE.md</code>. Floating toolbar, Look/Sections tabs, Undo, desktop/mobile preview.",
+        stack_an_lbl: "Analytics & Observability",
+        zoom_hint: "Click to zoom",
+        img1_cap: "Fig. 1. Folio architecture, /s/[slug] sanitization, and dual PostHog projects.",
+        img2_cap: "Fig. 2. PostHog system architecture.",
+        img3_cap: "Fig. 3. Typed events in lib/analytics/events.ts, browser/server helpers, and funnel.",
+        img4_cap: "Fig. 4. Session replay capture, Query API, cache, and funnel drop-off analysis.",
+        img5_cap: "Fig. 5. AI Observability, LLM traces, first-draft-model experiment, and surveys.",
+        img6_cap: "Fig. 6. Clerk plans & organizations, free-ai-allowance flag, and deploy pipeline.",
+        img7_cap: "Fig. 7. AI Agent Swarm in swarm/, Playwright Chrome, and session reports.",
+        s2_title: "2. Architecture: Client, Server & Security",
+        s2_desc: "Folio's core architectural rule is <strong>strict boundary separation</strong> for security, published page speed, and clean analytics.",
+        tbl2_h1: "Layer", tbl2_h2: "Components & Responsibilities", tbl2_h3: "Data & Analytics",
+        tbl2_r1c1: "Client (Browser)", tbl2_r1c2: "Landing page, visual editor (Look/Sections, toolbar, Undo, preview), Clerk auth.", tbl2_r1c3: "Handles autocapture, session replays, and client events; binds sessions to user ID on login (<code class='font-mono text-xs text-teal-300'>identify</code>).",
+        tbl2_r2c1: "Server (Next.js Backend)", tbl2_r2c2: "API routes, sanitization/site functions layer, <code class='font-mono text-xs'>/s/[slug]</code> renderer, dashboard metrics.", tbl2_r2c3: "Filters all edits through security allowlist, holds secret keys, emits server events and pageviews without heavy client JS.",
+        san_title: "Security Rules (HTML Sanitization)",
+        san_sub: "Every edit—manual or AI-generated—passes through narrow server functions with a strict <strong>allowlist</strong>:",
+        san_r1: "All <code class='font-mono text-xs text-white'>on*</code> attributes (<code class='font-mono text-xs'>onclick</code>, <code class='font-mono text-xs'>onload</code>, <code class='font-mono text-xs'>onmouseover</code>) are banned—interactivity lives in React components.",
+        san_r2: "Strips <code class='font-mono text-xs'>&lt;script&gt;</code>, <code class='font-mono text-xs'>&lt;iframe&gt;</code>, forms, and unsafe SVGs.",
+        san_r3: "Blocks <code class='font-mono text-xs'>javascript:...</code> URLs while preserving regular external links.",
+        san_r4: "Validates image sources (approved application storage only).",
+        san_r5: "Published pages (<code class='font-mono text-xs'>/s/[slug]</code>) stay lightweight: <strong>zero PostHog/Clerk SDKs</strong> and zero visitor replays.",
+        sb_title: "Interactive HTML Sanitizer Sandbox (Allowlist Demo)",
+        sb_reset: "Reset", sb_run: "Sanitize HTML",
+        sb_input_lbl: "Input HTML (raw from AI / user)", sb_output_lbl: "Sanitized Output (Allowlist)",
+        s3_title: "3. PostHog Architecture in Folio",
+        s3_desc: "It is important to distinguish <strong>PostHog</strong> (product analytics & observability) from neighboring tools.",
+        vs_sanity: "Sanity manages content (copy, articles, media). PostHog tracks user behavior, events, errors, and AI metrics.",
+        vs_sentry: "Sentry focuses on deep incident debugging and backend APM. PostHog covers the full product loop ('where did they drop off → why → which flag/experiment to toggle') plus Error Tracking.",
+        s3_1_title: "3.1. Installation & Initialization",
+        s3_1_desc: "Initial setup uses the <strong>PostHog Wizard</strong> agent. It detects Next.js, configures <code class='font-mono text-xs text-teal-300'>posthog-js</code>, exception capture, autocapture, web vitals, and session replay.",
+        btn_copy: "Copy", btn_copied: "Copied!",
+        s3_2_title: "3.2. Events: Autocapture vs Custom Events",
+        s3_2_desc: "In PostHog, an <strong>event</strong> is any recorded action or state with attached context (who, where, properties, environment).",
+        tbl3_h1: "Criteria", tbl3_h2: "Autocapture", tbl3_h3: "Custom Events",
+        tbl3_r1c1: "Metaphor", tbl3_r1c2: "A corner security camera recording everything.", tbl3_r1c3: "Checkpoints at critical product moments.",
+        tbl3_r2c1: "Captured Data", tbl3_r2c2: "Clicks, pageviews, form submits, basic frontend errors (<code class='font-mono text-xs'>onerror</code>, <code class='font-mono text-xs'>onunhandledrejection</code>).",
+        tbl3_r3c1: "Reliability", tbl3_r3c2: "Brittle (depends on CSS classes and button copy), noisy.", tbl3_r3c3: "Reliable (enforced by a typed contract).",
+        tbl3_r4c1: "Best Used For", tbl3_r4c2: "Fast start, exploration, Session Replay & heatmaps.", tbl3_r4c3: "Activation & billing funnels, experiments, feature flags, server events.",
+        s3_2_rule: "<strong>Practical Rule:</strong> keep autocapture on for context and debugging, but build product decisions and funnels <strong>strictly on custom events</strong>.",
+        s3_3_title: "3.3. Unified Typed Event Contract",
+        s3_3_c1: "Two helpers sharing one contract: <code class='font-mono text-xs'>track</code> for browser events and <code class='font-mono text-xs'>capture</code> for server events.",
+        s3_3_c2: "<code class='font-mono text-xs'>environment</code>: <code class='font-mono text-xs'>dev</code> or <code class='font-mono text-xs'>prod</code> (production deploys only). <code class='font-mono text-xs'>simulated</code>: boolean flag identifying AI agents.",
+        s3_3_c3_lbl: "Event Discipline",
+        s3_3_c3: "<code class='font-mono text-xs'>site_edited</code> fires by change type (<code class='font-mono text-xs'>section_hide</code>), not on every keystroke. <code class='font-mono text-xs'>signed_up</code> fires after confirmation.",
+        s3_4_title: "3.4. Dual PostHog Projects (Traffic Isolation)",
+        p1_lbl: "Project 1", p1_title: "Product Analytics (Builder)", p1_desc: "Author actions, funnels, session replays, errors, LLM traces, linked to user accounts.",
+        p2_lbl: "Project 2", p2_title: "Published Site Views", p2_desc: "The counter on <code class='font-mono text-xs'>/s/[slug]</code> hits <code class='font-mono text-xs'>/api/views</code> → server emits <code class='font-mono text-xs'>site_viewed</code> (<code class='font-mono text-xs'>slug</code>, <code class='font-mono text-xs'>referrer</code>, <code class='font-mono text-xs'>utm_source</code>) <strong>with no visitor profile</strong>. Dashboards read 30-day stats via cached <strong>PostHog Query API</strong> (<code class='font-mono text-xs'>Personal API key</code>).",
+        s4_title: "4. Recording, Analysis & Monetization",
+        s4_1_title: "Session Replay", s4_1_desc: "Records clicks, scrolls, pauses, and hesitation. Enabled <strong>only in the editor</strong> (not <code class='font-mono text-xs'>/s/...</code>). Uses funnel filters and <strong>Replay Vision</strong> for cohort summaries.",
+        s4_2_title: "Funnels & PostHog AI", s4_2_desc: "Activity feed and SQL layer. Use <strong>PostHog AI</strong> natural language queries to build funnels (<code class='font-mono text-xs'>paywall_shown</code> → <code class='font-mono text-xs'>checkout_started</code> → <code class='font-mono text-xs'>subscription_started</code>).",
+        s4_3_title: "Error Tracking", s4_3_desc: "Captures frontend & server exceptions tied to sessions (e.g. 30 <code class='font-mono text-xs'>PrismaClientValidationError</code> hits and rare Next.js hydration issues).",
+        s4_4_title: "4.4. AI Observability",
+        s4_4_desc: "Every LLM call is traced in PostHog: generation count, error rate, latency, cost per model (e.g. GPT), and cost per user. Future roadmap includes <strong>Evals</strong> for automated AI output grading.",
+        s4_5_title: "4.5. Clerk Billing & Feature Flags",
+        s4_5_c1: "<strong class='text-white block mb-1'>Clerk Plans & Organizations</strong>Plans (<code class='font-mono text-xs'>Free</code> / <code class='font-mono text-xs'>Pro</code>) and orgs live in <strong>Clerk</strong> (never in app DB) so nobody can grant Pro access by editing a DB row.",
+        s4_5_c2: "<strong class='text-white block mb-1'><code class='font-mono text-teal-400'>free-ai-allowance</code> Flag</strong>Free monthly allowance (10 AI edits) lives in PostHog with a server fallback of <code class='font-mono text-xs'>10</code>. Test <code class='font-mono text-xs'>3</code> / <code class='font-mono text-xs'>10</code> / <code class='font-mono text-xs'>20</code> without redeploying.",
+        s5_title: "5. Pre-Launch Testing: AI Agent Swarm",
+        s5_desc: "Autonomous AI agents browse the live site in real Playwright Chrome instances, simulating human behavior before real users arrive.",
+        s5_1_title: "5.1. External Runner <code class='font-mono text-teal-400 text-sm'>swarm/</code>",
+        s5_1_l1: "Zero production code changes and no direct PostHog calls.",
+        s5_1_l2: "Playwright disguised as regular Chrome.",
+        s5_1_l3: "LLM personas with varied patience and willingness to pay.",
+        s5_1_l4: "Clerk test auth: <code class='font-mono text-xs'>+clerk_test</code> email and code <code class='font-mono text-xs'>424242</code>.",
+        s5_1_l5: "Pilot (5) → full run (40–50) → <code class='font-mono text-xs'>cleanup</code> script.",
+        s5_2_title: "5.2. Triple Protection Against Metric Pollution",
+        s5_2_l1: "Entry with URL params <code class='font-mono text-xs text-blue-300'>?swarm=&lt;persona&gt;&amp;run=&lt;name&gt;&amp;key=&lt;SWARM_KEY&gt;</code>.",
+        s5_2_l2: "Key verified → <strong>signed 30-day cookie</strong> + redirect to clean URL (secret never leaks to PostHog).",
+        s5_2_l3: "Every event is tagged with <code class='font-mono text-xs'>simulated: true</code>, <code class='font-mono text-xs'>persona</code>, and <code class='font-mono text-xs'>run</code>.",
+        s5_3_title: "5.3. PostHog MCP Improvement Loop",
+        s6_title: "6. Quick Refresh Checklist",
+        btn_reset_cl: "Reset",
+        footer_note: "Interactive single-page knowledge base"
+      }
+    };
+
+    const funnelData = {
+      ru: [
+        { short: "1. Промпт (/)", title: "1. Ввод промпта на лендинге (/)", desc: "Пользователь описывает будущий сайт на / и нажимает «Build my site». Отправляется событие prompt_submitted." },
+        { short: "2. Clerk Auth", title: "2. Авторизация через Clerk", desc: "Регистрация или вход через Clerk. После подтверждения вызывается identify(userId) и событие signed_up." },
+        { short: "3. LLM Draft", title: "3. Генерация черновика с LLM", desc: "AI создаёт design brief и потоково генерирует секции сайта. Все вызовы трассируются в PostHog AI Observability." },
+        { short: "4. Редактор", title: "4. Визуальное и AI-редактирование", desc: "Ручные правки (Look/Sections, тулбар, Undo) или AI-правки. События site_edited (по типу правки) и ai_edit_applied." },
+        { short: "5. /s/[slug]", title: "5. Публикация по /s/[slug]", desc: "Черновик копируется в опубликованный снапшот (site_published). Страница отдаётся без PostHog/Clerk SDK." },
+        { short: "6. Paywall → Pro", title: "6. Монетизация (Paywall → Pro)", desc: "При исчерпании free-ai-allowance показывается пейволл (paywall_shown → checkout_started → subscription_started)." }
+      ],
+      en: [
+        { short: "1. Prompt (/)", title: "1. Enter Prompt on Landing (/)", desc: "User describes the site on / and clicks 'Build my site'. Fires prompt_submitted." },
+        { short: "2. Clerk Auth", title: "2. Authenticate via Clerk", desc: "Sign up or log in via Clerk. Triggers identify(userId) and signed_up once confirmed." },
+        { short: "3. LLM Draft", title: "3. Generate Draft with LLM", desc: "AI writes a design brief and streams sections one by one. Every LLM call is traced in PostHog AI Observability." },
+        { short: "4. Edit Site", title: "4. Visual & AI Editing", desc: "Manual edits (Look/Sections, toolbar, Undo) or AI edits. Emits site_edited (by change type) and ai_edit_applied." },
+        { short: "5. /s/[slug]", title: "5. Publish to /s/[slug]", desc: "Draft is copied to published snapshot (site_published). Served lightweight without PostHog/Clerk SDKs." },
+        { short: "6. Paywall → Pro", title: "6. Monetization (Paywall → Pro)", desc: "When free-ai-allowance runs out, triggers paywall_shown → checkout_started → subscription_started." }
+      ]
+    };
+
+    const mcpData = {
+      ru: [
+        { label: "1. Флаг", desc: "Через PostHog MCP снижаем free-ai-allowance с 10 до 3, чтобы быстрее довести AI-агентов до пейволла." },
+        { label: "2. 50 агентов", desc: "Запускаем прогон на 50 AI-агентах. После завершения возвращаем флаг free-ai-allowance на 10." },
+        { label: "3. Анализ MCP", desc: "Агент анализирует воронку, реплеи отвалившихся и ошибки через PostHog MCP → формирует список проблем с цифрами." },
+        { label: "4. Эксперимент", desc: "Фиксы выкатываются под PostHog Experiment (цель — публикация сайта site_published)." },
+        { label: "5. Повтор 40", desc: "Повторный прогон на 40 новых AI-агентах → если вариант с фиксами побеждает, раскатываем на всех." }
+      ],
+      en: [
+        { label: "1. Lower Flag", desc: "Via PostHog MCP, lower free-ai-allowance from 10 to 3 so agents hit the paywall faster." },
+        { label: "2. Run 50", desc: "Run 50 AI agents on the live site. Once complete, restore free-ai-allowance back to 10." },
+        { label: "3. MCP Analysis", desc: "Agent queries funnel, drop-off replays, and errors via PostHog MCP → outputs a prioritized list with metrics." },
+        { label: "4. Experiment", desc: "Ship fixes behind a PostHog Experiment targeting site_published conversion." },
+        { label: "5. Re-run 40", desc: "Run 40 new AI agents → if the fix variant wins, roll it out to 100% of users." }
+      ]
+    };
+
+    const checklistData = {
+      ru: [
+        "Где лежат все события? — В одном типизированном файле lib/analytics/events.ts.",
+        "Как разделить свои метрики и чужие просмотры? — Два проекта PostHog + серверный site_viewed с /s/[slug] без SDK.",
+        "Как проверить, что аналитика не засорена тестами? — Фильтр environment = 'prod' и simulated = false.",
+        "Где смотреть цену ИИ? — В разделе AI Observability в PostHog.",
+        "Главный принцип безопасности редактора? — Удалять все on*-атрибуты на входе через серверный allowlist."
+      ],
+      en: [
+        "Where do all events live? — In a single typed file: lib/analytics/events.ts.",
+        "How are builder metrics isolated from public views? — Two PostHog projects + server-side site_viewed from /s/[slug] with no SDK.",
+        "How to verify test traffic doesn't pollute analytics? — Filter by environment = 'prod' and simulated = false.",
+        "Where to check AI costs? — Inside PostHog AI Observability.",
+        "Core editor security rule? — Strip all on* attributes via a server-side allowlist."
+      ]
+    };
+
+    const infographics = [
+      { src: "https://i.postimg.cc/RhYJYD0N/jsm-folio-architecture-overview.jpg", link: "https://postimg.cc/H8QLc3Xg", key: "img1_cap" },
+      { src: "https://i.postimg.cc/SRPYPvKY/Post-Hog-System-architecture.jpg", link: "https://postimg.cc/9wGfR1Zc", key: "img2_cap" },
+      { src: "https://i.postimg.cc/1XdVdjzG/posthog-typed-events-contract.jpg", link: "https://postimg.cc/LgzsYvL5", key: "img3_cap" },
+      { src: "https://i.postimg.cc/sxLGLN25/posthog-capture-query-funnels.jpg", link: "https://postimg.cc/5QwtYpLt", key: "img4_cap" },
+      { src: "https://i.postimg.cc/1XXNJQyn/ai-observability-llm-traces.jpg", link: "https://postimg.cc/Cny1x9BS", key: "img5_cap" },
+      { src: "https://i.postimg.cc/kGHRHp54/clerk-billing-feature-flags.jpg", link: "https://postimg.cc/N2109bmq", key: "img6_cap" },
+      { src: "https://i.postimg.cc/fyy0BNMX/ai-swarm-runner-testing.jpg", link: "https://postimg.cc/ctqHLPg4", key: "img7_cap" }
+    ];
+
+    const sampleDirtyHtml = `<section class="hero p-6">
+  <h1 onclick="alert('XSS')">Portfolio</h1>
+  <script>fetch('https://evil.test')<\/script>
+  <a href="javascript:steal()">Bad link</a>
+  <a href="https://example.com">Safe external link</a>
+  <iframe src="https://evil.test"></iframe>
+</section>`;
+
+    let currentLang = 'en';
+    let activeFunnelStep = 0;
+    let activeMcpStep = 0;
+    let checklistState = JSON.parse(localStorage.getItem('folio_docs_checklist') || '[false,false,false,false,false]');
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+
+      // Update switcher button styles
+      const ruBtn = document.getElementById('lang-ru');
+      const enBtn = document.getElementById('lang-en');
+      if (lang === 'ru') {
+        ruBtn.className = 'px-2.5 py-1 rounded-md font-semibold transition bg-blue-600 text-white shadow-sm';
+        enBtn.className = 'px-2.5 py-1 rounded-md font-semibold transition text-gray-400 hover:text-white';
+      } else {
+        enBtn.className = 'px-2.5 py-1 rounded-md font-semibold transition bg-blue-600 text-white shadow-sm';
+        ruBtn.className = 'px-2.5 py-1 rounded-md font-semibold transition text-gray-400 hover:text-white';
+      }
+
+      // Apply i18n translations
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) {
+          el.innerHTML = i18n[lang][key];
+        }
+      });
+
+      renderFunnel();
+      renderMcp();
+      renderChecklist();
+    }
+
+    function renderFunnel() {
+      const container = document.getElementById('funnel-steps');
+      const detail = document.getElementById('funnel-detail');
+      const steps = funnelData[currentLang];
+
+      container.innerHTML = steps.map((step, i) => `
+        <button onclick="selectFunnel(${i})" class="p-2.5 rounded-xl border text-left transition text-xs font-mono ${
+          i === activeFunnelStep
+            ? 'bg-blue-600/20 border-blue-500 text-white shadow-sm shadow-blue-500/20'
+            : 'bg-[#0B0F17] border-[#1F2937] text-gray-400 hover:border-gray-600 hover:text-gray-200'
+        }">
+          ${step.short}
+        </button>
+      `).join('');
+
+      detail.innerHTML = `<div class="font-semibold text-white mb-1">${steps[activeFunnelStep].title}</div><div class="text-gray-300">${steps[activeFunnelStep].desc}</div>`;
+    }
+
+    function selectFunnel(i) {
+      activeFunnelStep = i;
+      renderFunnel();
+    }
+
+    function renderMcp() {
+      const container = document.getElementById('mcp-steps');
+      const detail = document.getElementById('mcp-detail');
+      const steps = mcpData[currentLang];
+
+      container.innerHTML = steps.map((step, i) => `
+        <button onclick="selectMcp(${i})" class="p-2.5 rounded-xl border text-center transition text-xs font-mono ${
+          i === activeMcpStep
+            ? 'bg-teal-600/20 border-teal-500 text-teal-200'
+            : 'bg-[#0B0F17] border-[#1F2937] text-gray-400 hover:border-gray-600 hover:text-gray-200'
+        }">
+          ${step.label}
+        </button>
+      `).join('');
+
+      detail.innerHTML = `<div class="text-gray-200">${steps[activeMcpStep].desc}</div>`;
+    }
+
+    function selectMcp(i) {
+      activeMcpStep = i;
+      renderMcp();
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklist-items');
+      const items = checklistData[currentLang];
+      const doneCount = checklistState.filter(Boolean).length;
+      document.getElementById('checklist-progress').textContent = `${doneCount} / ${items.length}`;
+
+      container.innerHTML = items.map((text, i) => `
+        <label class="flex items-start gap-3 p-4 rounded-xl bg-[#111827] border cursor-pointer transition ${
+          checklistState[i] ? 'border-teal-500/40 bg-teal-500/5' : 'border-[#1F2937] hover:border-gray-600'
+        }">
+          <input type="checkbox" ${checklistState[i] ? 'checked' : ''} onchange="toggleChecklist(${i})" class="mt-0.5 w-4 h-4 accent-teal-500 rounded cursor-pointer shrink-0" />
+          <span class="text-sm ${checklistState[i] ? 'line-through text-gray-500' : 'text-gray-200'}">${text}</span>
+        </label>
+      `).join('');
+    }
+
+    function toggleChecklist(i) {
+      checklistState[i] = !checklistState[i];
+      localStorage.setItem('folio_docs_checklist', JSON.stringify(checklistState));
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      checklistState = [false, false, false, false, false];
+      localStorage.setItem('folio_docs_checklist', JSON.stringify(checklistState));
+      renderChecklist();
+    }
+
+    // Interactive HTML Sanitizer Sandbox
+    function resetSanitizerDemo() {
+      document.getElementById('sanitizer-input').value = sampleDirtyHtml;
+      runSanitizerDemo();
+    }
+
+    function runSanitizerDemo() {
+      const raw = document.getElementById('sanitizer-input').value;
+      let removed = 0;
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(raw, 'text/html');
+
+      // Strip dangerous tags
+      ['script', 'iframe', 'object', 'embed', 'form', 'svg'].forEach(tag => {
+        doc.body.querySelectorAll(tag).forEach(el => {
+          el.remove();
+          removed++;
+        });
+      });
+
+      // Strip on* attributes and javascript: URLs
+      doc.body.querySelectorAll('*').forEach(el => {
+        [...el.attributes].forEach(attr => {
+          const name = attr.name.toLowerCase();
+          const val = attr.value.trim().toLowerCase();
+          if (name.startsWith('on')) {
+            el.removeAttribute(attr.name);
+            removed++;
+          } else if ((name === 'href' || name === 'src') && val.startsWith('javascript:')) {
+            el.removeAttribute(attr.name);
+            removed++;
+          }
+        });
+      });
+
+      document.getElementById('sanitizer-output').textContent = doc.body.innerHTML.trim();
+      const statsEl = document.getElementById('sanitizer-stats');
+      statsEl.textContent = currentLang === 'ru'
+        ? `Удалено угроз: ${removed}`
+        : `Threats stripped: ${removed}`;
+    }
+
+    // Clipboard copy using execCommand for iframe compatibility
+    function copyText(text, btn) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        const original = btn.textContent;
+        btn.textContent = i18n[currentLang].btn_copied;
+        setTimeout(() => { btn.textContent = i18n[currentLang].btn_copy; }, 1500);
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // Lightbox modal
+    function openLightbox(index) {
+      const item = infographics[index];
+      document.getElementById('lightbox-img').src = item.src;
+      document.getElementById('lightbox-link').href = item.link;
+      document.getElementById('lightbox-caption').textContent = i18n[currentLang][item.key];
+      document.getElementById('lightbox').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    // Mobile sidebar controls
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    document.getElementById('mobile-menu-btn').onclick = () => {
+      sidebar.classList.remove('-translate-x-full');
+      backdrop.classList.remove('hidden');
+    };
+    function closeMobileMenu() {
+      sidebar.classList.add('-translate-x-full');
+      backdrop.classList.add('hidden');
+    }
+    document.getElementById('close-sidebar-btn').onclick = closeMobileMenu;
+    backdrop.onclick = closeMobileMenu;
+    document.querySelectorAll('.toc-link').forEach(link => {
+      link.addEventListener('click', closeMobileMenu);
+    });
+
+    // Active Scrollspy
+    const sections = ['overview', 'architecture', 'posthog', 'events-contract', 'dual-projects', 'analytics', 'ai-observability', 'billing-flags', 'swarm', 'checklist'];
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          document.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          const activeLink = document.querySelector(`.toc-link[href="#${entry.target.id}"]`);
+          if (activeLink) activeLink.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    // Initialize on load
+    resetSanitizerDemo();
+    setLanguage('en');
+  </script>
+</body>
+</html>

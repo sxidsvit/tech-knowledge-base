@@ -6,13 +6,13 @@
 
 ---
 
-## ![](./infographics/pagecraft-architecture-infographic.jpeg)
+## ![](./infographics/PostHog%20-%20System%20architecture.jpeg)
 
 ---
 
 ## Documentation
 
-- 🌐 [Full online technical documentation of the project (HTML)](https://sxidsvit.github.io/tech-knowledge-base/ai-folio-&-posthog/docs/pagecraft.html)
+- 🌐 [Full online technical documentation of the project (HTML)](https://sxidsvit.github.io/tech-knowledge-base/ai-folio-&-posthog/docs/folio.html)
 
 ---
 
