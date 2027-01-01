@@ -2,11 +2,9 @@
 
 ## Folio AI Builder Device Knowledge base
 
-### Prototype / MVP (without authentication, databases and payment acceptance)
-
 ---
 
-## ![](./infographics/PostHog%20-%20System%20architecture.jpg)
+## ![](./infographics/jsm-folio-architecture-overview.jpg)
 
 ---
 
@@ -20,12 +18,12 @@
 
 ---
 
-- 📄 [User’s guide for this project (PDF)](./docs/how_text_becomes_a_living_site.pdf)
+- 📄 [User’s guide for this project (PDF)](./docs/How_the_server_protects_the_site’s_code_and_statistics.pdf)
 
 ---
 
 ### Technical stack
 
-![Skydive  interaction loop ](./infographics/pagecraft-tech-stack-infographic.jpg)
+![Skydive  interaction loop ](./infographics/PostHog%20-%20System%20architecture.jpeg)
 
 ---
