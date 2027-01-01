@@ -2,7 +2,7 @@
 
 ---
 
-## ![](./infographics/jsm-folio-architecture-overview.jpg)
+![](./infographics/jsm-folio-architecture-overview.jpg)
 
 ---
 
