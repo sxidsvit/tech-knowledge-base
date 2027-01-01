@@ -4,6 +4,8 @@
 
 ![ ](./Infographics/PostHog-System-architecture.jpeg)
 
+![](./Infographics/architecture,_analytics_and_observability.jpg)
+
 ---
 
 ## Documentation
