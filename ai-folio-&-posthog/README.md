@@ -1,6 +1,4 @@
-# Folio
-
-## Folio AI Builder Device Knowledge base
+# Folio - AI Builder
 
 ---
 
