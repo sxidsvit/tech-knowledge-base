@@ -24,6 +24,6 @@
 
 ### Technical stack
 
-![Skydive  interaction loop ](./infographics/PostHog%20-%20System%20architecture.jpeg)
+![ ](./infographics/PostHog-System-architecture.jpeg)
 
 ---
