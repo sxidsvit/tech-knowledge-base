@@ -16,7 +16,7 @@
 
 ---
 
-- 📄 [User’s guide for this project (PDF)](./docs/How_the_server_protects_the_sites_code_and_statistics.pdf)
+- 📄 [User’s guide for this project (PDF)](./docs/user_guide.pdf)
 
 ---
 
