@@ -2,7 +2,7 @@
 
 ---
 
-![](./Infographics/jsm-folio-architecture-overview.jpg)
+![ ](./Infographics/PostHog-System-architecture.jpeg)
 
 ---
 
@@ -22,6 +22,10 @@
 
 ### Technical stack
 
-![ ](./Infographics/PostHog-System-architecture.jpeg)
+![](./Infographics/jsm-folio-architecture-overview.jpg)
+
+---
+
+![](./Infographics/ai-swarm-runner-testing.jpg)
 
 ---
