@@ -1,12 +1,12 @@
 # Folio
 
-## Educational AI Site Builder - Lovable / Bolt clone
+## Folio AI Builder Device Knowledge base
 
 ### Prototype / MVP (without authentication, databases and payment acceptance)
 
 ---
 
-## ![](./infographics/PostHog%20-%20System%20architecture.jpeg)
+## ![](./infographics/PostHog%20-%20System%20architecture.jpg)
 
 ---
 
@@ -26,6 +26,6 @@
 
 ### Technical stack
 
-![Skydive  interaction loop ](./infographics/pagecraft-tech-stack-infographic.jpeg)
+![Skydive  interaction loop ](./infographics/pagecraft-tech-stack-infographic.jpg)
 
 ---
